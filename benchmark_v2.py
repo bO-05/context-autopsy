@@ -48,9 +48,9 @@ from collections import Counter, defaultdict
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-HELPER = Path.home() / "workspace/custom-connectors/custom.subq/bin/subq_chat.py"
 sys.path.insert(0, str(HERE))
 import prompt as prompt_mod  # noqa: E402
+import savant_client  # noqa: E402
 import verifier  # noqa: E402
 import ablation  # noqa: E402  (BM25 chunking / retrieval reuse)
 
@@ -769,31 +769,28 @@ def run_one(out_dir: Path, tag: str, corpus_text: str):
     (out_dir / f"{tag}_system.txt").write_text(msgs[0]["content"])
     (out_dir / f"{tag}_user.txt").write_text(msgs[1]["content"])
     attempts = []
+    resp = {}
     for attempt in (1, 2):  # retry an empty stream once
         start = time.time()
-        proc = subprocess.run(
-            [sys.executable, str(HELPER), "--stream", "--reasoning", "low",
-             "--system-file", str(out_dir / f"{tag}_system.txt"),
-             "--prompt-file", str(out_dir / f"{tag}_user.txt"),
-             "--out", str(out_dir / f"{tag}_response.json"),
-             "--timeout", "1500"],
-            capture_output=True, text=True)
+        rc = 0
+        err_tail = ""
+        try:
+            resp = savant_client.call_savant(
+                msgs, reasoning="low", stream=True, timeout_s=1500)
+        except Exception as exc:
+            rc = 1
+            err_tail = str(exc)[-300:]
+            resp = {}
         wall = round(time.time() - start, 1)
-        resp = {}
-        if (out_dir / f"{tag}_response.json").exists():
-            try:
-                resp = json.loads((out_dir / f"{tag}_response.json").read_text())
-            except json.JSONDecodeError:
-                resp = {}
         content = response_content(resp)
-        attempts.append(dict(attempt=attempt, returncode=proc.returncode,
+        attempts.append(dict(attempt=attempt, returncode=rc,
                              wall_s=wall, content_chars=len(content),
                              usage=resp.get("usage"),
-                             stderr_tail=proc.stderr.strip()[-300:]))
-        print(tag, "attempt", attempt, "rc", proc.returncode,
+                             stderr_tail=err_tail))
+        print(tag, "attempt", attempt, "rc", rc,
               "wall", wall, "content_chars", len(content),
               "usage", resp.get("usage"), flush=True)
-        if proc.returncode == 0 and content.strip():
+        if rc == 0 and content.strip():
             resp["_wall_s"] = wall
             resp["_attempts"] = attempts
             (out_dir / f"{tag}_response.json").write_text(json.dumps(resp))

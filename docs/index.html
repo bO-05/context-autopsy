@@ -18,6 +18,8 @@ margin:8px 0 4px;font-weight:600}
 .sub{font-family:Georgia,serif;font-style:italic;color:var(--faded);margin:0}
 h2{font-family:Georgia,serif;font-size:24px;border-bottom:2px solid var(--ink);
 padding-bottom:6px;margin:44px 0 16px}
+h3{font-family:Georgia,serif;font-size:19px;margin:28px 0 10px}
+a{color:var(--vermillion)}
 table{width:100%;border-collapse:collapse;font-size:15px}
 td,th{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:left;
 vertical-align:top}
@@ -73,17 +75,116 @@ margin-bottom:8px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
 </style></head><body><main>
 <header class="plate">
-<p class="kicker">Forensic audit &middot; one request &middot; no RAG</p>
+<p class="kicker">Forensic audit &middot; one request &middot; deterministic citation verifier</p>
 <h1>Context Autopsy</h1>
-<p class="sub">An entire exoplanet hunt in one SubQ Savant prompt,
-then every claim machine-checked.</p>
+<p class="sub">An entire project folder in one SubQ Savant prompt,
+then every cross-file claim machine-checked against disk.</p>
 </header>
 
 <h2>The ledger</h2>
-<div class="tablewrap"><table><tr><td>Stars scanned (VULTUR)</td><td class='num'>1,879,371</td></tr><tr><td>Raw transit-like flags</td><td class='num'>751,095</td></tr><tr><td>Survivors audited</td><td class='num'>79</td></tr><tr><td>Files in one prompt, final run</td><td class='num'>366</td></tr><tr><td>Actual prompt tokens, final run</td><td class='num'>3,686,068</td></tr><tr><td>Earlier full run, files / prompt tokens</td><td class='num'>363 / 2,744,164</td></tr><tr><td>Earlier second pass, prompt tokens</td><td class='num'>2,744,651</td></tr><tr><td>Register findings verified</td><td class='num'>9</td></tr><tr><td>Register findings rejected</td><td class='num'>4</td></tr><tr><td>Earlier full-run cost at list price</td><td class='num'>about $0.29</td></tr><tr><td>Same run, cached input plus completion</td><td class='num'>about $0.04 to $0.05</td></tr></table></div>
-<p>Final run: 366 files, 3,686,068 prompt tokens in one request, 5 verified / 1 rejected. The 9 verified / 4 rejected register below comes from the earlier passes. Three Savant passes over the packed VULTUR evidence corpus (probe 798,192 prompt tokens; full corpus 2,744,164; second pass 2,744,651), every finding citation-checked by a deterministic verifier and then manually spot-checked. Nine findings survive both gates. The pattern: public claims (README strongest-five table, Skydex 24-candidate entry) lag the project&#x27;s own catalogue layers, which flag several presented survivors as eclipsing/spectroscopic binaries in VSX, SIMBAD, or Gaia DR4. Candidates, not discoveries; packed evidence corpus, not raw light curves; final-shard flags unvetted.</p>
+<div class="tablewrap"><table><tr><td>Public OSS audit (celery/celery @ 72e1579)</td><td class='num'>646 files · 1,759,854 tokens · 5 real findings</td></tr><tr><td>Public OSS automated --passes 2 (celery/celery)</td><td class='num'>2/2 passes · 10 union verified · 1,759,744 cached tokens · $0.22 list</td></tr><tr><td>Non-leaky benchmark v2 (1.38M full vs 128K BM25)</td><td class='num'>Full 8/20 &amp; 12/20 (union 13/20) vs BM25 2/20 &amp; 2/20</td></tr><tr><td>Flagship VULTUR union of 4 passes (frozen rescore)</td><td class='num'>9/9 curated contradictions</td></tr><tr><td>Flagship final pack (92% of 4M window)</td><td class='num'>366 files · 3,686,068 prompt tokens · 5 verified / 1 rejected</td></tr><tr><td>Earlier flagship full run / list cost</td><td class='num'>363 files · 2,744,164 tokens · about $0.29 (~$0.04-$0.05 cached)</td></tr><tr><td>Curated flagship register (offline --replay)</td><td class='num'>9 verified · 4 rejected · 0 replay mismatches</td></tr></table></div>
+<p>Flagship final run: 366 files, 3,686,068 prompt tokens in one request, 5 verified / 1 rejected. The 9 verified / 4 rejected register below comes from the earlier passes. Three Savant passes over the packed VULTUR evidence corpus (probe 798,192 prompt tokens; full corpus 2,744,164; second pass 2,744,651), every finding citation-checked by a deterministic verifier and then manually spot-checked. Nine findings survive both gates. The pattern: public claims (README strongest-five table, Skydex 24-candidate entry) lag the project&#x27;s own catalogue layers, which flag several presented survivors as eclipsing/spectroscopic binaries in VSX, SIMBAD, or Gaia DR4. Candidates, not discoveries; packed evidence corpus, not raw light curves; final-shard flags unvetted.</p>
 
-<h2>Runs on record</h2>
+<h2>Public corpus: celery/celery (citations open on GitHub)</h2>
+<p><a href="https://github.com/celery/celery">celery/celery</a> at commit
+<code>72e1579</code>:
+646 files,
+1,759,854 prompt tokens and
+32,829 completion tokens in one request
+($0.19 list price, $0 paid inside free window).
+Returned 7, verifier kept 6,
+rejected 1. Hand-check against cited lines:
+<strong>5 real</strong>, 1 disclosed or intentional,
+0 false. Every link below opens the exact line on GitHub.
+Evidence: <span class="cite-path">evidence/public_corpus.json</span>.</p>
+<div class="tablewrap"><table>
+<tr><th>Hand-check</th><th>Severity</th><th>Finding</th><th>GitHub citations</th></tr>
+<tr><td>real</td><td>high</td><td>Celery 5.7&#x27;s supported Python range is stated three different ways: README says 3.11+ and that 3.10 is only supported through 5.6, whatsnew-5.7 says 3.10-3.14 are officially supported, and setup.py declares &gt;=3.10.</td><td><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/README.rst#L135">README.rst:135</a>, <a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/history/whatsnew-5.7.rst#L40">docs/history/whatsnew-5.7.rst:40</a>, <a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/setup.py#L151">setup.py:151</a></td></tr><tr><td>real</td><td>high</td><td>SECURITY.md still marks only 5.4.x as supported while README identifies the current release as 5.7.0.</td><td><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/SECURITY.md#L7">SECURITY.md:7</a>, <a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/README.rst#L5">README.rst:5</a></td></tr><tr><td>real</td><td>medium</td><td>Riak is still offered as a Celery backend bundle and remains in the backend alias table, although the Riak result backend was removed in Celery 5.0.</td><td><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/README.rst#L400">README.rst:400</a>, <a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/history/whatsnew-5.0.rst#L253">docs/history/whatsnew-5.0.rst:253</a>, <a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/app/backends.py#L29">celery/app/backends.py:29</a></td></tr><tr><td>real</td><td>medium</td><td>The current configuration reference says result_expires works with the AMQP result backend, but the 5.0 changelog records that backend as removed.</td><td><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/configuration.rst#L1108">docs/userguide/configuration.rst:1108</a>, <a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/history/changelog-5.0.rst#L121">docs/history/changelog-5.0.rst:121</a></td></tr><tr><td>real</td><td>medium</td><td>The protocol reference documents the timelimit header as (soft, hard), while the task guide and AMQP message builder use (hard, soft).</td><td><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/internals/protocol.rst#L48">docs/internals/protocol.rst:48</a>, <a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/tasks.rst#L351">docs/userguide/tasks.rst:351</a>, <a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/app/amqp.py#L425">celery/app/amqp.py:425</a></td></tr><tr><td>disclosed or intentional</td><td>medium</td><td>The calling guide says task priority ranges from 0 to 255, while the Task API documents a 0-9 range.</td><td><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/calling.rst#L931">docs/userguide/calling.rst:931</a>, <a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/app/task.py#L642">celery/app/task.py:642</a></td></tr></table></div>
+
+<h3>Automated <code>--passes 2</code> union run on celery/celery</h3>
+<p>Same commit (<code>72e1579</code>),
+run with one command: <code>python3 context_autopsy.py /path/to/celery --passes 2 --budget 2800000</code>.
+Completed 2/2 passes,
+reusing the identical packed prompt across passes:
+3,519,708 total prompt tokens
+(1,759,744 cached on pass 2),
+45,598 completion tokens,
+$0.2164 total list cost ($0 paid inside free window).
+Deduplicated union: <strong>10 verified</strong>
+(hand-checked: <strong>9 real</strong>,
+0 disclosed,
+1 false context-misread on <code>docs/faq.rst:552</code>),
+2 rejected (including a real quote mismatch on
+<code>Changelog.rst:318</code>). Pass 2 cost $0.0225 cached and added
+3 new real contradictions (RDB port 6900 vs 6899, stale <code>SECURITY.md</code>
+versions, and conflicting security reporting emails).
+Evidence: <span class="cite-path">evidence/celery_passes2_public.json</span>.</p>
+<div class="tablewrap"><table>
+<tr><th class="num">Pass</th><th>Status</th><th class="num">Attempts</th>
+<th class="num">Prompt tokens</th><th class="num">Cached tokens</th>
+<th class="num">Completion</th><th class="num">Verified / returned</th>
+<th class="num">List cost</th></tr>
+<tr><td class='num'>1</td><td>completed</td><td class='num'>1</td><td class='num'>1,759,854</td><td class='num'>0</td><td class='num'>35,735</td><td class='num'>7/9</td><td class='num'>$0.1939</td></tr><tr><td class='num'>2</td><td>completed</td><td class='num'>1</td><td class='num'>1,759,854</td><td class='num'>1,759,744</td><td class='num'>9,863</td><td class='num'>5/6</td><td class='num'>$0.0225</td></tr></table></div>
+
+
+
+<h2>Benchmark v2: non-leaky planted set (full context vs 128K BM25)</h2>
+<p>Twenty planted pairs across five types stratified over early/middle/late depths (7/7/6),
+with alias pairs sharing no unique token on half (10/20) and 40 planted host files
+drawn from the same genre, length, and filename distribution as 329 natural distractor
+files (369 files total, 1,380,384
+prompt tokens). Same folder-preset prompt, reasoning low, two runs per arm.
+Total list cost for all four runs: $0.18 ($0 paid in free window).
+Evidence: <span class="cite-path">evidence/benchmark_v2.json</span>.</p>
+<svg viewBox="0 0 760 200" width="100%" role="img" aria-label="Benchmark v2 non-leaky verified recall of 20" style="max-width:760px;display:block;margin:8px 0"><text x="0" y="27" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">Full context, run 1</text><rect x="270" y="12" width="136" height="18" fill="#b33a1f" opacity="0.85"/><text x="414" y="27" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">8/20 (alias 2/10)</text><text x="0" y="61" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">Full context, run 2</text><rect x="270" y="46" width="204" height="18" fill="#b33a1f" opacity="0.85"/><text x="482" y="61" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">12/20 (alias 6/10)</text><text x="0" y="95" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">Full context, 2-run union</text><rect x="270" y="80" width="221" height="18" fill="#b33a1f" opacity="0.85"/><text x="499" y="95" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">13/20 union</text><text x="0" y="129" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">128K BM25 retrieval, run 1</text><rect x="270" y="114" width="34" height="18" fill="#b33a1f" opacity="0.85"/><text x="312" y="129" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">2/20 (alias 0/10)</text><text x="0" y="163" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">128K BM25 retrieval, run 2</text><rect x="270" y="148" width="34" height="18" fill="#b33a1f" opacity="0.85"/><text x="312" y="163" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">2/20 (alias 0/10)</text></svg>
+<div class="tablewrap"><table>
+<tr><th>Arm</th><th class="num">Prompt tokens</th><th class="num">Cached</th>
+<th class="num">Verified recall</th><th class="num">Alias recall</th>
+<th class="num">Verified / returned</th><th class="num">List cost</th></tr>
+<tr><td>Full context, run 1</td><td class='num'>1,380,384</td><td class='num'>0</td><td class='num'>8/20</td><td class='num'>2/10</td><td class='num'>8/13</td><td class='num'>$0.1427</td></tr><tr><td>Full context, run 2</td><td class='num'>1,380,384</td><td class='num'>1,380,352</td><td class='num'>12/20</td><td class='num'>6/10</td><td class='num'>12/18</td><td class='num'>$0.0178</td></tr><tr><td>128K BM25 retrieval, run 1</td><td class='num'>80,847</td><td class='num'>0</td><td class='num'>2/20</td><td class='num'>0/10</td><td class='num'>2/2</td><td class='num'>$0.0138</td></tr><tr><td>128K BM25 retrieval, run 2</td><td class='num'>80,847</td><td class='num'>80,768</td><td class='num'>2/20</td><td class='num'>0/10</td><td class='num'>2/2</td><td class='num'>$0.0038</td></tr></table></div>
+<p>Full-context 2-run union: <strong>13/20</strong> (vs BM25 union <strong>2/20</strong>).
+BM25 retrieved both sides of only 2 of 20 pairs
+(9 one side, 9 neither)
+under generic per-type queries fixed before coverage was measured, and recalled 0/10 alias pairs in both runs.
+Every full-context finding touched a planted line; rejections were second-side citation errors.
+Run-to-run variance is real: read full context as 8-12/20, not a point estimate.</p>
+
+
+<h2>Does full context beat retrieval? (VULTUR frozen-corpus rescore)</h2>
+<p>Same 363-file corpus, same audit prompt, same verifier, scored against the
+nine curated contradictions in the register below. Arm B retrieved the
+top BM25 chunks for eight domain-seeded queries carrying catalogue
+vocabulary (SIMBAD EB, Gaia ECL/NSS, and similar), giving retrieval its
+best chance. Arm C kept head lines plus keyword lines per file, then
+audited the extract. D64 and D128 cut the same corpus to 64K-class and
+128K-class prompts by BM25 ranking (2.7% and 5.5% of corpus characters).
+Every request in each arm counts toward its token and cost totals.</p>
+<p><strong>Correction (2026-12-12):</strong> earlier scoring verified
+citations against live workspace files edited on Dec 11, disqualifying
+3 of 9 ground-truth items in every arm (including a real BM25 hit on
+TIC 456609929). The chart and table below show the authoritative
+re-scoring against the frozen Dec 10 packed corpus snapshot
+(<span class="cite-path">evidence/frozen_rescore_public.json</span>;
+no new Savant calls). Ranges overlap across single passes: on this
+register D64/D128 match a single full-context pass, and current-prompt
+full context scored 0/9 twice. What separates the workflow is
+accumulation: four passes union to <strong>9/9</strong>.</p>
+<svg viewBox="0 0 760 268" width="100%" role="img" aria-label="VULTUR frozen-corpus rescore recall of 9 curated contradictions" style="max-width:760px;display:block;margin:8px 0"><text x="0" y="27" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">A full context (pass 1)</text><rect x="270" y="12" width="113" height="18" fill="#b33a1f" opacity="0.85"/><text x="391" y="27" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">3/9</text><text x="0" y="61" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">A full context (repeat)</text><rect x="270" y="46" width="151" height="18" fill="#b33a1f" opacity="0.85"/><text x="429" y="61" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">4/9</text><text x="0" y="95" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">B BM25 719K (domain-seeded)</text><rect x="270" y="80" width="76" height="18" fill="#b33a1f" opacity="0.85"/><text x="354" y="95" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">2/9</text><text x="0" y="129" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">D64 BM25 66K (domain-seeded)</text><rect x="270" y="114" width="113" height="18" fill="#b33a1f" opacity="0.85"/><text x="391" y="129" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">3/9</text><text x="0" y="163" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">D128 BM25 131K (domain-seeded)</text><rect x="270" y="148" width="76" height="18" fill="#b33a1f" opacity="0.85"/><text x="354" y="163" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">2/9</text><text x="0" y="197" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">C extractive summary</text><rect x="270" y="182" width="0" height="18" fill="#b33a1f" opacity="0.85"/><text x="278" y="197" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">0/9</text><text x="0" y="231" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">Union of 4 full passes</text><rect x="270" y="216" width="340" height="18" fill="#b33a1f" opacity="0.85"/><text x="618" y="231" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">9/9 union</text></svg>
+<div class="tablewrap"><table>
+<tr><th>Arm (frozen Dec 10 snapshot)</th><th class="num">Prompt tokens</th>
+<th class="num">Recall of 9</th><th class="num">Verified / returned</th>
+<th class="num">List cost</th></tr>
+<tr><td>A. Full context, one request</td><td class='num'>2,744,164</td><td class='num'>3/9</td><td class='num'>3/6</td><td class='num'>$0.29</td></tr><tr><td>A repeat, same prompt</td><td class='num'>2,744,164</td><td class='num'>4/9</td><td class='num'>14/16</td><td class='num'>$0.05 cached</td></tr><tr><td>A2. Second pass, rejections fed back</td><td class='num'>2,744,651</td><td class='num'>3/9</td><td class='num'>4/4</td><td class='num'>$0.31</td></tr><tr><td>B. BM25 retrieval, 301 chunks</td><td class='num'>719,399</td><td class='num'>2/9</td><td class='num'>6/6</td><td class='num'>$0.08</td></tr><tr><td>B repeat 1, same prompt</td><td class='num'>719,399</td><td class='num'>1/9</td><td class='num'>3/5</td><td class='num'>$0.08</td></tr><tr><td>B repeat 2, same prompt</td><td class='num'>719,399</td><td class='num'>0/9</td><td class='num'>4/7</td><td class='num'>$0.01 cached</td></tr><tr><td>C. Extractive summary</td><td class='num'>1,149,826</td><td class='num'>0/9</td><td class='num'>0/3</td><td class='num'>$0.13</td></tr><tr><td>D64. Small context, BM25 to ~64K</td><td class='num'>65,814</td><td class='num'>3/9</td><td class='num'>4/5</td><td class='num'>$0.01</td></tr><tr><td>D128. Small context, BM25 to ~128K</td><td class='num'>131,284</td><td class='num'>2/9</td><td class='num'>4/6</td><td class='num'>$0.02</td></tr><tr><td>A, current prompt</td><td class='num'>2,744,197</td><td class='num'>0/9</td><td class='num'>0/7</td><td class='num'>$0.28</td></tr><tr><td>A, current prompt, entity rule fixed</td><td class='num'>2,744,303</td><td class='num'>0/9</td><td class='num'>5/6</td><td class='num'>$0.28</td></tr><tr><td>A repeat 1 (empty stream failure)</td><td class='num'>no usage</td><td class='num'>failed</td><td class='num'>0/0</td><td class='num'>$0.00</td></tr><tr><td><strong>Union of 4 passes (probe, full, second, repeat)</strong></td><td class='num'>9,031,171 total</td><td class='num'><strong>9/9</strong></td><td class='num'>30/35</td><td class='num'>see evidence</td></tr></table></div>
+<p>Retrieval also returned four verified strongest-five binary flags
+outside the ground-truth set. Keyword-dense catalogue flags retrieve
+well. Contradictions whose two sides share little vocabulary (stale
+counts, code thresholds, promised follow-ups, checkpoint logs) need
+both sides in one context, and even then single passes sample while
+passes accumulate. Arm A's original prompt predates two schema additions
+that arm B's prompt includes; the current-prompt rows remove that
+mismatch and score worse.</p>
+
+<h2>Flagship VULTUR runs on record</h2>
 <div class="tablewrap"><table>
 <tr><th>Run</th><th class="num">Files</th><th class="num">Prompt tokens</th>
 <th class="num">Completion</th><th>Verifier result</th></tr>
@@ -91,97 +192,13 @@ then every claim machine-checked.</p>
 <p>Two high-reasoning streams over the full corpus ended empty, at 14 and
 30 minutes. The completed runs used streaming with reasoning effort low.
 A non-streaming probe request was disconnected after about 4.5 minutes.
-The client defaults record both lessons.</p>
+The client defaults and bounded empty-stream retries record both lessons.</p>
 
-
-<h2>Does full context beat retrieval?</h2>
-<p>Same corpus, same audit prompt, same verifier. Ground truth is the
-nine curated contradictions in the register below. Arm B retrieved the
-top BM25 chunks for eight domain-seeded queries carrying
-ground-truth phrases (SIMBAD EB, Gaia ECL and NSS, and similar),
-so retrieval was handed the answer terms. Arm C kept head lines plus keyword lines per file, then audited the extract. Every
-request in each arm counts toward its token and cost totals.</p>
-<svg viewBox="0 0 760 132" width="100%" role="img" aria-label="Ablation recall of 9 known contradictions" style="max-width:760px;display:block;margin:8px 0"><text x="0" y="27" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">A full context, one request</text><rect x="250" y="12" width="84" height="18" fill="#b33a1f" opacity="0.85"/><text x="342" y="27" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">2/9 recall</text><text x="0" y="61" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">B BM25 retrieval, top chunks</text><rect x="250" y="46" width="42" height="18" fill="#b33a1f" opacity="0.85"/><text x="300" y="61" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">1/9 recall</text><text x="0" y="95" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">C extractive summary</text><rect x="250" y="80" width="0" height="18" fill="#b33a1f" opacity="0.85"/><text x="258" y="95" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">0/9 recall</text></svg>
-<div class="tablewrap"><table>
-<tr><th>Arm</th><th class="num">Prompt tokens</th><th class="num">Recall</th>
-<th class="num">Verified / returned</th><th class="num">List cost</th></tr>
-<tr><td>A full context, one request</td><td class='num'>2,744,164</td><td class='num'>2/9</td><td class='num'>2/6</td><td class='num'>$0.29</td></tr><tr><td>B BM25 retrieval, top chunks</td><td class='num'>719,399</td><td class='num'>1/9</td><td class='num'>5/6</td><td class='num'>$0.08</td></tr><tr><td>C extractive summary</td><td class='num'>1,149,826</td><td class='num'>0/9</td><td class='num'>0/3</td><td class='num'>$0.13</td></tr></table></div>
-<p>Retrieval also returned four verified strongest-five binary flags
-outside the ground-truth set. Keyword-dense catalogue flags retrieve
-well. Contradictions whose two sides share little vocabulary, such as
-stale counts, code thresholds, and promised follow-ups, are where
-retrieval lost them.</p>
-<p>Correction, 2026-12-12: earlier scoring verified against live
-files edited after the runs, disqualifying 3 of 9 ground-truth items
-in every arm. Re-scored against the frozen Dec 10 corpus snapshot:
-full context 3/9, 4/9, 3/9; BM25 2/9, 1/9, 0/9 (arm B did hit
-TIC 456609929); D64 3/9, D128 2/9; current-prompt full context 0/9
-twice. Ranges overlap. Four passes union to 9/9. Tables below show
-the original live-disk scoring; frozen numbers are in
-evidence/frozen_rescore_public.json.</p>
-<div class="tablewrap"><table>
-<tr><th>Repeat run (live-disk scoring)</th><th class="num">Prompt tokens</th><th class="num">Recall</th>
-<th class="num">Verified / returned</th><th class="num">List cost</th></tr>
-<tr><td>A full context, original</td><td class='num'>2,744,164</td><td class='num'>2/9</td><td class='num'>2/6</td><td class='num'>$0.29</td></tr><tr><td>B BM25 retrieval, original</td><td class='num'>719,399</td><td class='num'>1/9</td><td class='num'>5/6</td><td class='num'>$0.08</td></tr><tr><td>B BM25 retrieval, repeat 1</td><td class='num'>719,399</td><td class='num'>1/9</td><td class='num'>3/5</td><td class='num'>$0.08</td></tr><tr><td>B BM25 retrieval, repeat 2</td><td class='num'>719,399</td><td class='num'>0/9</td><td class='num'>4/7</td><td class='num'>$0.01</td></tr><tr><td>A full context, repeat 1 (empty stream)</td><td class='num'>no usage</td><td class='num'>failed</td><td class='num'>0/0</td><td class='num'>$0.00</td></tr><tr><td>A full context, repeat 2</td><td class='num'>2,744,164</td><td class='num'>2/9</td><td class='num'>11/16</td><td class='num'>$0.05</td></tr></table></div>
-<p>Small windows with retrieval match a single full-context pass on
-this register. Accumulation across passes is what reaches 9/9.
-Passes accumulate. Single requests sample.</p>
-<div class="tablewrap"><table>
-<tr><th>2026-12-12 arm (live-disk scoring)</th><th class="num">Prompt tokens</th><th class="num">Recall</th>
-<th class="num">Verified / returned</th><th class="num">List cost</th></tr>
-<tr><td>D64 small context, BM25 to ~64K</td><td class='num'>65,814</td><td class='num'>1/9</td><td class='num'>1/5</td><td class='num'>$0.01</td></tr><tr><td>D128 small context, BM25 to ~128K</td><td class='num'>131,284</td><td class='num'>1/9</td><td class='num'>3/6</td><td class='num'>$0.02</td></tr><tr><td>A full context, current prompt</td><td class='num'>2,744,197</td><td class='num'>0/9</td><td class='num'>0/7</td><td class='num'>$0.28</td></tr><tr><td>A full context, current prompt, entity rule fixed</td><td class='num'>2,744,303</td><td class='num'>0/9</td><td class='num'>5/6</td><td class='num'>$0.28</td></tr><tr><td>Union of 4 passes (probe, full, second, repeat)</td><td class='num'>9,031,171 total</td><td class='num'>6/9</td><td class='num'>23/35</td><td class='num'>see evidence</td></tr></table></div>
-
-<h2>Second corpus: an ordinary product folder</h2>
-<p>The same one-request audit on an unlaunched consumer product:
-79 files, 258,473
-prompt tokens, about $0.04 at list
-price and $0 paid inside the free window. Savant returned
-4 findings; the verifier kept 4
-and rejected 0. Hand-checking each survivor against
-its cited lines, twice: 2 real,
-2 disclosed or intentional,
-0 wrong. Paths are generic because the product is
-unlaunched; the corpus itself stays unpublished.</p>
-<div class="tablewrap"><table>
-<tr><th>Hand-check label</th><th>Finding</th><th>Citations</th></tr>
-<tr><td>real</td><td>Product docs route checkout through a third-party storefront and membership platform, while the packed privacy page says payments are processed by two named regional payment services.</td><td>privacy-page.tsx:25, architecture.md:91</td></tr><tr><td>disclosed or intentional</td><td>Knowledge index advertises 14 x 13 topic pages, while the shared content database is empty and detail pages generate 0 static routes.</td><td>knowledge-page.tsx:46, db-analysis.ts:7</td></tr><tr><td>real</td><td>A biography record conflicts across files: birth year 1953 vs 1954, death age 58 vs 59, cause of death stated two ways.</td><td>home-page.tsx:874, home-page.tsx:911, biography-data.ts:23, biography-data.ts:77</td></tr><tr><td>disclosed or intentional</td><td>A type comment says a 12-item array is sorted by branch 0-11, while pattern modules document it starts at branch 2 and must not be indexed positionally.</td><td>types.ts:114, patterns-module.ts:18, patterns-module.ts:19</td></tr></table></div>
-
-
-<h2>Planted-contradiction benchmark</h2>
-<p>Twenty contradictions planted at known depths in synthetic corpora,
-scored by the same verifier. Hard set correction: Savant covered 19/20 raw; the verifier rejected four by parsing Markdown as CSV. No depth-gradient claim; seed was not stratified by type. The hard set states each side indirectly:
-rosters against disposal certificates, subtotals against totals, action
-items against release notes.</p>
-<svg viewBox="0 0 760 132" width="100%" role="img" aria-label="Planted benchmark recall of 20" style="max-width:760px;display:block;margin:8px 0"><text x="0" y="27" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">Planted, 0.80M tokens</text><rect x="250" y="12" width="380" height="18" fill="#b33a1f" opacity="0.85"/><text x="638" y="27" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">20/20 recalled</text><text x="0" y="61" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">Planted, 2.35M tokens</text><rect x="250" y="46" width="380" height="18" fill="#b33a1f" opacity="0.85"/><text x="638" y="61" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">20/20 recalled</text><text x="0" y="95" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">Planted hard, 2.98M tokens</text><rect x="250" y="80" width="361" height="18" fill="#b33a1f" opacity="0.85"/><text x="619" y="95" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">19/20 raw, 15/20 verified recalled</text></svg>
-<div class="tablewrap"><table>
-<tr><th>Corpus</th><th class="num">Prompt tokens</th><th class="num">Recall</th>
-<th>Recall by depth</th><th class="num">Verified / returned</th></tr>
-<tr><td>Planted, 0.80M tokens</td><td class='num'>797,107</td><td class='num'>20/20</td><td>early 7/7 · late 7/7 · middle 6/6</td><td class='num'>20/20</td></tr><tr><td>Planted, 2.35M tokens</td><td class='num'>2,351,671</td><td class='num'>20/20</td><td>early 7/7 · late 7/7 · middle 6/6</td><td class='num'>20/20</td></tr><tr><td>Planted hard, 2.98M tokens</td><td class='num'>2,977,537</td><td class='num'>19/20 raw, 15/20 verified</td><td>early 7/7 · late 4/7 · middle 4/6</td><td class='num'>15/19</td></tr></table></div>
-
-<h2>Benchmark v2: non-leaky planted set</h2>
-<p>Twenty planted pairs, five types stratified across depths, alias pairs with no shared unique token on half, planted files indistinguishable from 349 natural distractors. Corpus 369 files, 1,380,384 prompt tokens. Two runs per arm, same prompt.</p>
-<div class="tablewrap"><table><thead><tr><th>Arm</th><th class="num">Prompt tokens</th><th class="num">Verified recall</th><th class="num">Verified / returned</th></tr></thead><tbody>
-<tr><td>Full context, run 1</td><td class="num">1,380,384</td><td class="num">8/20</td><td class="num">8/13</td></tr>
-<tr><td>Full context, run 2</td><td class="num">1,380,384</td><td class="num">12/20</td><td class="num">12/18</td></tr>
-<tr><td>128K BM25 retrieval, run 1</td><td class="num">80,847</td><td class="num">2/20</td><td class="num">2/2</td></tr>
-<tr><td>128K BM25 retrieval, run 2</td><td class="num">80,847</td><td class="num">2/20</td><td class="num">2/2</td></tr>
-</tbody></table></div>
-<p>Full-context union 13/20. BM25 retrieved both sides of only 2 of 20 pairs and recalled exactly those. Alias pairs: full context 2/10 then 6/10; BM25 0/10 both runs. Every finding touched a planted line; full-context losses were second-side citation errors. Variance is real: 8-12/20, not a point estimate. Evidence: <span class="cite-path">evidence/benchmark_v2.json</span>.</p>
-<h2>Public corpus: celery/celery</h2>
-<p>646 files, 1,759,854 prompt tokens, one request at commit 72e1579. Returned 7, verifier kept 6, rejected 1. Hand-check: 5 real, 1 disclosed, 0 false. Citations open on GitHub.</p>
-<ul>
-<li>Python support for 5.7 stated three ways: <a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/README.rst#L135">README</a>, <a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/history/whatsnew-5.7.rst#L40">whatsnew-5.7</a>, <a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/setup.py#L151">setup.py</a>.</li>
-<li><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/SECURITY.md#L7">SECURITY.md</a> marks only 5.4.x supported; current release is 5.7.0.</li>
-<li>Riak removed in 5.0, still advertised in <a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/README.rst#L400">README</a> and aliased in <a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/app/backends.py#L29">backends.py</a>.</li>
-<li><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/configuration.rst#L1108">Configuration reference</a> claims result_expires works with the AMQP backend removed in 5.0.</li>
-<li><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/internals/protocol.rst#L48">Protocol reference</a> documents timelimit as (soft, hard); code sends (hard, soft).</li>
-</ul>
-<p>Evidence: <span class="cite-path">evidence/public_corpus.json</span>. Upstream issue drafted locally, not yet posted.</p>
-<h2>Corpus by tier</h2>
+<h2>Corpus by tier (VULTUR 363-file pack)</h2>
 <div class="tablewrap"><table><tr><th>Tier</th><th class="num">Files</th>
 <th class="num">Est. tokens</th></tr><tr><td>evidence-core</td><td class='num'>25</td><td class='num'>106,773</td></tr><tr><td>pipeline-code</td><td class='num'>24</td><td class='num'>126,776</td></tr><tr><td>reports</td><td class='num'>9</td><td class='num'>28,582</td></tr><tr><td>decision-log</td><td class='num'>295</td><td class='num'>1,852,793</td></tr><tr><td>flag-ledger</td><td class='num'>9</td><td class='num'>833,080</td></tr><tr><td>catalogues</td><td class='num'>1</td><td class='num'>98,608</td></tr></table></div>
 
-<h2>Findings register</h2>
+<h2>Findings register (VULTUR, offline --replay verified)</h2>
 <div class="filters" role="group" aria-label="Filter findings">
 <div><label for="f-status">Status</label>
 <select id="f-status"><option value="">Verified and rejected</option>
@@ -308,7 +325,7 @@ items against release notes.</p>
 </article>
 
 <h2>Rejected by the verifier (4)</h2>
-<p>These stay on the page. The verifier working is part of the record.</p>
+<p>These stay on the page. Three failed on a relative path prefix in <code>numeric_check</code>; the fourth passed citation checks and was manually curated out as disclosed evolution.</p>
 
 <article class="entry" data-status="rejected"
   data-type="eb_alias_vs_survivor"
@@ -359,36 +376,74 @@ items against release notes.</p>
   <div class="cites" id="cites-rejected-4" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path">goals/project-vultur-exoplanet-hunt/hidden_files/vetting_732_final_summary.md:34</p><blockquote>&ldquo;279569707 | 1.994 | 8418&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path">goals/project-vultur-exoplanet-hunt/files/evidence-pack/data/catalog_layer_vsx.csv:23</p><blockquote>&ldquo;279569707,ok,HD 54011,EA,3.97948,0.11,0,&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 3</p><p class="cite-path">goals/project-vultur-exoplanet-hunt/files/evidence-pack/data/ephemeris_match.csv:23</p><blockquote>&ldquo;period 3.9867 d at 2.0x&rdquo;</blockquote></div></div>
 </article>
 
-<h2>Run it on your folder</h2>
-<p>One command packs a folder, sends one streaming Savant request, verifies
-every citation, and writes a report. Python 3 standard library only.</p>
+<h2>Second corpus: an ordinary product folder</h2>
+<p>The same one-request audit on an unlaunched consumer product:
+79 files, 258,473
+prompt tokens, about $0.04 at list
+price and $0 paid inside the free window. Savant returned
+4 findings; the verifier kept 4
+and rejected 0. Hand-checking each survivor against
+its cited lines, twice: 2 real,
+2 disclosed or intentional,
+0 wrong. Paths are generic because the product is
+unlaunched; the corpus itself stays unpublished.</p>
+<div class="tablewrap"><table>
+<tr><th>Hand-check label</th><th>Finding</th><th>Citations</th></tr>
+<tr><td>real</td><td>Product docs route checkout through a third-party storefront and membership platform, while the packed privacy page says payments are processed by two named regional payment services.</td><td>privacy-page.tsx:25, architecture.md:91</td></tr><tr><td>disclosed or intentional</td><td>Knowledge index advertises 14 x 13 topic pages, while the shared content database is empty and detail pages generate 0 static routes.</td><td>knowledge-page.tsx:46, db-analysis.ts:7</td></tr><tr><td>real</td><td>A biography record conflicts across files: birth year 1953 vs 1954, death age 58 vs 59, cause of death stated two ways.</td><td>home-page.tsx:874, home-page.tsx:911, biography-data.ts:23, biography-data.ts:77</td></tr><tr><td>disclosed or intentional</td><td>A type comment says a 12-item array is sorted by branch 0-11, while pattern modules document it starts at branch 2 and must not be indexed positionally.</td><td>types.ts:114, patterns-module.ts:18, patterns-module.ts:19</td></tr></table></div>
+
+
+<h2>Planted-contradiction benchmark v1 (historical + correction)</h2>
+<p>Twenty contradictions planted in synthetic corpora, scored by the same
+verifier. Hard-set correction (2026-12-12): Savant covered 19/20 raw; the
+verifier rejected four by parsing Markdown as CSV. No depth-gradient claim
+is made because the generator seed placed zero arithmetic items in the early
+third. Because v1 had synthetic layout tells, Benchmark v2 above replaces it
+for long-context vs retrieval measurement.</p>
+<svg viewBox="0 0 760 132" width="100%" role="img" aria-label="Planted benchmark v1 recall of 20" style="max-width:760px;display:block;margin:8px 0"><text x="0" y="27" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">Planted v1, 0.80M tokens</text><rect x="270" y="12" width="340" height="18" fill="#b33a1f" opacity="0.85"/><text x="618" y="27" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">20/20 recalled</text><text x="0" y="61" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">Planted v1, 2.35M tokens</text><rect x="270" y="46" width="340" height="18" fill="#b33a1f" opacity="0.85"/><text x="618" y="61" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">20/20 recalled</text><text x="0" y="95" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">Planted v1 hard, 2.98M tokens</text><rect x="270" y="80" width="323" height="18" fill="#b33a1f" opacity="0.85"/><text x="601" y="95" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">19/20 raw, 15/20 verified</text></svg>
+<div class="tablewrap"><table>
+<tr><th>Corpus</th><th class="num">Prompt tokens</th><th class="num">Recall</th>
+<th>Recall by depth</th><th class="num">Verified / returned</th></tr>
+<tr><td>Planted v1, 0.80M tokens</td><td class='num'>797,107</td><td class='num'>20/20</td><td>early 7/7 · late 7/7 · middle 6/6</td><td class='num'>20/20</td></tr><tr><td>Planted v1, 2.35M tokens</td><td class='num'>2,351,671</td><td class='num'>20/20</td><td>early 7/7 · late 7/7 · middle 6/6</td><td class='num'>20/20</td></tr><tr><td>Planted v1 hard, 2.98M tokens</td><td class='num'>2,977,537</td><td class='num'>19/20 raw, 15/20 verified</td><td>not stratified (4/5 misses verifier-caused)</td><td class='num'>15/19</td></tr></table></div>
+
+<h2>Run it on your folder (including --passes N and CI --baseline)</h2>
+<p>One command packs a folder, sends one or more streaming Savant requests
+(reusing the identical packed prompt for prompt caching), verifies every
+citation against disk, and writes a report. Python 3 standard library only.</p>
 <pre>export SUBQ_API_KEY=...   # your own key, in your shell only
-python3 context_autopsy.py /path/to/your/folder</pre>
+python3 context_autopsy.py /path/to/your/folder
+python3 context_autopsy.py /path/to/your/folder --passes 3
+python3 context_autopsy.py /path/to/your/folder --baseline baseline/verified.json --fail-on medium</pre>
+<p>Exit codes for CI: <code>0</code> clean (no new verified findings meeting
+<code>--fail-on</code>), <code>1</code> new verified contradictions found,
+<code>2</code> operational error (pack error, missing key, all passes failed).</p>
 <p>No key yet? The sample corpus holds three planted contradictions in
 14 files. The mock run needs no key and shows one fabricated
 finding being rejected. With a key, the live sample run used
 2,664 prompt tokens and returned 4 verified findings,
-0 rejected.</p>
-<pre>python3 context_autopsy.py examples/sample-corpus \
+0 rejected. Automated <code>--passes 2</code> on the same sample corpus used 5,328 total prompt tokens (2,560 cached on pass 2), 7,647 completion tokens, $0.0041 list cost, and deduplicated to 4 verified / 0 rejected.</p>
+<pre>python3 context_autopsy.py --replay
+python3 context_autopsy.py examples/sample-corpus \
     --mock examples/sample_mock_findings.json
-python3 context_autopsy.py examples/sample-corpus   # live, needs a key</pre>
+python3 context_autopsy.py examples/sample-corpus --passes 2   # live, needs a key</pre>
 <p>Cost at list price: input $0.10 per million tokens, cached input
 $0.01, output $0.50. The full VULTUR run,
 2,744,164 prompt tokens and
 28,085 completion tokens, costs
-about $0.29. The same input served from cache costs about $0.04 to $0.05 once completion tokens
-are included; $0.03 would be cached input alone. The cached repeat
-run cost $0.05 at list price.</p>
+about $0.29. The same input served from cache costs about $0.04 to $0.05
+once completion tokens are included; $0.03 would be cached input alone.
+The cached repeat run cost $0.05 at list price.</p>
 
 <div class="scope"><strong>Honest scope.</strong> Candidates, not discoveries.
 This is a packed evidence corpus, not raw light curves. Savant
 cross-references records and a deterministic verifier re-checks every
-citation against the source files. Final-shard flags are unvetted.
+citation against the source files (including CSV and Markdown table
+numeric checks, quote specificity, entity binding, and partial-scope
+flags on truncated files). Final-shard flags are unvetted.
 No verified contradictions would mean the packed text agrees with
 itself. It would not prove any candidate is a planet.</div>
 
 <footer>Built by Gilang Adam for the SubQ Contextmaxxing Competition.
-Model subq-savant-1.4, one streaming request per run, no retrieval.</footer>
+Model subq-savant-1.4, streaming request(s) with deterministic citation verification.</footer>
 </main>
 <script>
 (function () {

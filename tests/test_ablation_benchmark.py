@@ -65,7 +65,7 @@ if __name__ == "__main__":
 class TestNoPrivatePaths(unittest.TestCase):
     def test_no_hardcoded_helper_or_home_paths(self):
         here = Path(__file__).resolve().parent.parent
-        for name in ("ablation.py", "benchmark.py"):
+        for name in ("ablation.py", "benchmark.py", "benchmark_v2.py"):
             src = (here / name).read_text()
             self.assertNotIn("HELPER", src, name)
             self.assertNotIn("Path.home", src, name)

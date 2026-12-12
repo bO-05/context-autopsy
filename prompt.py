@@ -170,3 +170,31 @@ def build_messages(corpus_text: str, preset: str = "vultur") -> list[dict]:
             "Audit the following packed corpus for cross-file "
             "contradictions. Return JSON only.\n" + corpus_text},
     ]
+
+
+def build_feedback_messages(corpus_text: str, prior_rejected: list[dict],
+                            preset: str = "vultur") -> list[dict]:
+    """Append prior passes' rejected findings after the corpus text so the
+    system prompt and corpus prefix remain identical for prefix caching."""
+    msgs = build_messages(corpus_text, preset=preset)
+    if not prior_rejected:
+        return msgs
+    lines = [
+        "",
+        "Prior pass rejections from the deterministic verifier (fix these "
+        "citation/schema errors if the underlying contradictions are real, "
+        "and report any additional cross-file contradictions you find):",
+    ]
+    for idx, entry in enumerate(prior_rejected, 1):
+        f = entry.get("finding") or {}
+        reasons = "; ".join(entry.get("reasons") or [])
+        cites = ", ".join(
+            f"{c.get('path')}:{c.get('line')}"
+            for c in (f.get("citations") or [])
+        )
+        lines.append(
+            f"{idx}. claim={f.get('claim', '')!r} | cites=[{cites}] "
+            f"| rejected_for={reasons!r}"
+        )
+    msgs[1]["content"] = msgs[1]["content"] + "\n" + "\n".join(lines)
+    return msgs

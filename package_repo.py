@@ -11,15 +11,19 @@ CODE = ["context_autopsy.py", "packer.py", "prompt.py", "verifier.py",
         "savant_client.py", "audit.py", "build_demo.py", "replay.py",
         "package_repo.py", "ablation.py", "ablation_summary.py",
         "ablation_extractive.py", "make_video.py",
-        "benchmark.py", "README.md", "INVENTORY.md", "COMPETITION.md",
-        "DEMO_SCRIPT.md", "LICENSE", ".gitignore"]
+        "benchmark.py", "benchmark_v2.py", "README.md", "INVENTORY.md",
+        "COMPETITION.md", "DEMO_SCRIPT.md",
+        "LICENSE", ".gitignore"]
 EVIDENCE = ["calibration.json", "full_findings.json", "full_verified.json",
             "final_verified.json", "probe_verified.json",
             "second_verified.json", "second_findings.json",
             "sample_live_findings.json", "sample_live_verified.json",
             "variance_public.json", "second_corpus_public.json",
             "score_raising_public.json", "big_usage.json",
-            "sample_live_usage.json", "probe_manifest_summary.json"]
+            "sample_live_usage.json", "probe_manifest_summary.json",
+            "frozen_rescore_public.json", "benchmark_v2.json",
+            "public_corpus.json", "step0_sample_live_usage.json",
+            "sample_passes2_usage.json", "celery_passes2_public.json"]
 
 
 def main():

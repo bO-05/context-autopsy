@@ -1,0 +1,26 @@
+{
+  "run": "step0 sample corpus live key check",
+  "date": "2026-12-12",
+  "model": "subq-savant-1.4",
+  "reasoning": "low",
+  "files_included": 14,
+  "est_tokens_used": 1886,
+  "usage": {
+    "prompt_tokens": 2664,
+    "completion_tokens": 2780,
+    "total_tokens": 5444,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 1736
+    }
+  },
+  "list_cost_usd": 0.0017,
+  "paid_usd": 0.0,
+  "counts": {
+    "verified": 4,
+    "rejected": 0
+  },
+  "note": "Step 0 live API key check on examples/sample-corpus/ before implementing changes. Inside free window through 2026-12-13."
+}

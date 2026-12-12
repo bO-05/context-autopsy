@@ -14,20 +14,36 @@ Archive, TOI, SPOC TCEs, SIMBAD, VSX, Kostov, ASAS-SN, Gaia DR4, and
 ephemeris layers. The candidates are candidates. The audit checks
 whether the project's records agree with each other.
 
-**Demo:** https://bo-05.github.io/context-autopsy/ (goes live once
-GitHub Pages is enabled from `docs/`; until then the same page is in
-this repo at [`docs/index.html`](docs/index.html), identical to
-`demo/index.html`, and works offline) ·
+**Live demo:** https://bo-05.github.io/context-autopsy/ (GitHub Pages,
+served from [`docs/index.html`](docs/index.html), identical to
+`demo/index.html` and works offline) ·
 offline flagship replay: `python3 context_autopsy.py --replay`
 
-The final run packed 366 files into one Savant request:
-3,686,068 prompt tokens, 92 percent of the 4M window, 5 verified
-findings and 1 rejected. The curated register from the earlier passes
-holds 9 verified findings and 4 rejected, each shown with its
-citations and rejection reasons. A second run on an ordinary product
-folder (79 files, 258,473 prompt tokens) returned 4 findings; hand-checking
-found 2 real, including a privacy page naming payment services the
-product docs no longer use, and 2 disclosed or intentional.
+**Strongest verified evidence at a glance:**
+
+- **Public OSS repo anyone can check on GitHub (`celery/celery` @ `72e1579`):**
+  646 files, 1,759,854 prompt tokens in one request ($0.19 list price) caught
+  5 real contradictions (`evidence/public_corpus.json`). Running the same
+  commit with automated `--passes 2` reused the identical packed prompt
+  (1,759,744 / 1,759,854 prompt tokens cached on pass 2, $0.0225 marginal
+  cost, **$0.2164 total**) and accumulated to **10 deduplicated verified
+  findings** (9 real, 1 false context-misread; `evidence/celery_passes2_public.json`).
+- **Non-leaky planted benchmark v2 (1.38M full context vs 128K BM25):**
+  369 files (40 planted host files, 329 natural distractors), alias pairs
+  sharing no unique token on half. Full context recalled **8/20 and 12/20**
+  across two runs (**13/20 union**; alias pairs 2/10 and 6/10) while 128K
+  BM25 recalled **2/20 and 2/20** (**0/10 alias pairs** both runs;
+  `evidence/benchmark_v2.json`).
+- **Flagship VULTUR research corpus (92% of 4M window + 9/9 union):**
+  final pack held 366 files and **3,686,068 prompt tokens** (5 verified,
+  1 rejected; `evidence/big_usage.json`). Earlier passes union to **9/9**
+  curated contradictions on the frozen Dec 10 snapshot
+  (`evidence/frozen_rescore_public.json`), while the curated register
+  (9 verified, 4 rejected) re-verifies offline via `--replay` with 0 mismatches.
+- **Ordinary product folder (79 files, 258,473 prompt tokens):** returned
+  4 verified findings; hand-checking found 2 real (including a privacy page
+  naming retired regional payment services) and 2 disclosed/intentional
+  (`evidence/second_corpus_public.json`).
 
 ## Quickstart: audit your folder
 
@@ -36,16 +52,41 @@ Python 3, standard library only. No install step.
 ```bash
 export SUBQ_API_KEY=...   # your own key, in your shell only
 python3 context_autopsy.py /path/to/your/folder
+python3 context_autopsy.py /path/to/your/folder --passes 3
+python3 context_autopsy.py /path/to/your/folder --baseline baseline/verified.json
 ```
 
-That one command packs the folder, sends one streaming request to
-Savant, verifies the findings, and writes `context-autopsy-out/` with
-`manifest.json`, `findings.json`, `verified.json`, and `report.md`.
+That one command packs the folder, sends one or more streaming requests to
+Savant, verifies every finding, and writes `context-autopsy-out/` with
+`manifest.json`, `findings.json` (or `pass_N_findings.json` and
+`passes_summary.json` when `--passes > 1`), `verified.json`, `api_usage.json`,
+`diff.json` (with `--baseline`), and `report.md`.
 The packed corpus text is written only when you pass `--keep-corpus`,
 because it contains your files.
 
 Useful flags:
 
+- `--passes N` runs N Savant passes over the exact same packed prompt
+  (so prompt caching applies at $0.01/M cached input), retries empty
+  streams up to `--max-retries` times (default 2), and writes one
+  deduplicated union report recording `found_in_passes` per finding plus
+  per-pass and total token/cost totals. A single pass samples a slice of
+  contradictions (3/9–4/9 on VULTUR, 5–7 verified on Celery); passes
+  accumulate (9/9 across four VULTUR passes on the frozen snapshot; 7 to
+  10 verified across two Celery passes).
+- `--max-retries R` bounds automatic retries per pass on empty streams
+  with no usage/finish reason (default 2, i.e. 3 attempts max). Failed
+  attempts stay recorded in `passes_summary.json`; if some passes still
+  fail, the union proceeds from completed passes and reports the count.
+- `--feed-rejections` (with `--passes > 1`) appends prior passes' rejected
+  findings after the corpus text on subsequent passes (preserving the
+  system + corpus prefix), matching the recorded second-pass method.
+- `--baseline FILE` runs CI diff-audit / regression mode against a saved
+  `verified.json` register, writing `diff.json` with `new`, `resolved`,
+  and `unchanged` verified contradictions.
+- `--fail-on low|medium|high` sets the minimum severity of new
+  contradictions that causes `--baseline` mode to exit non-zero (default
+  `low`, i.e. fail on any new verified contradiction).
 - `--pack-only` packs and writes the manifest. Nothing is sent. Read
   the manifest before you send a folder anywhere.
 - `--budget N` sets the estimated-token budget. The default is
@@ -61,6 +102,54 @@ Useful flags:
 - `--preset vultur` replays the flagship tier selection and prompt.
   The default preset packs any folder: docs first, then code, then
   data, then logs.
+
+### Exit codes and CI pull-request gate
+
+Exit codes are distinct so CI can separate new contradictions from tool failures:
+
+- `0`: audit completed cleanly (and in `--baseline` mode, 0 new verified
+  contradictions at or above `--fail-on`).
+- `1`: `--baseline` mode found one or more new verified contradictions
+  at or above `--fail-on`.
+- `2`: operational error (pack/secret-scan failure, missing `SUBQ_API_KEY`,
+  missing/invalid baseline JSON, or all passes failed after retries).
+
+Finding identity in `--baseline` mode (`same_finding_for_baseline` in
+`context_autopsy.py`): matches primarily on >=2 shared normalized
+`(path, line)` anchors or >=1 shared anchor with matching canonical
+`entity_id`/`tic_id`, and falls back when lines shift to >=2 shared files
+with >=2 matching normalized quotes or matching entity + contradiction type.
+Failure mode: if a commit both shifts line numbers and rewrites the cited
+line text on an entity-less finding whose claim wording also changes, the
+old entry reports as `resolved` and the shifted entry as `new`.
+
+Example GitHub Actions workflow for pull requests (example only, not enabled
+in this repo; ~$0.19 single pass or ~$0.22 cached `--passes 2` at list price
+on a ~1.76M-token repository like Celery):
+
+```yaml
+name: Context Autopsy PR Gate
+on:
+  pull_request:
+    branches: [main]
+jobs:
+  audit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Run diff-audit against baseline register
+        env:
+          SUBQ_API_KEY: ${{ secrets.SUBQ_API_KEY }}
+        run: |
+          python3 context_autopsy.py . \
+            --passes 2 \
+            --baseline .context-autopsy/baseline_verified.json \
+            --fail-on medium \
+            --out context-autopsy-out
+```
 
 The packer skips binary files, `.git`, virtualenvs, and dependency
 folders. A filename denylist covers `.env` files, keys, and credential
@@ -111,10 +200,18 @@ conflict and a count conflict, and both held up.
   different files. A contradiction has two sides, and the two sides
   often sit megabytes apart in the packed corpus. Retrieval over
   chunks returns one side at a time.
-- `verifier.py` checks that each cited path exists inside the folder,
-  the line exists, the quote matches that line, the citations span at
-  least two files, and any named identifier appears in a cited line.
-  Numeric claims against a CSV ledger get re-read from the ledger.
+- `verifier.py` guarantees that every verified finding cites at least two
+  distinct resolved files inside the corpus root, matches each verbatim
+  quote at its exact line (minimum 4 characters, at least 3 alphanumeric
+  characters, non-stopword), binds any named `entity_id`/`tic_id` across
+  two files (or emits a `[entity_single_file]` warning under the documented
+  blanket-claim exception when named in the claim), checks typed numeric
+  values against both CSV ledgers and pipe-delimited Markdown tables (with
+  warn-on-unstructured discipline for prose Markdown), and marks
+  `verification_scope="partial"` with a `[truncated_source]` warning when
+  any cited file was truncated during packing; it does not guarantee that
+  the two cited lines truly contradict each other in surrounding context
+  (see the `docs/faq.rst:552` context misread in Celery `--passes 2` below).
 - `savant_client.py` streams the response and defaults to reasoning
   effort low. The key comes from the `SUBQ_API_KEY` environment
   variable only. It is never written to a file or a log.
@@ -256,8 +353,8 @@ lexical filter could find both sides without a long window.
 `benchmark_v2.py` removes the tells. Twenty planted pairs, five
 types stratified across early/middle/late depths (7/7/6), planted
 sides inserted at random line positions in host files drawn from
-the same genre, length, and filename distribution as 349 natural
-distractors. Half the pairs are alias pairs: one side names and
+the same genre, length, and filename distribution as 329 natural
+distractors (40 planted host files + 329 distractors = 369 files). Half the pairs are alias pairs: one side names and
 describes the entity, the other refers to it by description only,
 with every shared content token appearing in at least three
 distractor files. No ID codes anywhere. Corpus: 369 files,
@@ -382,6 +479,36 @@ and stays rejected in the record, not counted. An upstream issue
 covering the five real findings is drafted locally and not yet
 posted.
 
+### Automated `--passes 2` union run on `celery/celery`
+
+Running the same commit (`72e1579`) with one command
+(`python3 context_autopsy.py /path/to/celery --passes 2 --budget 2800000`)
+reused the identical 646-file packed prompt across both passes:
+
+| Pass | Status | Prompt tokens | Cached tokens | Completion | Verified / returned | List cost |
+| ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| 1 | completed | 1,759,854 | 0 | 35,735 | 7/9 | $0.1939 |
+| 2 | completed | 1,759,854 | 1,759,744 | 9,863 | 5/6 | $0.0225 |
+| **Union** | **2/2** | **3,519,708** | **1,759,744** | **45,598** | **10/12 (deduped)** | **$0.2164** |
+
+Pass 2 hit a 99.99% prompt cache rate (1,759,744 cached tokens, $0.0225 list
+cost; $0 paid inside the free window) and added 3 real contradictions missed
+in pass 1: remote debugger default base port `6900` in
+[debugging.rst](https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/debugging.rst#L39)
+vs `DEFAULT_PORT = 6899` in
+[celery/contrib/rdb.py](https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/contrib/rdb.py#L56);
+stale `SECURITY.md` supported versions (`5.4.x` vs `5.7.0`); and conflicting
+security-reporting contacts (two personal Gmail addresses in
+[SECURITY.md](https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/SECURITY.md#L15)
+vs `security@celeryproject.org` in
+[CONTRIBUTING.rst](https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/CONTRIBUTING.rst#L126)).
+Hand-checking all 10 verified union findings in surrounding file context:
+**9 real, 0 disclosed, 1 false** — `docs/faq.rst:552` ("supported only by
+Redis") sits under a non-AMQP virtual-transports heading, so contrasting it
+with RabbitMQ misreads the section scope. Both rejected findings stay in the
+record, including a real quote mismatch on `Changelog.rst:318`. Full record:
+`evidence/celery_passes2_public.json`.
+
 ## Architecture
 
 ```
@@ -476,8 +603,11 @@ The report prints the cost for each run from the API usage field.
 python3 -m unittest discover -s tests -v
 ```
 
-33 tests cover the packer anchors and budget, truncation marking, the
-secret scan, folder packing, the sample corpus pipeline, entity
-checking, numeric re-reads, and cost math.
+51 tests cover the packer anchors, directory-tree `--out` exclusion,
+truncation marking, secret scan, folder packing, sample corpus pipeline,
+verifier semantic binding (CSV and Markdown pipe-table typed numeric checks,
+quote specificity, entity binding, truncation partial-scope warnings),
+`--passes N` deduplication/retries/caching/cost summation, `--baseline` CI
+diffing and exit codes, ablation/benchmark tooling, and cost math.
 
 Built by Gilang Adam for the SubQ Contextmaxxing Competition.

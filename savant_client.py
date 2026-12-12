@@ -28,6 +28,10 @@ BASE_URL = "https://api.subq.ai/v1"
 DEFAULT_MODEL = "subq-savant-1.4"   # alias: subq-savant-latest
 
 
+class EmptyStreamError(RuntimeError):
+    """Raised when Savant closes a stream with no content."""
+
+
 def call_savant(messages: list[dict], model: str = DEFAULT_MODEL,
                 timeout_s: int = 1800, reasoning: str = "low",
                 stream: bool = True) -> dict:
@@ -74,7 +78,7 @@ def call_savant(messages: list[dict], model: str = DEFAULT_MODEL,
                     parts.append(msg["content"])
     content = "".join(parts)
     if not content:
-        raise RuntimeError(
+        raise EmptyStreamError(
             "Savant stream ended with no content "
             f"(finish_reasons={finish}, usage={usage}). On 2026-12-10 this "
             "happened twice at high reasoning effort over a 2.74M-token "

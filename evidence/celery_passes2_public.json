@@ -1,0 +1,461 @@
+{
+  "run": "celery/celery live --passes 2 automated union audit",
+  "repo": "https://github.com/celery/celery",
+  "commit_sha": "72e1579830b3a475ae17a9109dab4a6fbb095adb",
+  "date": "2026-12-12",
+  "command": "python3 context_autopsy.py /tmp/celery-audit --passes 2 --budget 2800000",
+  "model": "subq-savant-1.4",
+  "reasoning": "low",
+  "files_included": 646,
+  "est_tokens_used": 2799945,
+  "budget_tokens": 2800000,
+  "passes_summary": {
+    "passes_requested": 2,
+    "passes_completed": 2,
+    "passes_failed": 0,
+    "max_retries_per_pass": 2,
+    "feed_rejections": false,
+    "dedupe_rule": ">=2 shared normalized (path, line) anchors, OR >=1 shared anchor with matching canonical entity_id/tic_id",
+    "total_usage": {
+      "prompt_tokens": 3519708,
+      "completion_tokens": 45598,
+      "total_tokens": 3565306,
+      "prompt_tokens_details": {
+        "cached_tokens": 1759744
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 42045
+      }
+    },
+    "total_cost_usd_list": 0.216393,
+    "union_counts": {
+      "verified": 10,
+      "rejected": 2
+    },
+    "per_pass": [
+      {
+        "pass": 1,
+        "status": "completed",
+        "attempts": [
+          {
+            "attempt": 1,
+            "status": "ok",
+            "usage": {
+              "prompt_tokens": 1759854,
+              "completion_tokens": 35735,
+              "total_tokens": 1795589,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 33697
+              }
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1759854,
+          "completion_tokens": 35735,
+          "total_tokens": 1795589,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 33697
+          }
+        },
+        "cached_tokens": 0,
+        "cost_usd_list": 0.193853,
+        "counts": {
+          "verified": 7,
+          "rejected": 2
+        },
+        "error": null
+      },
+      {
+        "pass": 2,
+        "status": "completed",
+        "attempts": [
+          {
+            "attempt": 1,
+            "status": "ok",
+            "usage": {
+              "prompt_tokens": 1759854,
+              "completion_tokens": 9863,
+              "total_tokens": 1769717,
+              "prompt_tokens_details": {
+                "cached_tokens": 1759744
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 8348
+              }
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1759854,
+          "completion_tokens": 9863,
+          "total_tokens": 1769717,
+          "prompt_tokens_details": {
+            "cached_tokens": 1759744
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 8348
+          }
+        },
+        "cached_tokens": 1759744,
+        "cost_usd_list": 0.02254,
+        "counts": {
+          "verified": 5,
+          "rejected": 1
+        },
+        "error": null
+      }
+    ]
+  },
+  "union_counts": {
+    "verified": 10,
+    "rejected": 2
+  },
+  "hand_check": {
+    "real": 9,
+    "disclosed_or_intentional": 0,
+    "false": 1
+  },
+  "paid_usd": 0.0,
+  "paid_note": "Inside SubQ free window through 2026-12-13; list cost shown from API usage.",
+  "findings": [
+    {
+      "label": "real",
+      "severity": "high",
+      "type": "code_vs_docs",
+      "found_in_passes": [
+        1,
+        2
+      ],
+      "verification_scope": "full",
+      "warnings": [],
+      "claim": "The minimum supported Python version is stated as 3.11+ in the README, but setup.py allows Python 3.10, the 5.7 notes' opening line lists CPython 3.10 as supported, and requirements/README.rst still says Python 3.8+.",
+      "citations": [
+        {
+          "path": "README.rst",
+          "line": 125,
+          "quote": "- Python (3.11+)",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/README.rst#L125"
+        },
+        {
+          "path": "setup.py",
+          "line": 151,
+          "quote": "python_requires=\">=3.10\",",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/setup.py#L151"
+        },
+        {
+          "path": "docs/history/whatsnew-5.7.rst",
+          "line": 40,
+          "quote": "This version is officially supported on CPython 3.10, 3.11, 3.12, 3.13 and 3.14,",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/history/whatsnew-5.7.rst#L40"
+        },
+        {
+          "path": "requirements/README.rst",
+          "line": 11,
+          "quote": "Default requirements for Python 3.8+.",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/requirements/README.rst#L11"
+        }
+      ],
+      "hand_check_note": "README.rst:125 says 3.11+, setup.py:151 >=3.10, whatsnew-5.7.rst:40 says 3.10-3.14, requirements/README.rst:11 says 3.8+."
+    },
+    {
+      "label": "real",
+      "severity": "high",
+      "type": "code_vs_docs",
+      "found_in_passes": [
+        1
+      ],
+      "verification_scope": "full",
+      "warnings": [],
+      "claim": "The task message protocol documents the timelimit header as (soft, hard), but AMQP.as_task_v2 serializes it as [time_limit, soft_time_limit], i.e. (hard, soft).",
+      "citations": [
+        {
+          "path": "docs/internals/protocol.rst",
+          "line": 48,
+          "quote": "'timelimit': (soft, hard),",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/internals/protocol.rst#L48"
+        },
+        {
+          "path": "celery/app/amqp.py",
+          "line": 425,
+          "quote": "'timelimit': [time_limit, soft_time_limit],",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/app/amqp.py#L425"
+        }
+      ],
+      "hand_check_note": "docs/internals/protocol.rst:48 says (soft, hard); celery/app/amqp.py:425 sends [time_limit, soft_time_limit] = (hard, soft)."
+    },
+    {
+      "label": "real",
+      "severity": "medium",
+      "type": "number_drift",
+      "found_in_passes": [
+        1
+      ],
+      "verification_scope": "full",
+      "warnings": [
+        "[entity_single_file] entity_id heartbeat appears in cited lines of only 1 distinct file (documented single-file exception: named in claim, citations span >=2 files)"
+      ],
+      "claim": "The event reference says worker-heartbeat is sent every minute, but Heart uses a 2-second default interval.",
+      "citations": [
+        {
+          "path": "docs/userguide/monitoring.rst",
+          "line": 836,
+          "quote": "Sent every minute, if the worker hasn't sent a heartbeat in 2 minutes,",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/monitoring.rst#L836"
+        },
+        {
+          "path": "celery/worker/heartbeat.py",
+          "line": 28,
+          "quote": "self.interval = float(interval or 2.0)",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/worker/heartbeat.py#L28"
+        }
+      ],
+      "hand_check_note": "docs/userguide/monitoring.rst:836 says worker-heartbeat is sent every minute; celery/worker/heartbeat.py:28 defaults Heart.interval to 2.0s."
+    },
+    {
+      "label": "false",
+      "severity": "medium",
+      "type": "status_conflict",
+      "found_in_passes": [
+        1
+      ],
+      "verification_scope": "full",
+      "warnings": [],
+      "claim": "The FAQ says remote control commands are supported only by Redis, while the workers guide and broker table show them for RabbitMQ (AMQP) too.",
+      "citations": [
+        {
+          "path": "docs/faq.rst",
+          "line": 552,
+          "quote": "* Remote control commands (supported only by Redis).",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/faq.rst#L552"
+        },
+        {
+          "path": "docs/userguide/workers.rst",
+          "line": 493,
+          "quote": ":broker support: *amqp, redis*",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/workers.rst#L493"
+        },
+        {
+          "path": "docs/getting-started/backends-and-brokers/index.rst",
+          "line": 39,
+          "quote": "| *RabbitMQ*    | Stable       | Yes            | Yes                |",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/getting-started/backends-and-brokers/index.rst#L39"
+        }
+      ],
+      "hand_check_note": "Context misread: docs/faq.rst:552 sits under 'What features aren't supported when not using an AMQP broker?' (virtual transports), so contrasting it with RabbitMQ (AMQP) misreads the section scope."
+    },
+    {
+      "label": "real",
+      "severity": "medium",
+      "type": "number_drift",
+      "found_in_passes": [
+        1
+      ],
+      "verification_scope": "full",
+      "warnings": [],
+      "claim": "The minimum Django version is 1.11 in the fixup check, 2.2 LTS in the Django guide, and 3.2.1 in the Django requirements.",
+      "citations": [
+        {
+          "path": "celery/fixups/django.py",
+          "line": 59,
+          "quote": "Celery 5.x requires Django 1.11 or later.",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/fixups/django.py#L59"
+        },
+        {
+          "path": "docs/django/first-steps-with-django.rst",
+          "line": 22,
+          "quote": "Celery 5.5.x supports Django 2.2 LTS or newer versions.",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/django/first-steps-with-django.rst#L22"
+        },
+        {
+          "path": "requirements/extras/django.txt",
+          "line": 1,
+          "quote": "Django>=3.2.1",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/requirements/extras/django.txt#L1"
+        }
+      ],
+      "hand_check_note": "celery/fixups/django.py:59 checks Django 1.11, docs/django/first-steps-with-django.rst:22 states Celery 5.5.x / Django 2.2 LTS, requirements/extras/django.txt:1 pins Django>=3.2.1."
+    },
+    {
+      "label": "real",
+      "severity": "low",
+      "type": "status_conflict",
+      "found_in_passes": [
+        1,
+        2
+      ],
+      "verification_scope": "full",
+      "warnings": [],
+      "claim": "Amazon SQS is labeled Stable in the broker overview but experimental in the installation bundles.",
+      "citations": [
+        {
+          "path": "docs/getting-started/backends-and-brokers/index.rst",
+          "line": 43,
+          "quote": "| *Amazon SQS*  | Stable       | No             | No                 |",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/getting-started/backends-and-brokers/index.rst#L43"
+        },
+        {
+          "path": "docs/includes/installation.txt",
+          "line": 68,
+          "quote": "for using Amazon SQS as a message transport (*experimental*).",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/includes/installation.txt#L68"
+        }
+      ],
+      "hand_check_note": "docs/getting-started/backends-and-brokers/index.rst:43 labels Amazon SQS Stable; docs/includes/installation.txt:68 labels celery[sqs] (*experimental*)."
+    },
+    {
+      "label": "real",
+      "severity": "medium",
+      "type": "duplicate_or_stale_record",
+      "found_in_passes": [
+        1
+      ],
+      "verification_scope": "full",
+      "warnings": [],
+      "claim": "README still advertises the celery[riak] bundle for a Riak result backend, although the 5.0 release notes say the Riak backend was removed.",
+      "citations": [
+        {
+          "path": "README.rst",
+          "line": 400,
+          "quote": ":``celery[riak]``:",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/README.rst#L400"
+        },
+        {
+          "path": "README.rst",
+          "line": 401,
+          "quote": "for using Riak as a result backend.",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/README.rst#L401"
+        },
+        {
+          "path": "docs/history/whatsnew-5.0.rst",
+          "line": 253,
+          "quote": "The Riak result backend has been removed as the database is no longer maintained.",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/history/whatsnew-5.0.rst#L253"
+        }
+      ],
+      "hand_check_note": "README.rst:400-401 still advertises celery[riak]; docs/history/whatsnew-5.0.rst:253 records the Riak result backend as removed in 5.0."
+    },
+    {
+      "label": "real",
+      "severity": "medium",
+      "type": "code_vs_docs",
+      "found_in_passes": [
+        2
+      ],
+      "verification_scope": "full",
+      "warnings": [],
+      "claim": "The documented default base port of the remote debugger is 6900, but the code defines DEFAULT_PORT = 6899 and its own docstring says the default is 6899.",
+      "citations": [
+        {
+          "path": "docs/userguide/debugging.rst",
+          "line": 39,
+          "quote": "starting from the base port (6900 by default)",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/debugging.rst#L39"
+        },
+        {
+          "path": "celery/contrib/rdb.py",
+          "line": 56,
+          "quote": "DEFAULT_PORT = 6899",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/contrib/rdb.py#L56"
+        },
+        {
+          "path": "celery/contrib/rdb.py",
+          "line": 39,
+          "quote": "Base port to bind to.  Default is 6899.",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/contrib/rdb.py#L39"
+        }
+      ],
+      "hand_check_note": "docs/userguide/debugging.rst:39 says base port 6900 by default; celery/contrib/rdb.py:39,56 defines DEFAULT_PORT = 6899."
+    },
+    {
+      "label": "real",
+      "severity": "medium",
+      "type": "status_conflict",
+      "found_in_passes": [
+        2
+      ],
+      "verification_scope": "full",
+      "warnings": [],
+      "claim": "SECURITY.md's supported-versions table marks only 5.4.x as supported and everything else as unsupported, while the project's current release is 5.7.0, so the security policy's status for the current series conflicts with the release records.",
+      "citations": [
+        {
+          "path": "SECURITY.md",
+          "line": 7,
+          "quote": "| 5.4.x   | :white_check_mark: |",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/SECURITY.md#L7"
+        },
+        {
+          "path": "README.rst",
+          "line": 5,
+          "quote": ":Version: 5.7.0 (Collider)",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/README.rst#L5"
+        },
+        {
+          "path": "Changelog.rst",
+          "line": 39,
+          "quote": "Celery v5.7.0 Stable Release",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/Changelog.rst#L39"
+        }
+      ],
+      "hand_check_note": "SECURITY.md:7 lists only 5.4.x as supported; README.rst:5 and Changelog.rst:39 identify current release as 5.7.0."
+    },
+    {
+      "label": "real",
+      "severity": "medium",
+      "type": "other",
+      "found_in_passes": [
+        2
+      ],
+      "verification_scope": "full",
+      "warnings": [],
+      "claim": "Where to report a security issue disagrees: SECURITY.md points at two personal Gmail addresses, while CONTRIBUTING.rst says sensitive bugs must be emailed to security@celeryproject.org.",
+      "citations": [
+        {
+          "path": "SECURITY.md",
+          "line": 15,
+          "quote": "tomer.nosrati@gmail.com or auvipy@gmail.com",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/SECURITY.md#L15"
+        },
+        {
+          "path": "CONTRIBUTING.rst",
+          "line": 126,
+          "quote": "sensitive bugs must be sent by email to ``security@celeryproject.org``",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/CONTRIBUTING.rst#L126"
+        }
+      ],
+      "hand_check_note": "SECURITY.md:15 directs reports to two personal Gmail addresses; CONTRIBUTING.rst:126 directs sensitive bugs to security@celeryproject.org."
+    }
+  ],
+  "rejected": [
+    {
+      "severity": "medium",
+      "type": "number_drift",
+      "found_in_passes": [
+        1,
+        2
+      ],
+      "claim": "The minimum Billiard version is 4.3.0+ in the 5.7 notes, 4.3.1 in the changelog, and 4.3.2 in requirements/default.txt.",
+      "reasons": [
+        "Changelog.rst:318 quote does not match the cited line",
+        "entity_id billiard appears in cited lines of only 1 distinct file and is not named in the claim; needs >=2 distinct cited files or the documented single-file exception"
+      ]
+    },
+    {
+      "severity": "medium",
+      "type": "number_drift",
+      "found_in_passes": [
+        1
+      ],
+      "claim": "The documented default remote-debugger port is 6900, but celery.contrib.rdb uses DEFAULT_PORT = 6899.",
+      "reasons": [
+        "entity_id CELERY_RDB_PORT appears in cited lines of only 1 distinct file and is not named in the claim; needs >=2 distinct cited files or the documented single-file exception"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,148 @@
+{
+  "run": "sample corpus live --passes 2 union check",
+  "date": "2026-12-12",
+  "model": "subq-savant-1.4",
+  "reasoning": "low",
+  "files_included": 14,
+  "est_tokens_used": 1886,
+  "passes_summary": {
+    "passes_requested": 2,
+    "passes_completed": 2,
+    "passes_failed": 0,
+    "max_retries_per_pass": 2,
+    "feed_rejections": false,
+    "dedupe_rule": ">=2 shared normalized (path, line) anchors, OR >=1 shared anchor with matching canonical entity_id/tic_id",
+    "total_usage": {
+      "prompt_tokens": 5328,
+      "completion_tokens": 7647,
+      "total_tokens": 12975,
+      "prompt_tokens_details": {
+        "cached_tokens": 2560
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 5734
+      }
+    },
+    "total_cost_usd_list": 0.004126,
+    "union_counts": {
+      "verified": 4,
+      "rejected": 0
+    },
+    "per_pass": [
+      {
+        "pass": 1,
+        "status": "completed",
+        "attempts": [
+          {
+            "attempt": 1,
+            "status": "ok",
+            "usage": {
+              "prompt_tokens": 2664,
+              "completion_tokens": 4719,
+              "total_tokens": 7383,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 4020
+              }
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 2664,
+          "completion_tokens": 4719,
+          "total_tokens": 7383,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 4020
+          }
+        },
+        "cached_tokens": 0,
+        "cost_usd_list": 0.002626,
+        "counts": {
+          "verified": 4,
+          "rejected": 0
+        },
+        "error": null
+      },
+      {
+        "pass": 2,
+        "status": "completed",
+        "attempts": [
+          {
+            "attempt": 1,
+            "status": "ok",
+            "usage": {
+              "prompt_tokens": 2664,
+              "completion_tokens": 2928,
+              "total_tokens": 5592,
+              "prompt_tokens_details": {
+                "cached_tokens": 2560
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 1714
+              }
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 2664,
+          "completion_tokens": 2928,
+          "total_tokens": 5592,
+          "prompt_tokens_details": {
+            "cached_tokens": 2560
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 1714
+          }
+        },
+        "cached_tokens": 2560,
+        "cost_usd_list": 0.0015,
+        "counts": {
+          "verified": 4,
+          "rejected": 0
+        },
+        "error": null
+      }
+    ]
+  },
+  "union_counts": {
+    "verified": 4,
+    "rejected": 0
+  },
+  "found_in_passes": [
+    {
+      "contradiction_type": "status_conflict",
+      "found_in_passes": [
+        1,
+        2
+      ]
+    },
+    {
+      "contradiction_type": "number_drift",
+      "found_in_passes": [
+        1,
+        2
+      ]
+    },
+    {
+      "contradiction_type": "code_vs_docs",
+      "found_in_passes": [
+        1,
+        2
+      ]
+    },
+    {
+      "contradiction_type": "promised_followup_missing",
+      "found_in_passes": [
+        1,
+        2
+      ]
+    }
+  ],
+  "paid_usd": 0.0,
+  "note": "Live --passes 2 verification on examples/sample-corpus/ showing identical-prompt caching on pass 2 (2,560 cached of 2,664 prompt tokens) and 4/4 union deduplication. Free window through 2026-12-13."
+}

@@ -57,48 +57,45 @@ def slide(title, lines, stamp=None, stamp_color=VERMILLION):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    abl = json.loads((HERE / "out/ablation/ablation_results.json")
-                     .read_text())
-    bench_hard = json.loads(
-        (HERE / "out/benchmark/3m-hard/score.json").read_text())
+    # Numbers below are the 2026-12-12 wave A/B/C state, checked
+    # against repo/README.md (frozen rescore, benchmark v2, Celery).
+    # Recheck every figure against the README before re-rendering
+    # after any later evidence change.
     slides = [
         (8, slide("Context Autopsy", [
             ("One folder. One Savant request. No retrieval.", 44, FADED, False),
             ("", 30, INK, False),
             ("$ python3 context_autopsy.py /path/to/your/folder", 40, INK, True),
         ])),
-        (12, slide("The flagship run", [
-            ("1,879,371 stars scanned", 52, INK, True),
-            ("751,095 raw flags · 79 survivors", 52, INK, True),
-            ("363 files in one prompt", 52, INK, True),
-            ("2,744,164 prompt tokens · about $0.29", 52, VERMILLION, True),
-        ])),
-        (18, slide("Verified findings: 9", [
-            ("Top uncatalogued survivor TIC 357911163", 46, INK, False),
-            ("is SIMBAD EB* + Gaia ECL in the project's", 46, INK, False),
-            ("own catalogue layers. The README had not", 46, INK, False),
-            ("caught up. Both citations checked by code.", 46, INK, False),
+        (14, slide("Auditing Celery itself", [
+            ("646 files · 1,759,854 prompt tokens", 52, INK, True),
+            ("One request. 5 real contradictions.", 52, VERMILLION, True),
+            ("SECURITY.md supports only 5.4.x; repo is 5.7.0.", 44, INK, False),
+            ("README still advertises celery[riak], removed in 5.0.", 44, INK, False),
         ], stamp="VERIFIED", stamp_color=GREEN)),
-        (14, slide("Rejected: 4, shown", [
-            ("Findings that failed citation checks stay", 46, INK, False),
-            ("in the register, with reasons. Three were", 46, INK, False),
-            ("right in substance, wrong in citation form.", 46, INK, False),
+        (14, slide("The flagship corpus", [
+            ("366 files · 3,686,068 tokens, one request", 48, INK, True),
+            ("9 verified contradictions in the register.", 48, INK, True),
+            ("Top survivor is SIMBAD EB* + Gaia ECL in the", 44, FADED, False),
+            ("project's own catalogue layers.", 44, FADED, False),
+        ])),
+        (14, slide("The honest control", [
+            ("64K window + retrieval: 3/9", 52, INK, True),
+            ("One full-context pass: 3/9", 52, INK, True),
+            ("Four full-context passes union to 9/9.", 48, VERMILLION, True),
+            ("Passes accumulate. Single requests sample.", 44, FADED, False),
+        ])),
+        (14, slide("Non-leaky benchmark v2", [
+            ("20 planted pairs, no ID codes.", 48, INK, True),
+            ("Full context: 8/20 and 12/20", 52, VERMILLION, True),
+            ("128K BM25 retrieval: 2/20, twice.", 52, INK, True),
+            ("Retrieval held both sides of only 2 of 20 pairs.", 44, FADED, False),
+        ])),
+        (12, slide("Savant proposes, code disposes", [
+            ("Every finding cites two files by line, verbatim.", 44, INK, False),
+            ("A deterministic verifier re-checks each quote.", 44, INK, False),
+            ("Rejections stay published, with reasons.", 44, FADED, False),
         ], stamp="REJECTED")),
-        (14, slide("Full context vs retrieval", [
-            (f"A full context recall: "
-             f"{abl['A_full_recorded']['recall_hits']}/9 known", 48, INK, True),
-            (f"B BM25 retrieval recall: "
-             f"{abl['B_retrieval_bm25']['recall_hits']}/9 known", 48, INK, True),
-            ("Retrieval finds keyword-dense flags.", 44, FADED, False),
-            ("It loses pairs that share little vocabulary.", 44, FADED, False),
-        ])),
-        (14, slide("Planted benchmark", [
-            (f"20 planted contradictions, "
-             f"{bench_hard['usage']['prompt_tokens']:,} tokens", 46, INK, True),
-            (f"Hard set verified recall {bench_hard['recall']}", 52, VERMILLION, True),
-            ("Savant returned 19/20 raw; the verifier", 48, INK, True),
-            ("rejected 4 on numeric-check form.", 44, FADED, False),
-        ])),
         (10, slide("Run it on your folder", [
             ("Sample corpus included. Mock run needs no key.", 44, INK, False),
             ("", 30, INK, False),

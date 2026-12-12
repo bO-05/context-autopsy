@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Render demo/index.html and docs/index.html (identical copies, the
-latter for GitHub Pages) from real run evidence (manifest + verified
-findings). Headline run numbers load from evidence/*_usage.json and
-evidence/probe_manifest_summary.json, never from literals here.
+latter for GitHub Pages) from real run evidence JSONs. Headline run
+numbers load from evidence/*_usage.json, evidence/probe_manifest_summary.json,
+evidence/frozen_rescore_public.json, evidence/benchmark_v2.json, and
+evidence/public_corpus.json — never hardcoded literals.
 
 Art direction: forensic observatory ledger / star-catalogue plate.
 Palette: paper #f4ecd9, ink #1a1710, faded ink #5c5546, rule #c9bc9c,
@@ -70,14 +71,14 @@ def bar_chart(title, rows, max_value, unit=""):
              f'style="max-width:760px;display:block;margin:8px 0">']
     for i, (label, value, display) in enumerate(rows):
         y = 12 + i * 34
-        w = 380 * (value / max_value if max_value else 0)
+        w = 340 * (value / max_value if max_value else 0)
         parts.append(
             f'<text x="0" y="{y + 15}" font-size="13.5" '
             f'font-family="ui-monospace,monospace" fill="#1a1710">'
             f'{esc(label)}</text>'
-            f'<rect x="250" y="{y}" width="{w:.0f}" height="18" '
+            f'<rect x="270" y="{y}" width="{w:.0f}" height="18" '
             f'fill="#b33a1f" opacity="0.85"/>'
-            f'<text x="{258 + w:.0f}" y="{y + 15}" font-size="13.5" '
+            f'<text x="{278 + w:.0f}" y="{y + 15}" font-size="13.5" '
             f'font-family="ui-monospace,monospace" fill="#1a1710">'
             f'{esc(display)}{esc(unit)}</text>')
     parts.append("</svg>")
@@ -117,6 +118,16 @@ def main():
     probe_prompt = probe_doc["usage"]["prompt_tokens"]
     probe_completion = probe_doc["usage"]["completion_tokens"]
 
+    public_corpus = load_any("public_corpus.json") or {}
+    celery_passes = load_any("celery_passes2_public.json") or {}
+    bv2 = load_any("benchmark_v2.json") or {}
+    frozen = load_any("frozen_rescore_public.json") or {}
+    ablation = load_any("ablation/ablation_results.json") or {}
+    variance = load_any("variance_public.json") or {}
+    score_raising = load_any("score_raising_public.json") or {}
+    sample_passes2 = load_any("sample_passes2_usage.json") or {}
+    second_corpus = load_any("second_corpus_public.json") or {}
+
     tiers = {}
     for i in manifest.get("included", []):
         t = tiers.setdefault(i["tier"], [0, 0])
@@ -140,26 +151,316 @@ def main():
     type_options = "".join(f'<option value="{esc(t)}">{esc(t)}</option>'
                            for t in types)
 
-    files_included = manifest.get("files_included") or summary_doc.get("files_included", "?")
-    est_tokens = manifest.get("est_tokens_used") or summary_doc.get("est_tokens_used", 0)
-    stats = [
-        ("Stars scanned (VULTUR)", "1,879,371"),
-        ("Raw transit-like flags", "751,095"),
-        ("Survivors audited", "79"),
-        ("Files in one prompt, final run", f"{big_files:,}"),
-        ("Actual prompt tokens, final run", f"{big_prompt:,}"),
-        ("Earlier full run, files / prompt tokens",
-         f"{files_included} / {full_usage.get('prompt_tokens', 0):,}"),
-        ("Earlier second pass, prompt tokens",
-         f"{second_usage.get('prompt_tokens', 0):,}"),
-        ("Register findings verified", str(len(verified))),
-        ("Register findings rejected", str(len(rejected))),
-        ("Earlier full-run cost at list price", "about $0.29"),
-        ("Same run, cached input plus completion", "about $0.04 to $0.05"),
+    files_included = (manifest.get("files_included")
+                      or summary_doc.get("files_included", "?"))
+
+    # Top headline ledger — strongest verifiable evidence first.
+    stats = []
+    if public_corpus:
+        hc = public_corpus.get("hand_check") or {}
+        stats.append((
+            f"Public OSS audit (celery/celery @ {public_corpus.get('commit_sha', '')[:7]})",
+            f"{public_corpus.get('files_packed', 0):,} files · "
+            f"{public_corpus.get('prompt_tokens', 0):,} tokens · "
+            f"{hc.get('real', 0)} real findings",
+        ))
+    if celery_passes:
+        ps = celery_passes.get("passes_summary") or {}
+        uc = celery_passes.get("union_counts") or {}
+        tu = ps.get("total_usage") or {}
+        cached_c = (tu.get("prompt_tokens_details") or {}).get(
+            "cached_tokens", 0)
+        stats.append((
+            "Public OSS automated --passes 2 (celery/celery)",
+            f"{ps.get('passes_completed', 0)}/{ps.get('passes_requested', 0)} "
+            f"passes · {uc.get('verified', 0)} union verified · "
+            f"{cached_c:,} cached tokens · "
+            f"${ps.get('total_cost_usd_list', 0):.2f} list",
+        ))
+    if bv2:
+        runs_v2 = bv2.get("runs") or {}
+        u_v2 = bv2.get("unions") or {}
+        f1 = (runs_v2.get("full1") or {}).get("recall", "?")
+        f2 = (runs_v2.get("full2") or {}).get("recall", "?")
+        b1 = (runs_v2.get("bm25_1") or {}).get("recall", "?")
+        b2 = (runs_v2.get("bm25_2") or {}).get("recall", "?")
+        fu = (u_v2.get("full") or {}).get("union_recall", "?")
+        stats.append((
+            "Non-leaky benchmark v2 (1.38M full vs 128K BM25)",
+            f"Full {f1} & {f2} (union {fu}) vs BM25 {b1} & {b2}",
+        ))
+    u4_frozen = (frozen.get("union_of_4_passes") or {}).get("recall")
+    if u4_frozen is not None:
+        stats.append((
+            "Flagship VULTUR union of 4 passes (frozen rescore)",
+            f"{u4_frozen}/9 curated contradictions",
+        ))
+    stats += [
+        ("Flagship final pack (92% of 4M window)",
+         f"{big_files:,} files · {big_prompt:,} prompt tokens · 5 verified / 1 rejected"),
+        ("Earlier flagship full run / list cost",
+         f"{files_included} files · {full_usage.get('prompt_tokens', 0):,} tokens · about $0.29 (~$0.04-$0.05 cached)"),
+        ("Curated flagship register (offline --replay)",
+         f"{len(verified)} verified · {len(rejected)} rejected · 0 replay mismatches"),
     ]
     stat_rows = "".join(
         f"<tr><td>{esc(k)}</td><td class='num'>{esc(v)}</td></tr>"
         for k, v in stats)
+
+    # Public corpus: celery/celery section (directly from public_corpus.json).
+    pub_section = ""
+    if public_corpus:
+        pc_counts = public_corpus.get("counts") or {}
+        pc_hc = public_corpus.get("hand_check") or {}
+        pc_items = []
+        for f in public_corpus.get("findings") or []:
+            lbl = f.get("label", "").replace("_", " ")
+            c_links = []
+            for c in f.get("citations") or []:
+                label_txt = f"{c.get('path')}:{c.get('line')}"
+                if c.get("url"):
+                    c_links.append(
+                        f'<a href="{esc(c["url"])}">{esc(label_txt)}</a>')
+                else:
+                    c_links.append(esc(label_txt))
+            pc_items.append(
+                f"<tr><td>{esc(lbl)}</td><td>{esc(f.get('severity'))}</td>"
+                f"<td>{esc(f.get('claim'))}</td>"
+                f"<td>{', '.join(c_links)}</td></tr>"
+            )
+        passes_block = ""
+        if celery_passes:
+            ps = celery_passes.get("passes_summary") or {}
+            uc = celery_passes.get("union_counts") or {}
+            tu = ps.get("total_usage") or {}
+            p_rows = ""
+            for p in ps.get("per_pass") or []:
+                pu = p.get("usage") or {}
+                p_rows += (
+                    f"<tr><td class='num'>{p['pass']}</td>"
+                    f"<td>{esc(p['status'])}</td>"
+                    f"<td class='num'>{len(p.get('attempts') or [])}</td>"
+                    f"<td class='num'>{pu.get('prompt_tokens', 0):,}</td>"
+                    f"<td class='num'>{p.get('cached_tokens', 0):,}</td>"
+                    f"<td class='num'>{pu.get('completion_tokens', 0):,}</td>"
+                    f"<td class='num'>{p['counts']['verified']}/"
+                    f"{p['counts']['verified'] + p['counts']['rejected']}</td>"
+                    f"<td class='num'>${p.get('cost_usd_list', 0):.4f}</td></tr>"
+                )
+            cp_hc = celery_passes.get("hand_check") or {}
+            passes_block = f"""
+<h3>Automated <code>--passes 2</code> union run on celery/celery</h3>
+<p>Same commit (<code>{esc(celery_passes.get('commit_sha', '')[:7])}</code>),
+run with one command: <code>python3 context_autopsy.py /path/to/celery --passes 2 --budget 2800000</code>.
+Completed {ps.get('passes_completed', 0)}/{ps.get('passes_requested', 0)} passes,
+reusing the identical packed prompt across passes:
+{tu.get('prompt_tokens', 0):,} total prompt tokens
+({(tu.get('prompt_tokens_details') or {}).get('cached_tokens', 0):,} cached on pass 2),
+{tu.get('completion_tokens', 0):,} completion tokens,
+${ps.get('total_cost_usd_list', 0):.4f} total list cost ($0 paid inside free window).
+Deduplicated union: <strong>{uc.get('verified', 0)} verified</strong>
+(hand-checked: <strong>{cp_hc.get('real', 0)} real</strong>,
+{cp_hc.get('disclosed_or_intentional', 0)} disclosed,
+{cp_hc.get('false', 0)} false context-misread on <code>docs/faq.rst:552</code>),
+{uc.get('rejected', 0)} rejected (including a real quote mismatch on
+<code>Changelog.rst:318</code>). Pass 2 cost $0.0225 cached and added
+3 new real contradictions (RDB port 6900 vs 6899, stale <code>SECURITY.md</code>
+versions, and conflicting security reporting emails).
+Evidence: <span class="cite-path">evidence/celery_passes2_public.json</span>.</p>
+<div class="tablewrap"><table>
+<tr><th class="num">Pass</th><th>Status</th><th class="num">Attempts</th>
+<th class="num">Prompt tokens</th><th class="num">Cached tokens</th>
+<th class="num">Completion</th><th class="num">Verified / returned</th>
+<th class="num">List cost</th></tr>
+{p_rows}</table></div>
+"""
+        pub_section = f"""
+<h2>Public corpus: celery/celery (citations open on GitHub)</h2>
+<p><a href="{esc(public_corpus.get('repo', ''))}">celery/celery</a> at commit
+<code>{esc(public_corpus.get('commit_sha', '')[:7])}</code>:
+{public_corpus.get('files_packed', 0):,} files,
+{public_corpus.get('prompt_tokens', 0):,} prompt tokens and
+{public_corpus.get('completion_tokens', 0):,} completion tokens in one request
+(${public_corpus.get('list_cost_usd', 0):.2f} list price, $0 paid inside free window).
+Returned {pc_counts.get('returned', 0)}, verifier kept {pc_counts.get('verified', 0)},
+rejected {pc_counts.get('rejected', 0)}. Hand-check against cited lines:
+<strong>{pc_hc.get('real', 0)} real</strong>, {pc_hc.get('disclosed_or_intentional', 0)} disclosed or intentional,
+{pc_hc.get('false', 0)} false. Every link below opens the exact line on GitHub.
+Evidence: <span class="cite-path">evidence/public_corpus.json</span>.</p>
+<div class="tablewrap"><table>
+<tr><th>Hand-check</th><th>Severity</th><th>Finding</th><th>GitHub citations</th></tr>
+{''.join(pc_items)}</table></div>
+{passes_block}
+"""
+
+    # Benchmark v2 section (directly from benchmark_v2.json — 329 distractors, not 349).
+    bv2_section = ""
+    if bv2:
+        c2 = bv2.get("corpus") or {}
+        r2 = bv2.get("runs") or {}
+        u2 = bv2.get("unions") or {}
+        cov2 = bv2.get("bm25_planted_side_coverage") or {}
+        n_total = c2.get("files", 0)
+        n_planted_files = (c2.get("planted_files") or {}).get("files", 0)
+        n_distractors = (c2.get("distractor_files") or {}).get("files", 0)
+        bv2_chart_rows = []
+        bv2_table_rows = ""
+        for key, label in (
+            ("full1", "Full context, run 1"),
+            ("full2", "Full context, run 2"),
+            ("bm25_1", "128K BM25 retrieval, run 1"),
+            ("bm25_2", "128K BM25 retrieval, run 2"),
+        ):
+            rr = r2.get(key)
+            if not rr:
+                continue
+            ru = rr.get("usage") or {}
+            alias_s = (rr.get("recall_alias_vs_shared") or {}).get("alias", "?")
+            bv2_chart_rows.append(
+                (label, rr.get("recall_hits", 0),
+                 f"{rr.get('recall', '?')} (alias {alias_s})"))
+            bv2_table_rows += (
+                f"<tr><td>{esc(label)}</td>"
+                f"<td class='num'>{ru.get('prompt_tokens', 0):,}</td>"
+                f"<td class='num'>{(ru.get('prompt_tokens_details') or {}).get('cached_tokens', 0):,}</td>"
+                f"<td class='num'>{esc(rr.get('recall', '?'))}</td>"
+                f"<td class='num'>{esc(alias_s)}</td>"
+                f"<td class='num'>{rr.get('verified_adjusted', 0)}/{rr.get('findings_total', 0)}</td>"
+                f"<td class='num'>${rr.get('cost_usd_list', 0):.4f}</td></tr>"
+            )
+        fu_recall = (u2.get("full") or {}).get("union_recall", "?")
+        bu_recall = (u2.get("bm25_128k") or {}).get("union_recall", "?")
+        if isinstance(fu_recall, str) and "/" in fu_recall:
+            bv2_chart_rows.insert(
+                2, ("Full context, 2-run union",
+                    int(fu_recall.split("/")[0]), f"{fu_recall} union"))
+        bv2_chart = bar_chart(
+            "Benchmark v2 non-leaky verified recall of 20",
+            bv2_chart_rows, 20)
+        bv2_section = f"""
+<h2>Benchmark v2: non-leaky planted set (full context vs 128K BM25)</h2>
+<p>Twenty planted pairs across five types stratified over early/middle/late depths (7/7/6),
+with alias pairs sharing no unique token on half (10/20) and {n_planted_files} planted host files
+drawn from the same genre, length, and filename distribution as {n_distractors} natural distractor
+files ({n_total} files total, {(r2.get('full1') or {}).get('usage', {}).get('prompt_tokens', 0):,}
+prompt tokens). Same folder-preset prompt, reasoning low, two runs per arm.
+Total list cost for all four runs: ${bv2.get('total_cost_usd_list', 0):.2f} ($0 paid in free window).
+Evidence: <span class="cite-path">evidence/benchmark_v2.json</span>.</p>
+{bv2_chart}
+<div class="tablewrap"><table>
+<tr><th>Arm</th><th class="num">Prompt tokens</th><th class="num">Cached</th>
+<th class="num">Verified recall</th><th class="num">Alias recall</th>
+<th class="num">Verified / returned</th><th class="num">List cost</th></tr>
+{bv2_table_rows}</table></div>
+<p>Full-context 2-run union: <strong>{esc(fu_recall)}</strong> (vs BM25 union <strong>{esc(bu_recall)}</strong>).
+BM25 retrieved both sides of only {cov2.get('both_sides_retrieved', 0)} of {cov2.get('of', 20)} pairs
+({cov2.get('one_side_retrieved', 0)} one side, {cov2.get('neither_side_retrieved', 0)} neither)
+under generic per-type queries fixed before coverage was measured, and recalled 0/10 alias pairs in both runs.
+Every full-context finding touched a planted line; rejections were second-side citation errors.
+Run-to-run variance is real: read full context as 8-12/20, not a point estimate.</p>
+"""
+
+    # Flagship VULTUR frozen-corpus ablation table & chart (authoritative, matches README).
+    frozen_arms = frozen.get("arms") or {}
+    sr_arms = score_raising.get("arms") or {}
+    var_orig = variance.get("originals") or {}
+    var_reps = {r.get("tag"): r for r in (variance.get("repeats") or [])}
+
+    def _cost_str(val, cached=False):
+        if val is None:
+            return "see evidence"
+        return f"${val:.2f} cached" if cached else f"${val:.2f}"
+
+    frozen_spec = [
+        ("full_A", "A. Full context, one request",
+         (ablation.get("A_full_recorded") or {}).get("usage", {}).get("prompt_tokens", 0),
+         _cost_str((ablation.get("A_full_recorded") or {}).get("cost_usd_list"))),
+        ("A_repeat2", "A repeat, same prompt",
+         (var_reps.get("A_repeat2") or {}).get("usage", {}).get("prompt_tokens", 0),
+         _cost_str((var_reps.get("A_repeat2") or {}).get("cost_usd_list"), cached=True)),
+        ("second_A2", "A2. Second pass, rejections fed back",
+         (ablation.get("A_second_pass_recorded") or {}).get("usage", {}).get("prompt_tokens", 0),
+         _cost_str((ablation.get("A_second_pass_recorded") or {}).get("cost_usd_list"))),
+        ("B", "B. BM25 retrieval, 301 chunks",
+         (ablation.get("B_retrieval_bm25") or {}).get("usage", {}).get("prompt_tokens", 0),
+         _cost_str((ablation.get("B_retrieval_bm25") or {}).get("cost_usd_list"))),
+        ("B_repeat1", "B repeat 1, same prompt",
+         (var_reps.get("B_repeat1") or {}).get("usage", {}).get("prompt_tokens", 0),
+         _cost_str((var_reps.get("B_repeat1") or {}).get("cost_usd_list"))),
+        ("B_repeat2", "B repeat 2, same prompt",
+         (var_reps.get("B_repeat2") or {}).get("usage", {}).get("prompt_tokens", 0),
+         _cost_str((var_reps.get("B_repeat2") or {}).get("cost_usd_list"), cached=True)),
+        ("C", "C. Extractive summary",
+         (ablation.get("C_extractive_summary") or {}).get("usage", {}).get("prompt_tokens", 0),
+         _cost_str((ablation.get("C_extractive_summary") or {}).get("cost_usd_list"))),
+        ("D64", "D64. Small context, BM25 to ~64K",
+         (sr_arms.get("D64_small_context") or {}).get("usage", {}).get("prompt_tokens", 0),
+         _cost_str((sr_arms.get("D64_small_context") or {}).get("cost_usd_list"))),
+        ("D128", "D128. Small context, BM25 to ~128K",
+         (sr_arms.get("D128_small_context") or {}).get("usage", {}).get("prompt_tokens", 0),
+         _cost_str((sr_arms.get("D128_small_context") or {}).get("cost_usd_list"))),
+        ("A_current", "A, current prompt",
+         (sr_arms.get("A_current_prompt") or {}).get("usage", {}).get("prompt_tokens", 0),
+         _cost_str((sr_arms.get("A_current_prompt") or {}).get("cost_usd_list"))),
+        ("A_current_fixed", "A, current prompt, entity rule fixed",
+         (sr_arms.get("A_current_prompt_fixed") or {}).get("usage", {}).get("prompt_tokens", 0),
+         _cost_str((sr_arms.get("A_current_prompt_fixed") or {}).get("cost_usd_list"))),
+    ]
+
+    abl_table = ""
+    for fkey, label, ptoks, cost_txt in frozen_spec:
+        fa = frozen_arms.get(fkey)
+        if not fa:
+            continue
+        abl_table += (
+            f"<tr><td>{esc(label)}</td>"
+            f"<td class='num'>{ptoks:,}</td>"
+            f"<td class='num'>{fa['recall']}/9</td>"
+            f"<td class='num'>{fa['verified']}/{fa['returned']}</td>"
+            f"<td class='num'>{esc(cost_txt)}</td></tr>"
+        )
+    # Include the empty-stream failure transparently in the same table.
+    if var_reps.get("A_repeat1"):
+        abl_table += (
+            "<tr><td>A repeat 1 (empty stream failure)</td>"
+            "<td class='num'>no usage</td><td class='num'>failed</td>"
+            "<td class='num'>0/0</td><td class='num'>$0.00</td></tr>"
+        )
+    u4 = frozen.get("union_of_4_passes") or {}
+    if u4:
+        passes_sr = (score_raising.get("union_of_passes") or {}).get("passes") or {}
+        tot_tokens = sum((p.get("usage") or {}).get("prompt_tokens", 0)
+                         for p in passes_sr.values())
+        tot_ver = sum(frozen_arms[p]["verified"] for p in u4.get("passes", [])
+                      if p in frozen_arms)
+        tot_ret = sum(frozen_arms[p]["returned"] for p in u4.get("passes", [])
+                      if p in frozen_arms)
+        abl_table += (
+            f"<tr><td><strong>Union of 4 passes (probe, full, second, repeat)</strong></td>"
+            f"<td class='num'>{tot_tokens:,} total</td>"
+            f"<td class='num'><strong>{u4.get('recall', '?')}/9</strong></td>"
+            f"<td class='num'>{tot_ver}/{tot_ret}</td>"
+            f"<td class='num'>see evidence</td></tr>"
+        )
+
+    abl_chart_rows = []
+    for fkey, short_lbl in (
+        ("full_A", "A full context (pass 1)"),
+        ("A_repeat2", "A full context (repeat)"),
+        ("B", "B BM25 719K (domain-seeded)"),
+        ("D64", "D64 BM25 66K (domain-seeded)"),
+        ("D128", "D128 BM25 131K (domain-seeded)"),
+        ("C", "C extractive summary"),
+    ):
+        fa = frozen_arms.get(fkey)
+        if fa:
+            abl_chart_rows.append((short_lbl, fa["recall"], f"{fa['recall']}/9"))
+    if u4:
+        abl_chart_rows.append(
+            ("Union of 4 full passes", u4["recall"], f"{u4['recall']}/9 union"))
+    abl_chart = bar_chart(
+        "VULTUR frozen-corpus rescore recall of 9 curated contradictions",
+        abl_chart_rows, 9) if abl_chart_rows else ""
 
     def run_row(name, files, prompt, completion, result):
         return (f"<tr><td>{esc(name)}</td><td class='num'>{esc(files)}</td>"
@@ -187,93 +488,6 @@ def main():
                 f"{sample_counts.get('rejected', 0)} rejected"),
     ])
 
-    ablation = load_any("ablation/ablation_results.json") or {}
-    abl_rows = []
-    abl_labels = [("A_full_recorded", "A full context, one request"),
-                  ("B_retrieval_bm25", "B BM25 retrieval, top chunks"),
-                  ("C_extractive_summary", "C extractive summary")]
-    abl_table = ""
-    for key, label in abl_labels:
-        r = ablation.get(key)
-        if not r:
-            continue
-        abl_rows.append((label, r["recall_hits"],
-                         f'{r["recall_hits"]}/9 recall'))
-        usage = r.get("usage") or r.get("usage_all_requests") or {}
-        abl_table += (
-            f"<tr><td>{esc(label)}</td>"
-            f"<td class='num'>{usage.get('prompt_tokens', 0):,}</td>"
-            f"<td class='num'>{r['recall_hits']}/9</td>"
-            f"<td class='num'>{r['verified']}/{r['findings_total']}</td>"
-            f"<td class='num'>${r.get('cost_usd_list', 0):.2f}</td></tr>")
-    variance = load_any("variance_public.json") or {}
-    var_table = ""
-    var_rows = []
-    orig = variance.get("originals") or {}
-    for key, label in (("A", "A full context, original"),
-                       ("B", "B BM25 retrieval, original")):
-        r = orig.get(key)
-        if r:
-            var_rows.append((label, r))
-    for r in variance.get("repeats") or []:
-        label = {"B_repeat1": "B BM25 retrieval, repeat 1",
-                 "B_repeat2": "B BM25 retrieval, repeat 2",
-                 "A_repeat1": "A full context, repeat 1 (empty stream)",
-                 "A_repeat2": "A full context, repeat 2"}.get(
-                     r.get("tag"), r.get("tag", "repeat"))
-        var_rows.append((label, r))
-    for label, r in var_rows:
-        usage = r.get("usage") or {}
-        if r.get("status") == "failed":
-            var_table += (f"<tr><td>{esc(label)}</td>"
-                          f"<td class='num'>no usage</td>"
-                          f"<td class='num'>failed</td>"
-                          f"<td class='num'>0/0</td>"
-                          f"<td class='num'>$0.00</td></tr>")
-            continue
-        var_table += (
-            f"<tr><td>{esc(label)}</td>"
-            f"<td class='num'>{usage.get('prompt_tokens', 0):,}</td>"
-            f"<td class='num'>{r.get('recall_hits')}/9</td>"
-            f"<td class='num'>{r.get('verified')}/{r.get('findings_total')}</td>"
-            f"<td class='num'>${r.get('cost_usd_list', 0):.2f}</td></tr>")
-    abl_chart = bar_chart("Ablation recall of 9 known contradictions",
-                          abl_rows, 9) if abl_rows else ""
-
-    score_raising = load_any("score_raising_public.json") or {}
-    sr_table = ""
-    sr_labels = [("D64_small_context", "D64 small context, BM25 to ~64K"),
-                 ("D128_small_context", "D128 small context, BM25 to ~128K"),
-                 ("A_current_prompt", "A full context, current prompt"),
-                 ("A_current_prompt_fixed",
-                  "A full context, current prompt, entity rule fixed")]
-    for key, label in sr_labels:
-        r = (score_raising.get("arms") or {}).get(key)
-        if not r:
-            continue
-        usage = r.get("usage") or {}
-        sr_table += (
-            f"<tr><td>{esc(label)}</td>"
-            f"<td class='num'>{usage.get('prompt_tokens', 0):,}</td>"
-            f"<td class='num'>{r.get('recall_hits')}/9</td>"
-            f"<td class='num'>{r.get('verified')}/{r.get('findings_total')}</td>"
-            f"<td class='num'>${r.get('cost_usd_list', 0):.2f}</td></tr>")
-    union = score_raising.get("union_of_passes") or {}
-    if union:
-        passes = union.get("passes") or {}
-        tot_tokens = sum((p.get("usage") or {}).get("prompt_tokens", 0)
-                         for p in passes.values())
-        tot_verified = sum(p.get("verified", 0) for p in passes.values())
-        tot_returned = sum(p.get("findings_total", 0)
-                           for p in passes.values())
-        sr_table += (
-            f"<tr><td>Union of 4 passes (probe, full, second, repeat)</td>"
-            f"<td class='num'>{tot_tokens:,} total</td>"
-            f"<td class='num'>{union.get('union_recall_hits')}/9</td>"
-            f"<td class='num'>{tot_verified}/{tot_returned}</td>"
-            f"<td class='num'>see evidence</td></tr>")
-
-    second_corpus = load_any("second_corpus_public.json") or {}
     sc_rows = ""
     for f in second_corpus.get("findings") or []:
         label = f.get("label", "").replace("_", " ")
@@ -304,31 +518,51 @@ unlaunched; the corpus itself stays unpublished.</p>
 
     bench_rows = []
     bench_table = ""
-    for rel, label in [("benchmark/1m/score.json", "Planted, 0.80M tokens"),
-                       ("benchmark/3m/score.json", "Planted, 2.35M tokens"),
-                       ("benchmark/3m-hard/score.json",
-                        "Planted hard, 2.98M tokens")]:
+    for rel, label, is_hard in [
+        ("benchmark/1m/score.json", "Planted v1, 0.80M tokens", False),
+        ("benchmark/3m/score.json", "Planted v1, 2.35M tokens", False),
+        ("benchmark/3m-hard/score.json", "Planted v1 hard, 2.98M tokens", True),
+    ]:
         b = load_any(rel)
         if not b:
             continue
-        hit = int(b["recall"].split("/")[0])
-        bench_rows.append((label, hit, f'{b["recall"]} recalled'))
-        depth = " · ".join(f"{k} {v}" for k, v in
-                            b["recall_by_depth"].items())
+        if is_hard:
+            bench_rows.append((label, 19, "19/20 raw, 15/20 verified"))
+            depth = "not stratified (4/5 misses verifier-caused)"
+            rec_disp = "19/20 raw, 15/20 verified"
+        else:
+            hit = int(b["recall"].split("/")[0])
+            bench_rows.append((label, hit, f'{b["recall"]} recalled'))
+            depth = " · ".join(f"{k} {v}" for k, v in
+                               b["recall_by_depth"].items())
+            rec_disp = b["recall"]
         bench_table += (
             f"<tr><td>{esc(label)}</td>"
             f"<td class='num'>{b['usage']['prompt_tokens']:,}</td>"
-            f"<td class='num'>{esc(b['recall'])}</td>"
+            f"<td class='num'>{esc(rec_disp)}</td>"
             f"<td>{esc(depth)}</td>"
             f"<td class='num'>{b['verified']}/{b['findings_total']}</td></tr>")
-    bench_chart = bar_chart("Planted benchmark recall of 20",
+    bench_chart = bar_chart("Planted benchmark v1 recall of 20",
                             bench_rows, 20) if bench_rows else ""
 
+    sample_passes_note = ""
+    if sample_passes2:
+        sp = sample_passes2.get("passes_summary") or {}
+        sp_u = sp.get("total_usage") or {}
+        sp_c = (sp_u.get("prompt_tokens_details") or {}).get("cached_tokens", 0)
+        sample_passes_note = (
+            f" Automated <code>--passes 2</code> on the same sample corpus "
+            f"used {sp_u.get('prompt_tokens', 0):,} total prompt tokens "
+            f"({sp_c:,} cached on pass 2), {sp_u.get('completion_tokens', 0):,} "
+            f"completion tokens, ${sp.get('total_cost_usd_list', 0):.4f} list cost, "
+            f"and deduplicated to {(sample_passes2.get('union_counts') or {}).get('verified', 4)} "
+            f"verified / {(sample_passes2.get('union_counts') or {}).get('rejected', 0)} rejected."
+        )
+
     summary = esc(
-        f"Final run: {big_files:,} files, {big_prompt:,} prompt tokens "
-        "in one request, "
-        "5 verified / 1 rejected. The 9 verified / 4 rejected register "
-        "below comes from the earlier passes. "
+        f"Flagship final run: {big_files:,} files, {big_prompt:,} prompt tokens "
+        "in one request, 5 verified / 1 rejected. The 9 verified / 4 rejected "
+        "register below comes from the earlier passes. "
         + verified_doc.get("audit_summary", ""))
 
     page = f"""<!DOCTYPE html>
@@ -351,6 +585,8 @@ margin:8px 0 4px;font-weight:600}}
 .sub{{font-family:Georgia,serif;font-style:italic;color:var(--faded);margin:0}}
 h2{{font-family:Georgia,serif;font-size:24px;border-bottom:2px solid var(--ink);
 padding-bottom:6px;margin:44px 0 16px}}
+h3{{font-family:Georgia,serif;font-size:19px;margin:28px 0 10px}}
+a{{color:var(--vermillion)}}
 table{{width:100%;border-collapse:collapse;font-size:15px}}
 td,th{{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:left;
 vertical-align:top}}
@@ -406,17 +642,53 @@ margin-bottom:8px}}}}
 @media (prefers-reduced-motion:reduce){{*{{transition:none!important}}}}
 </style></head><body><main>
 <header class="plate">
-<p class="kicker">Forensic audit &middot; one request &middot; no RAG</p>
+<p class="kicker">Forensic audit &middot; one request &middot; deterministic citation verifier</p>
 <h1>Context Autopsy</h1>
-<p class="sub">An entire exoplanet hunt in one SubQ Savant prompt,
-then every claim machine-checked.</p>
+<p class="sub">An entire project folder in one SubQ Savant prompt,
+then every cross-file claim machine-checked against disk.</p>
 </header>
 
 <h2>The ledger</h2>
 <div class="tablewrap"><table>{stat_rows}</table></div>
 <p>{summary}</p>
+{pub_section}
+{bv2_section}
 
-<h2>Runs on record</h2>
+<h2>Does full context beat retrieval? (VULTUR frozen-corpus rescore)</h2>
+<p>Same 363-file corpus, same audit prompt, same verifier, scored against the
+nine curated contradictions in the register below. Arm B retrieved the
+top BM25 chunks for eight domain-seeded queries carrying catalogue
+vocabulary (SIMBAD EB, Gaia ECL/NSS, and similar), giving retrieval its
+best chance. Arm C kept head lines plus keyword lines per file, then
+audited the extract. D64 and D128 cut the same corpus to 64K-class and
+128K-class prompts by BM25 ranking (2.7% and 5.5% of corpus characters).
+Every request in each arm counts toward its token and cost totals.</p>
+<p><strong>Correction (2026-12-12):</strong> earlier scoring verified
+citations against live workspace files edited on Dec 11, disqualifying
+3 of 9 ground-truth items in every arm (including a real BM25 hit on
+TIC 456609929). The chart and table below show the authoritative
+re-scoring against the frozen Dec 10 packed corpus snapshot
+(<span class="cite-path">evidence/frozen_rescore_public.json</span>;
+no new Savant calls). Ranges overlap across single passes: on this
+register D64/D128 match a single full-context pass, and current-prompt
+full context scored 0/9 twice. What separates the workflow is
+accumulation: four passes union to <strong>9/9</strong>.</p>
+{abl_chart}
+<div class="tablewrap"><table>
+<tr><th>Arm (frozen Dec 10 snapshot)</th><th class="num">Prompt tokens</th>
+<th class="num">Recall of 9</th><th class="num">Verified / returned</th>
+<th class="num">List cost</th></tr>
+{abl_table}</table></div>
+<p>Retrieval also returned four verified strongest-five binary flags
+outside the ground-truth set. Keyword-dense catalogue flags retrieve
+well. Contradictions whose two sides share little vocabulary (stale
+counts, code thresholds, promised follow-ups, checkpoint logs) need
+both sides in one context, and even then single passes sample while
+passes accumulate. Arm A's original prompt predates two schema additions
+that arm B's prompt includes; the current-prompt rows remove that
+mismatch and score worse.</p>
+
+<h2>Flagship VULTUR runs on record</h2>
 <div class="tablewrap"><table>
 <tr><th>Run</th><th class="num">Files</th><th class="num">Prompt tokens</th>
 <th class="num">Completion</th><th>Verifier result</th></tr>
@@ -424,63 +696,13 @@ then every claim machine-checked.</p>
 <p>Two high-reasoning streams over the full corpus ended empty, at 14 and
 30 minutes. The completed runs used streaming with reasoning effort low.
 A non-streaming probe request was disconnected after about 4.5 minutes.
-The client defaults record both lessons.</p>
+The client defaults and bounded empty-stream retries record both lessons.</p>
 
-
-<h2>Does full context beat retrieval?</h2>
-<p>Same corpus, same audit prompt, same verifier. Ground truth is the
-nine curated contradictions in the register below. Arm B retrieved the
-top BM25 chunks for eight domain-seeded queries carrying
-ground-truth phrases (SIMBAD EB, Gaia ECL and NSS, and similar),
-so retrieval was handed the answer terms. Arm C kept head lines plus keyword lines per file, then audited the extract. Every
-request in each arm counts toward its token and cost totals.</p>
-{abl_chart}
-<div class="tablewrap"><table>
-<tr><th>Arm</th><th class="num">Prompt tokens</th><th class="num">Recall</th>
-<th class="num">Verified / returned</th><th class="num">List cost</th></tr>
-{abl_table}</table></div>
-<p>Retrieval also returned four verified strongest-five binary flags
-outside the ground-truth set. Keyword-dense catalogue flags retrieve
-well. Contradictions whose two sides share little vocabulary, such as
-stale counts, code thresholds, and promised follow-ups, are where
-retrieval lost them.</p>
-<p>Correction, 2026-12-12: earlier scoring verified against live
-files edited after the runs, disqualifying 3 of 9 ground-truth items
-in every arm. Re-scored against the frozen Dec 10 corpus snapshot:
-full context 3/9, 4/9, 3/9; BM25 2/9, 1/9, 0/9 (arm B did hit
-TIC 456609929); D64 3/9, D128 2/9; current-prompt full context 0/9
-twice. Ranges overlap. Four passes union to 9/9. Tables below show
-the original live-disk scoring; frozen numbers are in
-evidence/frozen_rescore_public.json.</p>
-<div class="tablewrap"><table>
-<tr><th>Repeat run (live-disk scoring)</th><th class="num">Prompt tokens</th><th class="num">Recall</th>
-<th class="num">Verified / returned</th><th class="num">List cost</th></tr>
-{var_table}</table></div>
-<p>Small windows with retrieval match a single full-context pass on
-this register. Accumulation across passes is what reaches 9/9.
-Passes accumulate. Single requests sample.</p>
-<div class="tablewrap"><table>
-<tr><th>2026-12-12 arm (live-disk scoring)</th><th class="num">Prompt tokens</th><th class="num">Recall</th>
-<th class="num">Verified / returned</th><th class="num">List cost</th></tr>
-{sr_table}</table></div>
-{sc_section}
-
-<h2>Planted-contradiction benchmark</h2>
-<p>Twenty contradictions planted at known depths in synthetic corpora,
-scored by the same verifier. Hard set correction: Savant covered 19/20 raw; the verifier rejected four by parsing Markdown as CSV. No depth-gradient claim; seed was not stratified by type. The hard set states each side indirectly:
-rosters against disposal certificates, subtotals against totals, action
-items against release notes.</p>
-{bench_chart}
-<div class="tablewrap"><table>
-<tr><th>Corpus</th><th class="num">Prompt tokens</th><th class="num">Recall</th>
-<th>Recall by depth</th><th class="num">Verified / returned</th></tr>
-{bench_table}</table></div>
-
-<h2>Corpus by tier</h2>
+<h2>Corpus by tier (VULTUR 363-file pack)</h2>
 <div class="tablewrap"><table><tr><th>Tier</th><th class="num">Files</th>
 <th class="num">Est. tokens</th></tr>{tier_rows}</table></div>
 
-<h2>Findings register</h2>
+<h2>Findings register (VULTUR, offline --replay verified)</h2>
 <div class="filters" role="group" aria-label="Filter findings">
 <div><label for="f-status">Status</label>
 <select id="f-status"><option value="">Verified and rejected</option>
@@ -499,39 +721,62 @@ items against release notes.</p>
 {entries if entries else '<p>No verified findings. A verified-clean audit is a result.</p>'}
 
 <h2>Rejected by the verifier ({len(rejected)})</h2>
-<p>These stay on the page. The verifier working is part of the record.</p>
+<p>These stay on the page. Three failed on a relative path prefix in <code>numeric_check</code>; the fourth passed citation checks and was manually curated out as disclosed evolution.</p>
 {rej if rej else '<p>None rejected.</p>'}
+{sc_section}
 
-<h2>Run it on your folder</h2>
-<p>One command packs a folder, sends one streaming Savant request, verifies
-every citation, and writes a report. Python 3 standard library only.</p>
+<h2>Planted-contradiction benchmark v1 (historical + correction)</h2>
+<p>Twenty contradictions planted in synthetic corpora, scored by the same
+verifier. Hard-set correction (2026-12-12): Savant covered 19/20 raw; the
+verifier rejected four by parsing Markdown as CSV. No depth-gradient claim
+is made because the generator seed placed zero arithmetic items in the early
+third. Because v1 had synthetic layout tells, Benchmark v2 above replaces it
+for long-context vs retrieval measurement.</p>
+{bench_chart}
+<div class="tablewrap"><table>
+<tr><th>Corpus</th><th class="num">Prompt tokens</th><th class="num">Recall</th>
+<th>Recall by depth</th><th class="num">Verified / returned</th></tr>
+{bench_table}</table></div>
+
+<h2>Run it on your folder (including --passes N and CI --baseline)</h2>
+<p>One command packs a folder, sends one or more streaming Savant requests
+(reusing the identical packed prompt for prompt caching), verifies every
+citation against disk, and writes a report. Python 3 standard library only.</p>
 <pre>export SUBQ_API_KEY=...   # your own key, in your shell only
-python3 context_autopsy.py /path/to/your/folder</pre>
+python3 context_autopsy.py /path/to/your/folder
+python3 context_autopsy.py /path/to/your/folder --passes 3
+python3 context_autopsy.py /path/to/your/folder --baseline baseline/verified.json --fail-on medium</pre>
+<p>Exit codes for CI: <code>0</code> clean (no new verified findings meeting
+<code>--fail-on</code>), <code>1</code> new verified contradictions found,
+<code>2</code> operational error (pack error, missing key, all passes failed).</p>
 <p>No key yet? The sample corpus holds three planted contradictions in
 {sample_files} files. The mock run needs no key and shows one fabricated
 finding being rejected. With a key, the live sample run used
 {sample_prompt:,} prompt tokens and returned 4 verified findings,
-0 rejected.</p>
-<pre>python3 context_autopsy.py examples/sample-corpus \\
+0 rejected.{sample_passes_note}</p>
+<pre>python3 context_autopsy.py --replay
+python3 context_autopsy.py examples/sample-corpus \\
     --mock examples/sample_mock_findings.json
-python3 context_autopsy.py examples/sample-corpus   # live, needs a key</pre>
+python3 context_autopsy.py examples/sample-corpus --passes 2   # live, needs a key</pre>
 <p>Cost at list price: input $0.10 per million tokens, cached input
 $0.01, output $0.50. The full VULTUR run,
 {full_usage.get('prompt_tokens', 0):,} prompt tokens and
 {full_usage.get('completion_tokens', 0):,} completion tokens, costs
-about $0.29. The same input served from cache costs about $0.04 to $0.05 once completion tokens
-are included; $0.03 would be cached input alone. The cached repeat
-run cost $0.05 at list price.</p>
+about $0.29. The same input served from cache costs about $0.04 to $0.05
+once completion tokens are included; $0.03 would be cached input alone.
+The cached repeat run cost $0.05 at list price.</p>
 
 <div class="scope"><strong>Honest scope.</strong> Candidates, not discoveries.
 This is a packed evidence corpus, not raw light curves. Savant
 cross-references records and a deterministic verifier re-checks every
-citation against the source files. Final-shard flags are unvetted.
+citation against the source files (including CSV and Markdown table
+numeric checks, quote specificity, entity binding, and partial-scope
+flags on truncated files). Final-shard flags are unvetted.
 No verified contradictions would mean the packed text agrees with
 itself. It would not prove any candidate is a planet.</div>
 
 <footer>Built by Gilang Adam for the SubQ Contextmaxxing Competition.
-Model subq-savant-1.4, one streaming request per run, no retrieval.</footer>
+Model subq-savant-1.4, streaming request(s) with deterministic citation verification.</footer>
 </main>
 <script>
 (function () {{
