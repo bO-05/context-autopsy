@@ -93,8 +93,15 @@ Rules - these are enforced by a deterministic verifier after you answer:
   FILE header, the exact line number from the `N|` prefix, and a short
   verbatim quote copied from that line. Fabricated or paraphrased quotes
   are rejected automatically, so copy exactly and keep quotes short.
+- Put the shared identifier in entity_id (and tic_id when it is a TIC).
+  entity_id must be an exact identifier copied verbatim from a cited
+  line, such as a TIC number or record ID. Never write a descriptive
+  phrase there ("VULTUR survivor" is rejected automatically). When no
+  exact identifier exists, set entity_id to null.
 - Do arithmetic only by citing; never compute a new measurement. If a claim
   hinges on a ledger value, fill numeric_check so code can re-check it.
+  Fill numeric_check only when the ledger has an ID column and a named
+  field column; otherwise set it to null.
 - Prefer few, real, high-severity contradictions over many weak ones.
   If a layer was applied and disclosed honestly, that is not a
   contradiction - only flag where the corpus disagrees with itself.

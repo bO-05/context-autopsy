@@ -221,6 +221,39 @@ def main():
     abl_chart = bar_chart("Ablation recall of 9 known contradictions",
                           abl_rows, 9) if abl_rows else ""
 
+    score_raising = load_any("score_raising_public.json") or {}
+    sr_table = ""
+    sr_labels = [("D64_small_context", "D64 small context, BM25 to ~64K"),
+                 ("D128_small_context", "D128 small context, BM25 to ~128K"),
+                 ("A_current_prompt", "A full context, current prompt"),
+                 ("A_current_prompt_fixed",
+                  "A full context, current prompt, entity rule fixed")]
+    for key, label in sr_labels:
+        r = (score_raising.get("arms") or {}).get(key)
+        if not r:
+            continue
+        usage = r.get("usage") or {}
+        sr_table += (
+            f"<tr><td>{esc(label)}</td>"
+            f"<td class='num'>{usage.get('prompt_tokens', 0):,}</td>"
+            f"<td class='num'>{r.get('recall_hits')}/9</td>"
+            f"<td class='num'>{r.get('verified')}/{r.get('findings_total')}</td>"
+            f"<td class='num'>${r.get('cost_usd_list', 0):.2f}</td></tr>")
+    union = score_raising.get("union_of_passes") or {}
+    if union:
+        passes = union.get("passes") or {}
+        tot_tokens = sum((p.get("usage") or {}).get("prompt_tokens", 0)
+                         for p in passes.values())
+        tot_verified = sum(p.get("verified", 0) for p in passes.values())
+        tot_returned = sum(p.get("findings_total", 0)
+                           for p in passes.values())
+        sr_table += (
+            f"<tr><td>Union of 4 passes (probe, full, second, repeat)</td>"
+            f"<td class='num'>{tot_tokens:,} total</td>"
+            f"<td class='num'>{union.get('union_recall_hits')}/9</td>"
+            f"<td class='num'>{tot_verified}/{tot_returned}</td>"
+            f"<td class='num'>see evidence</td></tr>")
+
     second_corpus = load_any("second_corpus_public.json") or {}
     sc_rows = ""
     for f in second_corpus.get("findings") or []:
@@ -390,17 +423,31 @@ well. Contradictions whose two sides share little vocabulary, such as
 stale counts, code thresholds, and promised follow-ups, are where
 retrieval lost them.</p>
 <p>Repeat runs resent each arm's original saved prompt unchanged.
-Completed full-context runs recalled 2/9 both times. BM25 runs
-recalled 1/9, 1/9, and 0/9. The ranges do not overlap, and the
-sample is two completed runs against three, so read the gap as
-direction, not proof. One full-context attempt returned an empty
-stream and is recorded below as a failure. Arm A's prompt predates
-two schema additions (entity_id, two contradiction types) that arm
-B's prompt includes.</p>
+On the original prompt, completed full-context runs recalled 2/9
+both times and BM25 runs recalled 1/9, 1/9, and 0/9. One
+full-context attempt returned an empty stream and is recorded
+below as a failure. Arm A's original prompt predates two schema
+additions (entity_id, two contradiction types) that arm B's prompt
+includes.</p>
 <div class="tablewrap"><table>
 <tr><th>Repeat run</th><th class="num">Prompt tokens</th><th class="num">Recall</th>
 <th class="num">Verified / returned</th><th class="num">List cost</th></tr>
 {var_table}</table></div>
+<p>The 2026-12-12 arms widen the picture and the ranges now
+overlap. D64 and D128 cut the same corpus to a 64K-class and a
+128K-class prompt by BM25 chunk ranking, the small window's best
+chance. Each recalled 1/9, the keyword-dense catalogue flag, from
+3 to 6 percent of the corpus characters. A pair whose second side
+never entered the prompt cannot be cited. Full context on the
+current prompt recalled 0/9 twice: first all seven findings
+rejected over descriptive entity_id phrases the prompt never
+forbade, then, with the rule stated, five verified findings that
+match none of the nine by citation overlap. Four passes between
+them recall 6/9. Passes accumulate. Single requests sample.</p>
+<div class="tablewrap"><table>
+<tr><th>2026-12-12 arm</th><th class="num">Prompt tokens</th><th class="num">Recall</th>
+<th class="num">Verified / returned</th><th class="num">List cost</th></tr>
+{sr_table}</table></div>
 {sc_section}
 
 <h2>Planted-contradiction benchmark</h2>

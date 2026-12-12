@@ -110,17 +110,31 @@ well. Contradictions whose two sides share little vocabulary, such as
 stale counts, code thresholds, and promised follow-ups, are where
 retrieval lost them.</p>
 <p>Repeat runs resent each arm's original saved prompt unchanged.
-Completed full-context runs recalled 2/9 both times. BM25 runs
-recalled 1/9, 1/9, and 0/9. The ranges do not overlap, and the
-sample is two completed runs against three, so read the gap as
-direction, not proof. One full-context attempt returned an empty
-stream and is recorded below as a failure. Arm A's prompt predates
-two schema additions (entity_id, two contradiction types) that arm
-B's prompt includes.</p>
+On the original prompt, completed full-context runs recalled 2/9
+both times and BM25 runs recalled 1/9, 1/9, and 0/9. One
+full-context attempt returned an empty stream and is recorded
+below as a failure. Arm A's original prompt predates two schema
+additions (entity_id, two contradiction types) that arm B's prompt
+includes.</p>
 <div class="tablewrap"><table>
 <tr><th>Repeat run</th><th class="num">Prompt tokens</th><th class="num">Recall</th>
 <th class="num">Verified / returned</th><th class="num">List cost</th></tr>
 <tr><td>A full context, original</td><td class='num'>2,744,164</td><td class='num'>2/9</td><td class='num'>2/6</td><td class='num'>$0.29</td></tr><tr><td>B BM25 retrieval, original</td><td class='num'>719,399</td><td class='num'>1/9</td><td class='num'>5/6</td><td class='num'>$0.08</td></tr><tr><td>B BM25 retrieval, repeat 1</td><td class='num'>719,399</td><td class='num'>1/9</td><td class='num'>3/5</td><td class='num'>$0.08</td></tr><tr><td>B BM25 retrieval, repeat 2</td><td class='num'>719,399</td><td class='num'>0/9</td><td class='num'>4/7</td><td class='num'>$0.01</td></tr><tr><td>A full context, repeat 1 (empty stream)</td><td class='num'>no usage</td><td class='num'>failed</td><td class='num'>0/0</td><td class='num'>$0.00</td></tr><tr><td>A full context, repeat 2</td><td class='num'>2,744,164</td><td class='num'>2/9</td><td class='num'>11/16</td><td class='num'>$0.05</td></tr></table></div>
+<p>The 2026-12-12 arms widen the picture and the ranges now
+overlap. D64 and D128 cut the same corpus to a 64K-class and a
+128K-class prompt by BM25 chunk ranking, the small window's best
+chance. Each recalled 1/9, the keyword-dense catalogue flag, from
+3 to 6 percent of the corpus characters. A pair whose second side
+never entered the prompt cannot be cited. Full context on the
+current prompt recalled 0/9 twice: first all seven findings
+rejected over descriptive entity_id phrases the prompt never
+forbade, then, with the rule stated, five verified findings that
+match none of the nine by citation overlap. Four passes between
+them recall 6/9. Passes accumulate. Single requests sample.</p>
+<div class="tablewrap"><table>
+<tr><th>2026-12-12 arm</th><th class="num">Prompt tokens</th><th class="num">Recall</th>
+<th class="num">Verified / returned</th><th class="num">List cost</th></tr>
+<tr><td>D64 small context, BM25 to ~64K</td><td class='num'>65,814</td><td class='num'>1/9</td><td class='num'>1/5</td><td class='num'>$0.01</td></tr><tr><td>D128 small context, BM25 to ~128K</td><td class='num'>131,284</td><td class='num'>1/9</td><td class='num'>3/6</td><td class='num'>$0.02</td></tr><tr><td>A full context, current prompt</td><td class='num'>2,744,197</td><td class='num'>0/9</td><td class='num'>0/7</td><td class='num'>$0.28</td></tr><tr><td>A full context, current prompt, entity rule fixed</td><td class='num'>2,744,303</td><td class='num'>0/9</td><td class='num'>5/6</td><td class='num'>$0.28</td></tr><tr><td>Union of 4 passes (probe, full, second, repeat)</td><td class='num'>9,031,171 total</td><td class='num'>6/9</td><td class='num'>23/35</td><td class='num'>see evidence</td></tr></table></div>
 
 <h2>Second corpus: an ordinary product folder</h2>
 <p>The same one-request audit on an unlaunched consumer product:

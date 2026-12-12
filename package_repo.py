@@ -17,7 +17,8 @@ EVIDENCE = ["calibration.json", "full_findings.json", "full_verified.json",
             "final_verified.json", "probe_verified.json",
             "second_verified.json", "second_findings.json",
             "sample_live_findings.json", "sample_live_verified.json",
-            "variance_public.json", "second_corpus_public.json"]
+            "variance_public.json", "second_corpus_public.json",
+            "score_raising_public.json"]
 
 
 def main():

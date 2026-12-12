@@ -1,0 +1,335 @@
+{
+  "date": "2026-12-12",
+  "reasoning": "low",
+  "streaming": true,
+  "scoring": "ablation.score unchanged: verifier plus citation-overlap recall of the 9 curated contradictions",
+  "paid_usd": 0.0,
+  "note": "All runs inside the free window ending 2026-12-13; list costs shown per arm.",
+  "arms": {
+    "D64_small_context": {
+      "status": "ok",
+      "findings_total": 5,
+      "verified": 1,
+      "rejected": 4,
+      "recall_hits": 1,
+      "recall_of_9": 0.1111111111111111,
+      "recalled_mask": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "usage": {
+        "prompt_tokens": 65814,
+        "completion_tokens": 9441,
+        "total_tokens": 75255,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 7837
+        }
+      },
+      "cost_usd_list": 0.0113,
+      "wall_s": 79.5,
+      "meta": {
+        "method": "BM25 best-of-8-queries chunk ranking, greedy fill to token budget, 40-line chunks, anchors preserved",
+        "target_prompt_tokens_est": 68000,
+        "chars_per_token_assumed": 2.956,
+        "chunks_picked": 61,
+        "chunks_total": 1420,
+        "files_represented": 40,
+        "files_total": 363,
+        "corpus_chars_picked": 184850,
+        "corpus_chars_full": 6854499
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "wall_s": 79.5,
+          "helper_exit": 0,
+          "content_chars": 5753,
+          "ok": true,
+          "note": null
+        }
+      ]
+    },
+    "D128_small_context": {
+      "status": "ok",
+      "findings_total": 6,
+      "verified": 3,
+      "rejected": 3,
+      "recall_hits": 1,
+      "recall_of_9": 0.1111111111111111,
+      "recalled_mask": [
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "usage": {
+        "prompt_tokens": 131284,
+        "completion_tokens": 22722,
+        "total_tokens": 154006,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 20653
+        }
+      },
+      "cost_usd_list": 0.0245,
+      "wall_s": null,
+      "meta": {
+        "method": "BM25 best-of-8-queries chunk ranking, greedy fill to token budget, 40-line chunks, anchors preserved",
+        "target_prompt_tokens_est": 138000,
+        "chars_per_token_assumed": 2.956,
+        "chunks_picked": 144,
+        "chunks_total": 1420,
+        "files_represented": 67,
+        "files_total": 363,
+        "corpus_chars_picked": 375221,
+        "corpus_chars_full": 6854499
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "wall_s": null,
+          "helper_exit": null,
+          "content_chars": null,
+          "ok": true,
+          "note": "scored from saved response after verifier None-key bug fix; no second call"
+        }
+      ]
+    },
+    "A_current_prompt": {
+      "status": "ok",
+      "findings_total": 7,
+      "verified": 0,
+      "rejected": 7,
+      "recall_hits": 0,
+      "recall_of_9": 0.0,
+      "recalled_mask": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "usage": {
+        "prompt_tokens": 2744197,
+        "completion_tokens": 13637,
+        "total_tokens": 2757834,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 11486
+        }
+      },
+      "cost_usd_list": 0.2812,
+      "wall_s": 401.5,
+      "meta": {
+        "method": "full corpus, current prompt.py prompt (entity_id + status_conflict/number_drift)",
+        "corpus_chars_full": 6854499
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "wall_s": 401.5,
+          "helper_exit": 0,
+          "content_chars": 7299,
+          "ok": true,
+          "note": null
+        }
+      ]
+    },
+    "A_current_prompt_fixed": {
+      "status": "ok",
+      "findings_total": 6,
+      "verified": 5,
+      "rejected": 1,
+      "recall_hits": 0,
+      "recall_of_9": 0.0,
+      "recalled_mask": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "usage": {
+        "prompt_tokens": 2744303,
+        "completion_tokens": 20295,
+        "total_tokens": 2764598,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 17774
+        }
+      },
+      "cost_usd_list": 0.2846,
+      "wall_s": 499.6,
+      "meta": {
+        "method": "full corpus, prompt.py prompt after entity_id instruction fix (2026-12-12); prior A_current_prompt run kept in record at 0/7 verified",
+        "corpus_chars_full": 6854499
+      },
+      "attempts": [
+        {
+          "attempt": 1,
+          "wall_s": 499.6,
+          "helper_exit": 0,
+          "content_chars": 8583,
+          "ok": true,
+          "note": null
+        }
+      ]
+    }
+  },
+  "union_of_passes": {
+    "passes": {
+      "probe": {
+        "recall_hits": 3,
+        "recalled_mask": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          true
+        ],
+        "verified": 7,
+        "findings_total": 9,
+        "usage": {
+          "prompt_tokens": 798192,
+          "completion_tokens": 82460,
+          "total_tokens": 880652,
+          "prompt_tokens_details": {
+            "cached_tokens": 798080
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 78267
+          }
+        }
+      },
+      "full": {
+        "recall_hits": 2,
+        "recalled_mask": [
+          true,
+          false,
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false
+        ],
+        "verified": 2,
+        "findings_total": 6,
+        "usage": {
+          "prompt_tokens": 2744164,
+          "completion_tokens": 28085,
+          "total_tokens": 2772249,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 25745
+          }
+        }
+      },
+      "second_pass": {
+        "recall_hits": 2,
+        "recalled_mask": [
+          false,
+          false,
+          false,
+          false,
+          true,
+          true,
+          false,
+          false,
+          false
+        ],
+        "verified": 3,
+        "findings_total": 4,
+        "usage": {
+          "prompt_tokens": 2744651,
+          "completion_tokens": 78540,
+          "total_tokens": 2823191,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 77224
+          }
+        }
+      },
+      "A_repeat2": {
+        "recall_hits": 2,
+        "recalled_mask": [
+          true,
+          false,
+          false,
+          false,
+          false,
+          false,
+          false,
+          true,
+          false
+        ],
+        "verified": 11,
+        "findings_total": 16,
+        "usage": {
+          "prompt_tokens": 2744164,
+          "completion_tokens": 35356,
+          "total_tokens": 2779520,
+          "prompt_tokens_details": {
+            "cached_tokens": 2744064
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 30519
+          }
+        }
+      }
+    },
+    "union_mask": [
+      true,
+      false,
+      true,
+      false,
+      true,
+      true,
+      false,
+      true,
+      true
+    ],
+    "union_recall_hits": 6,
+    "ground_truth_n": 9,
+    "note": "A_repeat1 excluded: empty stream, no findings. Probe ran on an 84-file subset corpus."
+  },
+  "findings_note": "D128 scoring crashed on a verifier None-key bug (numeric_check pointed at a markdown file, empty tic_id); verifier fixed, prior arm scores re-verified unchanged, D128 rescored from its saved response with no second call. A_current_prompt returned 7 findings, all rejected: the vultur prompt schema carried entity_id with no instruction, and the model filled descriptive phrases. Prompt fixed; A_current_prompt_fixed is the rerun. Both runs stay in the record."
+}

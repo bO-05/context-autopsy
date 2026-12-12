@@ -157,8 +157,16 @@ summary arm was attempted first. Parallel summary streams stalled,
 one 520k-token chunk returned empty, and sequential chunk times
 varied from 2 to over 10 minutes. The attempt is documented in the
 results file and the extractive arm replaced it. Every request in an arm counts
-toward its totals. Code: `ablation.py`, `ablation_summary.py`.
-Raw results: `evidence/ablation/ablation_results.json`.
+toward its totals. Arms D64 and D128 answer the contest's own test,
+whether this would work on a small-context model: the same corpus
+and prompt cut to a 64K-class and a 128K-class prompt by BM25 chunk
+ranking (best score across the same eight queries, greedy fill to
+budget, anchors preserved). Retrieval gives the small window its
+best chance. D64 saw 61 of 1,420 chunks from 40 of 363 files, 2.7
+percent of the corpus characters. D128 saw 144 chunks from 67
+files, 5.5 percent. Code: `ablation.py`, `ablation_summary.py`.
+Raw results: `evidence/ablation/ablation_results.json`,
+`evidence/score_raising_public.json`.
 
 | Arm | Prompt tokens | Recall of 9 | Verified / returned | List cost |
 | --- | ---: | ---: | ---: | ---: |
@@ -169,32 +177,46 @@ Raw results: `evidence/ablation/ablation_results.json`.
 | B repeat 1, same prompt | 719,399 | 1/9 | 3/5 | $0.08 |
 | B repeat 2, same prompt | 719,399 | 0/9 | 4/7 | $0.01 cached |
 | C. Extractive summary | 1,149,826 | 0/9 | 0/3 | $0.13 |
+| D64. Small context, BM25 to ~64K | 65,814 | 1/9 | 1/5 | $0.01 |
+| D128. Small context, BM25 to ~128K | 131,284 | 1/9 | 3/6 | $0.02 |
+| A, current prompt | 2,744,197 | 0/9 | 0/7 | $0.28 |
+| A, current prompt, entity rule fixed | 2,744,303 | 0/9 | 5/6 | $0.28 |
+| Union of 4 passes (probe, full, second, repeat) | 9,031,171 total | 6/9 | 23/35 | see evidence |
 
 Repeat runs resent each arm's original saved prompt unchanged and
-were scored with the same code. Completed full-context runs recalled
-2/9 both times. BM25 runs recalled 1/9, 1/9, and 0/9. The ranges do
-not overlap, and the sample is two completed runs against three, so
-read the gap as direction, not proof. One further full-context
-attempt returned an empty stream with no usage and no finish reason;
-it is recorded in `evidence/variance_public.json` as a failure data
-point, and the retry above is the run that completed. Return counts
-also move between runs: full context returned 6 findings once and 16
-once, with 2 and 11 verified. Recall held steady while volume did
-not. Arm A's prompt predates two schema additions (`entity_id`, two
-contradiction types) that arm B's prompt includes; each repeat
-resent its arm's original prompt unchanged, so the A-vs-B comparison
-carries that small prompt-version difference on top of the corpus
-difference.
+were scored with the same code. On the original prompt, completed
+full-context runs recalled 2/9 both times and BM25 runs recalled
+1/9, 1/9, and 0/9. The 2026-12-12 runs widen the picture and the
+ranges now overlap. Both small-context arms recalled 1/9, the same
+headline as BM25 at 719,399 tokens, from 3 to 6 percent of the
+corpus. A small window with retrieval finds the keyword-dense
+catalogue flag and stops there. It cannot cite a pair whose second
+side never entered the prompt, and 94 to 97 percent of the corpus
+never entered. Full context on the current prompt recalled 0/9
+twice. The first run returned seven findings and the verifier
+rejected all seven: the prompt schema carried `entity_id` with no
+instruction, and the model filled descriptive phrases. The prompt
+now states the rule. The rerun returned five verified findings,
+four strongest-five catalogue flags and a survivor-count drift,
+none matching the nine by citation overlap. One further
+full-context attempt returned an empty stream with no usage and no
+finish reason; it is recorded in `evidence/variance_public.json`
+as a failure data point. Arm A's original prompt predates two
+schema additions (`entity_id`, two contradiction types) that arm
+B's prompt includes. The current-prompt rows remove that mismatch
+and score worse, which is the measurement.
 
 Read the table with care. One request recalls a slice of the register,
-not all nine. The nine came from probe, full, and second-pass runs
-plus hand curation. Retrieval also returned four verified
+not all nine, and which slice moves between runs. Four passes (probe on an 84-file subset, then full, second pass,
+and repeat on the whole corpus) recall 6/9 between them. That union is the workflow number: passes accumulate, single
+requests sample. Retrieval also returned four verified
 strongest-five binary flags outside the ground-truth set. Keyword-dense
-catalogue flags retrieve well. The contradictions retrieval lost share
-little vocabulary between their two sides: stale shard counts, a code
+catalogue flags retrieve well at every budget tested. The
+contradictions retrieval and small windows lost share little
+vocabulary between their two sides: stale shard counts, a code
 threshold against a written rule, a promised README update, a
-checkpoint log denying another log. Those pairs surface when both
-sides sit in one context.
+checkpoint log denying another log. Those pairs need both sides in
+one context, and even then a single pass finds them only sometimes.
 
 ## Planted-contradiction benchmark
 
@@ -349,7 +371,7 @@ The report prints the cost for each run from the API usage field.
 python3 -m unittest discover -s tests -v
 ```
 
-18 tests cover the packer anchors and budget, truncation marking, the
+20 tests cover the packer anchors and budget, truncation marking, the
 secret scan, folder packing, the sample corpus pipeline, entity
 checking, numeric re-reads, and cost math.
 

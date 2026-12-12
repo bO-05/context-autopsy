@@ -88,13 +88,19 @@ def verify_finding(root: Path, finding: dict, cache: dict) -> dict:
         else:
             with ledger.open(newline="", errors="replace") as fh:
                 rows = list(csv.DictReader(fh))
+            # DictReader yields a None key for rows wider than the
+            # header (markdown tables parsed as CSV); skip non-str keys.
             id_col = next((k for k in (rows[0] if rows else {})
-                           if k.lower() in ("tic", "tic_id", "tid", "id", "entity_id", "name")), None)
-            wanted = str(nc.get("tic_id", "")).strip()
+                           if isinstance(k, str) and k.lower() in
+                           ("tic", "tic_id", "tid", "id", "entity_id",
+                            "name")), None)
+            wanted = str(nc.get("tic_id") or "").strip()
             match = [r for r in rows
-                     if (id_col and str(r[id_col]).strip() == wanted)
-                     or any(str(cell).strip() == wanted
-                            for cell in r.values())]
+                     if wanted and ((id_col
+                                     and str(r[id_col]).strip() == wanted)
+                                    or any(str(cell).strip() == wanted
+                                           for cell in r.values()))] \
+                if wanted else []
             if not match:
                 reasons.append(f"numeric_check: TIC {nc.get('tic_id')} not "
                                f"in {nc.get('ledger_path')}")

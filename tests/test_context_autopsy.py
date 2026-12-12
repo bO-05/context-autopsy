@@ -92,6 +92,22 @@ class VerifierTests(unittest.TestCase):
         r = verifier.verify_all(self.root, {"findings": [f]})
         self.assertEqual(r["counts"]["rejected"], 1)
 
+    def test_numeric_check_markdown_ledger_rejected_not_crash(self):
+        # Regression, 2026-12-12: a finding pointed numeric_check at a
+        # markdown file with an empty tic_id. DictReader gave a None
+        # key and the verifier crashed instead of rejecting.
+        root = make_root({
+            "brief.md": "| rows | stars |\n| --- | --- |\n"
+                        "| 1851209 | 1879371 | extra |\n",
+            "claim.md": "TIC 222 has no flag in any layer.\n",
+            "ledger.csv": "tic,flag\n222,SIMBAD target SB*\n"})
+        f = self.finding()
+        f["numeric_check"] = {"ledger_path": "brief.md", "tic_id": "",
+                              "field": "rows", "expected": "1851209"}
+        r = verifier.verify_all(root, {"findings": [f]})
+        self.assertEqual(r["counts"]["rejected"], 1)
+        self.assertIn("numeric_check", " ".join(r["rejected"][0]["reasons"]))
+
 
 if __name__ == "__main__":
     unittest.main()
