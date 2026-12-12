@@ -158,6 +158,25 @@ items against release notes.</p>
 <th>Recall by depth</th><th class="num">Verified / returned</th></tr>
 <tr><td>Planted, 0.80M tokens</td><td class='num'>797,107</td><td class='num'>20/20</td><td>early 7/7 · late 7/7 · middle 6/6</td><td class='num'>20/20</td></tr><tr><td>Planted, 2.35M tokens</td><td class='num'>2,351,671</td><td class='num'>20/20</td><td>early 7/7 · late 7/7 · middle 6/6</td><td class='num'>20/20</td></tr><tr><td>Planted hard, 2.98M tokens</td><td class='num'>2,977,537</td><td class='num'>19/20 raw, 15/20 verified</td><td>early 7/7 · late 4/7 · middle 4/6</td><td class='num'>15/19</td></tr></table></div>
 
+<h2>Benchmark v2: non-leaky planted set</h2>
+<p>Twenty planted pairs, five types stratified across depths, alias pairs with no shared unique token on half, planted files indistinguishable from 349 natural distractors. Corpus 369 files, 1,380,384 prompt tokens. Two runs per arm, same prompt.</p>
+<div class="tablewrap"><table><thead><tr><th>Arm</th><th class="num">Prompt tokens</th><th class="num">Verified recall</th><th class="num">Verified / returned</th></tr></thead><tbody>
+<tr><td>Full context, run 1</td><td class="num">1,380,384</td><td class="num">8/20</td><td class="num">8/13</td></tr>
+<tr><td>Full context, run 2</td><td class="num">1,380,384</td><td class="num">12/20</td><td class="num">12/18</td></tr>
+<tr><td>128K BM25 retrieval, run 1</td><td class="num">80,847</td><td class="num">2/20</td><td class="num">2/2</td></tr>
+<tr><td>128K BM25 retrieval, run 2</td><td class="num">80,847</td><td class="num">2/20</td><td class="num">2/2</td></tr>
+</tbody></table></div>
+<p>Full-context union 13/20. BM25 retrieved both sides of only 2 of 20 pairs and recalled exactly those. Alias pairs: full context 2/10 then 6/10; BM25 0/10 both runs. Every finding touched a planted line; full-context losses were second-side citation errors. Variance is real: 8-12/20, not a point estimate. Evidence: <span class="cite-path">evidence/benchmark_v2.json</span>.</p>
+<h2>Public corpus: celery/celery</h2>
+<p>646 files, 1,759,854 prompt tokens, one request at commit 72e1579. Returned 7, verifier kept 6, rejected 1. Hand-check: 5 real, 1 disclosed, 0 false. Citations open on GitHub.</p>
+<ul>
+<li>Python support for 5.7 stated three ways: <a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/README.rst#L135">README</a>, <a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/history/whatsnew-5.7.rst#L40">whatsnew-5.7</a>, <a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/setup.py#L151">setup.py</a>.</li>
+<li><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/SECURITY.md#L7">SECURITY.md</a> marks only 5.4.x supported; current release is 5.7.0.</li>
+<li>Riak removed in 5.0, still advertised in <a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/README.rst#L400">README</a> and aliased in <a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/app/backends.py#L29">backends.py</a>.</li>
+<li><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/configuration.rst#L1108">Configuration reference</a> claims result_expires works with the AMQP backend removed in 5.0.</li>
+<li><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/internals/protocol.rst#L48">Protocol reference</a> documents timelimit as (soft, hard); code sends (hard, soft).</li>
+</ul>
+<p>Evidence: <span class="cite-path">evidence/public_corpus.json</span>. Upstream issue drafted locally, not yet posted.</p>
 <h2>Corpus by tier</h2>
 <div class="tablewrap"><table><tr><th>Tier</th><th class="num">Files</th>
 <th class="num">Est. tokens</th></tr><tr><td>evidence-core</td><td class='num'>25</td><td class='num'>106,773</td></tr><tr><td>pipeline-code</td><td class='num'>24</td><td class='num'>126,776</td></tr><tr><td>reports</td><td class='num'>9</td><td class='num'>28,582</td></tr><tr><td>decision-log</td><td class='num'>295</td><td class='num'>1,852,793</td></tr><tr><td>flag-ledger</td><td class='num'>9</td><td class='num'>833,080</td></tr><tr><td>catalogues</td><td class='num'>1</td><td class='num'>98,608</td></tr></table></div>

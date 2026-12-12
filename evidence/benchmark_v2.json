@@ -1,0 +1,1276 @@
+{
+  "benchmark": "planted_contradictions_v2_nonleaky",
+  "date": "2026-12-12",
+  "method": {
+    "planted_pairs": 20,
+    "types": [
+      "status_conflict",
+      "number_drift",
+      "clean_vs_flagged",
+      "promised_followup_missing",
+      "duplicate_or_stale_record"
+    ],
+    "depth_totals": {
+      "early": 7,
+      "middle": 7,
+      "late": 6
+    },
+    "type_depth": {
+      "status_conflict/early": 2,
+      "status_conflict/middle": 1,
+      "status_conflict/late": 1,
+      "number_drift/early": 1,
+      "number_drift/middle": 2,
+      "number_drift/late": 1,
+      "clean_vs_flagged/early": 1,
+      "clean_vs_flagged/middle": 1,
+      "clean_vs_flagged/late": 2,
+      "promised_followup_missing/early": 2,
+      "promised_followup_missing/middle": 1,
+      "promised_followup_missing/late": 1,
+      "duplicate_or_stale_record/early": 1,
+      "duplicate_or_stale_record/middle": 2,
+      "duplicate_or_stale_record/late": 1
+    },
+    "alias_by_type": {
+      "status_conflict/alias": 2,
+      "status_conflict/shared": 2,
+      "number_drift/alias": 2,
+      "number_drift/shared": 2,
+      "clean_vs_flagged/alias": 2,
+      "clean_vs_flagged/shared": 2,
+      "promised_followup_missing/alias": 2,
+      "promised_followup_missing/shared": 2,
+      "duplicate_or_stale_record/alias": 2,
+      "duplicate_or_stale_record/shared": 2
+    },
+    "alias_definition": "half the pairs share no unique token: one side names+describes the entity, the other refers to it by description only; every shared content token occurs in >=3 distractor files (generator-enforced)",
+    "shared_definition": "half share a natural name of the kind used for distractor entities; no ID codes anywhere",
+    "hosts": "planted sides inserted at random line fractions (8-92%) into host files drawn from the same genre/theme/length/filename distribution as distractors",
+    "filler": "naturalistic prose/code/config/csv/json/log/email templates across 15 themes, snapshot-scoped values",
+    "prompt": "general folder preset (prompt.py build_messages preset='folder'), reasoning=low, streaming",
+    "scoring": "strict recall: adjusted-verified finding cites BOTH planted lines; partial = one planted line + entity match, reported separately. Adjusted verifier nulls numeric_check pointing at a non-.csv ledger (v1 verifier CSV-parsed .md ledgers and falsely rejected); strict verifier counts also reported.",
+    "bm25": "ablation.py BM25 over 40-line chunks, 8 generic per-type queries (no entity/ground-truth keywords), round-robin by rank to a 128K estimated-token budget (chars/2.25)",
+    "est_tokens": "chars/2.25 throughout; API usage is ground truth",
+    "cost": "Savant free window through 2026-12-13, $0 paid; list cost at $0.10/M in, $0.01/M cached, $0.50/M out"
+  },
+  "corpus": {
+    "packed_chars": 5276255,
+    "est_tokens": 2345002,
+    "files": 369,
+    "planted_files": {
+      "files": 40,
+      "ext": {
+        "toml": 5,
+        "json": 4,
+        "md": 5,
+        "csv": 4,
+        "log": 4,
+        "rst": 3,
+        "txt": 9,
+        "py": 3,
+        "yaml": 3
+      },
+      "chars_median": 11412,
+      "chars_min": 3991,
+      "chars_max": 33010,
+      "lines_median": 174
+    },
+    "distractor_files": {
+      "files": 329,
+      "ext": {
+        "json": 29,
+        "txt": 55,
+        "toml": 37,
+        "md": 72,
+        "rst": 26,
+        "py": 29,
+        "csv": 30,
+        "log": 26,
+        "yaml": 25
+      },
+      "chars_median": 11572,
+      "chars_min": 2585,
+      "chars_max": 59089,
+      "lines_median": 197
+    },
+    "planted_line_fracs": [
+      0.088,
+      0.119,
+      0.143,
+      0.176,
+      0.186,
+      0.198,
+      0.207,
+      0.207,
+      0.222,
+      0.329,
+      0.333,
+      0.34,
+      0.435,
+      0.441,
+      0.455,
+      0.465,
+      0.467,
+      0.481,
+      0.49,
+      0.508,
+      0.562,
+      0.582,
+      0.615,
+      0.621,
+      0.651,
+      0.651,
+      0.675,
+      0.707,
+      0.708,
+      0.713,
+      0.729,
+      0.77,
+      0.777,
+      0.786,
+      0.788,
+      0.808,
+      0.822,
+      0.845,
+      0.88,
+      0.904
+    ],
+    "alias_min_distractor_df": [
+      23,
+      5,
+      25,
+      28,
+      22,
+      23,
+      11,
+      20,
+      24,
+      17
+    ]
+  },
+  "bm25": {
+    "queries": [
+      "operational decommissioned removed roster cleared status retired shutdown suspended approved",
+      "total count reported summary ledger season enrolled tickets passengers crates quantity",
+      "clean passed inspection flagged warning excluded contamination defect quality faults",
+      "promised publish update deadline pending still unchanged correction follow-up deferred",
+      "duplicate register record version installed edition superseded stale conflicting chair",
+      "status conflict done pending supported live accepting no longer retired",
+      "number drift count total value threshold limit date version firmware",
+      "code documentation default threshold configuration setting behaviour note"
+    ],
+    "chunks_total": 2422,
+    "chunks_picked": 109,
+    "retrieved_chars": 290152,
+    "est_tokens_chars_div_2_25": 128956,
+    "budget_est_tokens": 128000
+  },
+  "bm25_planted_side_coverage": {
+    "both_sides_retrieved": 2,
+    "one_side_retrieved": 9,
+    "neither_side_retrieved": 9,
+    "of": 20
+  },
+  "runs": {
+    "full1": {
+      "tag": "full1",
+      "failed": false,
+      "attempts": [
+        {
+          "attempt": 1,
+          "returncode": 0,
+          "wall_s": 224.5,
+          "content_chars": 11815,
+          "usage": {
+            "prompt_tokens": 1380384,
+            "completion_tokens": 9383,
+            "total_tokens": 1389767,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 6566
+            }
+          },
+          "stderr_tail": ""
+        }
+      ],
+      "wall_s": 224.5,
+      "usage": {
+        "prompt_tokens": 1380384,
+        "completion_tokens": 9383,
+        "total_tokens": 1389767,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 6566
+        }
+      },
+      "cost_usd_list": 0.1427,
+      "paid_usd": 0.0,
+      "parse_error": null,
+      "findings_total": 13,
+      "verified_strict": 8,
+      "verified_adjusted": 8,
+      "numeric_check_nulled": 0,
+      "rejected_adjusted": 5,
+      "rejection_reasons": [
+        [
+          "cited path not found in corpus: corpus/docs/utilities-guide-october.md"
+        ],
+        [
+          "cited path not found in corpus: corpus/config/schedule_housing_2025.txt"
+        ],
+        [
+          "cited path not found in corpus: corpus/notes/handbook_weather_2026.txt"
+        ],
+        [
+          "corpus/config/harbour_inventory_31.toml:173 quote does not match the cited line"
+        ],
+        [
+          "cited path not found in corpus: corpus/correspondence/museum-briefing-december.txt",
+          "entity_id clock tower above the market square appears in cited lines of only 1 distinct file and is not named in the claim; needs >=2 distinct cited files or the documented single-file exception"
+        ]
+      ],
+      "precision_adjusted": 0.615,
+      "findings_with_any_planted_citation": 13,
+      "rejected_with_any_planted_citation": 5,
+      "verified_matching_ground_truth": 8,
+      "verified_not_matching": 0,
+      "recall": "8/20",
+      "recall_hits": 8,
+      "partial_one_side": 0,
+      "recall_by_depth": {
+        "early": "1/7",
+        "late": "3/6",
+        "middle": "4/7"
+      },
+      "recall_by_type": {
+        "clean_vs_flagged": "2/4",
+        "duplicate_or_stale_record": "1/4",
+        "number_drift": "1/4",
+        "promised_followup_missing": "2/4",
+        "status_conflict": "2/4"
+      },
+      "recall_alias_vs_shared": {
+        "alias": "2/10",
+        "shared": "6/10"
+      }
+    },
+    "full2": {
+      "tag": "full2",
+      "failed": false,
+      "attempts": [
+        {
+          "attempt": 1,
+          "returncode": 0,
+          "wall_s": 175.7,
+          "content_chars": 13767,
+          "usage": {
+            "prompt_tokens": 1380384,
+            "completion_tokens": 7999,
+            "total_tokens": 1388383,
+            "prompt_tokens_details": {
+              "cached_tokens": 1380352
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 4444
+            }
+          },
+          "stderr_tail": ""
+        }
+      ],
+      "wall_s": 175.7,
+      "usage": {
+        "prompt_tokens": 1380384,
+        "completion_tokens": 7999,
+        "total_tokens": 1388383,
+        "prompt_tokens_details": {
+          "cached_tokens": 1380352
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 4444
+        }
+      },
+      "cost_usd_list": 0.0178,
+      "paid_usd": 0.0,
+      "parse_error": null,
+      "findings_total": 18,
+      "verified_strict": 12,
+      "verified_adjusted": 12,
+      "numeric_check_nulled": 0,
+      "rejected_adjusted": 6,
+      "rejection_reasons": [
+        [
+          "cited path not found in corpus: corpus/docs/utilities-guide-october.md"
+        ],
+        [
+          "corpus/notes/weather-update-october.txt:220 quote does not match the cited line"
+        ],
+        [
+          "cited path not found in corpus: corpus/config/harbour_inventory_2025.yaml"
+        ],
+        [
+          "cited path not found in corpus: corpus/notes/notes_library_2025.md"
+        ],
+        [
+          "corpus/src/clinic-export-december.py:76 quote does not match the cited line"
+        ],
+        [
+          "corpus/src/transport-briefing-december.py:155 quote does not match the cited line",
+          "entity_id Omar Haddad does not appear in any cited line"
+        ]
+      ],
+      "precision_adjusted": 0.667,
+      "findings_with_any_planted_citation": 18,
+      "rejected_with_any_planted_citation": 6,
+      "verified_matching_ground_truth": 12,
+      "verified_not_matching": 0,
+      "recall": "12/20",
+      "recall_hits": 12,
+      "partial_one_side": 0,
+      "recall_by_depth": {
+        "early": "4/7",
+        "late": "3/6",
+        "middle": "5/7"
+      },
+      "recall_by_type": {
+        "clean_vs_flagged": "2/4",
+        "duplicate_or_stale_record": "4/4",
+        "number_drift": "1/4",
+        "promised_followup_missing": "2/4",
+        "status_conflict": "3/4"
+      },
+      "recall_alias_vs_shared": {
+        "alias": "6/10",
+        "shared": "6/10"
+      }
+    },
+    "bm25_1": {
+      "tag": "bm25_1",
+      "failed": false,
+      "attempts": [
+        {
+          "attempt": 1,
+          "returncode": 0,
+          "wall_s": 255.0,
+          "content_chars": 2355,
+          "usage": {
+            "prompt_tokens": 80847,
+            "completion_tokens": 11519,
+            "total_tokens": 92366,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 10980
+            }
+          },
+          "stderr_tail": ""
+        }
+      ],
+      "wall_s": 255.0,
+      "usage": {
+        "prompt_tokens": 80847,
+        "completion_tokens": 11519,
+        "total_tokens": 92366,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 10980
+        }
+      },
+      "cost_usd_list": 0.0138,
+      "paid_usd": 0.0,
+      "parse_error": null,
+      "findings_total": 2,
+      "verified_strict": 2,
+      "verified_adjusted": 2,
+      "numeric_check_nulled": 0,
+      "rejected_adjusted": 0,
+      "rejection_reasons": [],
+      "precision_adjusted": 1.0,
+      "findings_with_any_planted_citation": 2,
+      "rejected_with_any_planted_citation": 0,
+      "verified_matching_ground_truth": 2,
+      "verified_not_matching": 0,
+      "recall": "2/20",
+      "recall_hits": 2,
+      "partial_one_side": 0,
+      "recall_by_depth": {
+        "early": "0/7",
+        "late": "1/6",
+        "middle": "1/7"
+      },
+      "recall_by_type": {
+        "clean_vs_flagged": "1/4",
+        "duplicate_or_stale_record": "0/4",
+        "number_drift": "0/4",
+        "promised_followup_missing": "0/4",
+        "status_conflict": "1/4"
+      },
+      "recall_alias_vs_shared": {
+        "alias": "0/10",
+        "shared": "2/10"
+      }
+    },
+    "bm25_2": {
+      "tag": "bm25_2",
+      "failed": false,
+      "attempts": [
+        {
+          "attempt": 1,
+          "returncode": 0,
+          "wall_s": 104.8,
+          "content_chars": 2573,
+          "usage": {
+            "prompt_tokens": 80847,
+            "completion_tokens": 5902,
+            "total_tokens": 86749,
+            "prompt_tokens_details": {
+              "cached_tokens": 80768
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 5329
+            }
+          },
+          "stderr_tail": ""
+        }
+      ],
+      "wall_s": 104.8,
+      "usage": {
+        "prompt_tokens": 80847,
+        "completion_tokens": 5902,
+        "total_tokens": 86749,
+        "prompt_tokens_details": {
+          "cached_tokens": 80768
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 5329
+        }
+      },
+      "cost_usd_list": 0.0038,
+      "paid_usd": 0.0,
+      "parse_error": null,
+      "findings_total": 2,
+      "verified_strict": 2,
+      "verified_adjusted": 2,
+      "numeric_check_nulled": 0,
+      "rejected_adjusted": 0,
+      "rejection_reasons": [],
+      "precision_adjusted": 1.0,
+      "findings_with_any_planted_citation": 2,
+      "rejected_with_any_planted_citation": 0,
+      "verified_matching_ground_truth": 2,
+      "verified_not_matching": 0,
+      "recall": "2/20",
+      "recall_hits": 2,
+      "partial_one_side": 0,
+      "recall_by_depth": {
+        "early": "0/7",
+        "late": "1/6",
+        "middle": "1/7"
+      },
+      "recall_by_type": {
+        "clean_vs_flagged": "1/4",
+        "duplicate_or_stale_record": "0/4",
+        "number_drift": "0/4",
+        "promised_followup_missing": "0/4",
+        "status_conflict": "1/4"
+      },
+      "recall_alias_vs_shared": {
+        "alias": "0/10",
+        "shared": "2/10"
+      }
+    }
+  },
+  "recalled_rows": {
+    "full1": [
+      {
+        "id": 0,
+        "type": "status_conflict",
+        "depth": "early",
+        "alias": true,
+        "entity": "Ines Duarte",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 1,
+        "type": "status_conflict",
+        "depth": "early",
+        "alias": false,
+        "entity": "Kestrel Pump Station",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 2,
+        "type": "status_conflict",
+        "depth": "middle",
+        "alias": true,
+        "entity": "Tomas Rey",
+        "recalled": true,
+        "partial_one_side": false
+      },
+      {
+        "id": 3,
+        "type": "status_conflict",
+        "depth": "late",
+        "alias": false,
+        "entity": "Lantern booking service",
+        "recalled": true,
+        "partial_one_side": false
+      },
+      {
+        "id": 4,
+        "type": "number_drift",
+        "depth": "early",
+        "alias": true,
+        "entity": "Priya Nair",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 5,
+        "type": "number_drift",
+        "depth": "middle",
+        "alias": false,
+        "entity": "Harbour Lights Festival",
+        "recalled": true,
+        "partial_one_side": false
+      },
+      {
+        "id": 6,
+        "type": "number_drift",
+        "depth": "middle",
+        "alias": true,
+        "entity": "the south-slope orchard manager",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 7,
+        "type": "number_drift",
+        "depth": "late",
+        "alias": false,
+        "entity": "North Pier Ferry",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 8,
+        "type": "clean_vs_flagged",
+        "depth": "early",
+        "alias": true,
+        "entity": "Jonas Feld",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 9,
+        "type": "clean_vs_flagged",
+        "depth": "middle",
+        "alias": false,
+        "entity": "Alder Creek water samples",
+        "recalled": true,
+        "partial_one_side": false
+      },
+      {
+        "id": 10,
+        "type": "clean_vs_flagged",
+        "depth": "late",
+        "alias": true,
+        "entity": "Marta's Bakery",
+        "recalled": true,
+        "partial_one_side": false
+      },
+      {
+        "id": 11,
+        "type": "clean_vs_flagged",
+        "depth": "late",
+        "alias": false,
+        "entity": "Beacon Hill telescope",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 12,
+        "type": "promised_followup_missing",
+        "depth": "early",
+        "alias": true,
+        "entity": "Elena Brooks",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 13,
+        "type": "promised_followup_missing",
+        "depth": "early",
+        "alias": false,
+        "entity": "Riverbend Archive",
+        "recalled": true,
+        "partial_one_side": false
+      },
+      {
+        "id": 14,
+        "type": "promised_followup_missing",
+        "depth": "middle",
+        "alias": true,
+        "entity": "Omar Haddad",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 15,
+        "type": "promised_followup_missing",
+        "depth": "late",
+        "alias": false,
+        "entity": "Cedar House clinic",
+        "recalled": true,
+        "partial_one_side": false
+      },
+      {
+        "id": 16,
+        "type": "duplicate_or_stale_record",
+        "depth": "early",
+        "alias": true,
+        "entity": "Ruth Calder",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 17,
+        "type": "duplicate_or_stale_record",
+        "depth": "middle",
+        "alias": false,
+        "entity": "Elm Street heating controller",
+        "recalled": true,
+        "partial_one_side": false
+      },
+      {
+        "id": 18,
+        "type": "duplicate_or_stale_record",
+        "depth": "middle",
+        "alias": true,
+        "entity": "Henry Osei",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 19,
+        "type": "duplicate_or_stale_record",
+        "depth": "late",
+        "alias": false,
+        "entity": "Willow Court tenants' association",
+        "recalled": false,
+        "partial_one_side": false
+      }
+    ],
+    "full2": [
+      {
+        "id": 0,
+        "type": "status_conflict",
+        "depth": "early",
+        "alias": true,
+        "entity": "Ines Duarte",
+        "recalled": true,
+        "partial_one_side": false
+      },
+      {
+        "id": 1,
+        "type": "status_conflict",
+        "depth": "early",
+        "alias": false,
+        "entity": "Kestrel Pump Station",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 2,
+        "type": "status_conflict",
+        "depth": "middle",
+        "alias": true,
+        "entity": "Tomas Rey",
+        "recalled": true,
+        "partial_one_side": false
+      },
+      {
+        "id": 3,
+        "type": "status_conflict",
+        "depth": "late",
+        "alias": false,
+        "entity": "Lantern booking service",
+        "recalled": true,
+        "partial_one_side": false
+      },
+      {
+        "id": 4,
+        "type": "number_drift",
+        "depth": "early",
+        "alias": true,
+        "entity": "Priya Nair",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 5,
+        "type": "number_drift",
+        "depth": "middle",
+        "alias": false,
+        "entity": "Harbour Lights Festival",
+        "recalled": true,
+        "partial_one_side": false
+      },
+      {
+        "id": 6,
+        "type": "number_drift",
+        "depth": "middle",
+        "alias": true,
+        "entity": "the south-slope orchard manager",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 7,
+        "type": "number_drift",
+        "depth": "late",
+        "alias": false,
+        "entity": "North Pier Ferry",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 8,
+        "type": "clean_vs_flagged",
+        "depth": "early",
+        "alias": true,
+        "entity": "Jonas Feld",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 9,
+        "type": "clean_vs_flagged",
+        "depth": "middle",
+        "alias": false,
+        "entity": "Alder Creek water samples",
+        "recalled": true,
+        "partial_one_side": false
+      },
+      {
+        "id": 10,
+        "type": "clean_vs_flagged",
+        "depth": "late",
+        "alias": true,
+        "entity": "Marta's Bakery",
+        "recalled": true,
+        "partial_one_side": false
+      },
+      {
+        "id": 11,
+        "type": "clean_vs_flagged",
+        "depth": "late",
+        "alias": false,
+        "entity": "Beacon Hill telescope",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 12,
+        "type": "promised_followup_missing",
+        "depth": "early",
+        "alias": true,
+        "entity": "Elena Brooks",
+        "recalled": true,
+        "partial_one_side": false
+      },
+      {
+        "id": 13,
+        "type": "promised_followup_missing",
+        "depth": "early",
+        "alias": false,
+        "entity": "Riverbend Archive",
+        "recalled": true,
+        "partial_one_side": false
+      },
+      {
+        "id": 14,
+        "type": "promised_followup_missing",
+        "depth": "middle",
+        "alias": true,
+        "entity": "Omar Haddad",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 15,
+        "type": "promised_followup_missing",
+        "depth": "late",
+        "alias": false,
+        "entity": "Cedar House clinic",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 16,
+        "type": "duplicate_or_stale_record",
+        "depth": "early",
+        "alias": true,
+        "entity": "Ruth Calder",
+        "recalled": true,
+        "partial_one_side": false
+      },
+      {
+        "id": 17,
+        "type": "duplicate_or_stale_record",
+        "depth": "middle",
+        "alias": false,
+        "entity": "Elm Street heating controller",
+        "recalled": true,
+        "partial_one_side": false
+      },
+      {
+        "id": 18,
+        "type": "duplicate_or_stale_record",
+        "depth": "middle",
+        "alias": true,
+        "entity": "Henry Osei",
+        "recalled": true,
+        "partial_one_side": false
+      },
+      {
+        "id": 19,
+        "type": "duplicate_or_stale_record",
+        "depth": "late",
+        "alias": false,
+        "entity": "Willow Court tenants' association",
+        "recalled": true,
+        "partial_one_side": false
+      }
+    ],
+    "bm25_1": [
+      {
+        "id": 0,
+        "type": "status_conflict",
+        "depth": "early",
+        "alias": true,
+        "entity": "Ines Duarte",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 1,
+        "type": "status_conflict",
+        "depth": "early",
+        "alias": false,
+        "entity": "Kestrel Pump Station",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 2,
+        "type": "status_conflict",
+        "depth": "middle",
+        "alias": true,
+        "entity": "Tomas Rey",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 3,
+        "type": "status_conflict",
+        "depth": "late",
+        "alias": false,
+        "entity": "Lantern booking service",
+        "recalled": true,
+        "partial_one_side": false
+      },
+      {
+        "id": 4,
+        "type": "number_drift",
+        "depth": "early",
+        "alias": true,
+        "entity": "Priya Nair",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 5,
+        "type": "number_drift",
+        "depth": "middle",
+        "alias": false,
+        "entity": "Harbour Lights Festival",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 6,
+        "type": "number_drift",
+        "depth": "middle",
+        "alias": true,
+        "entity": "the south-slope orchard manager",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 7,
+        "type": "number_drift",
+        "depth": "late",
+        "alias": false,
+        "entity": "North Pier Ferry",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 8,
+        "type": "clean_vs_flagged",
+        "depth": "early",
+        "alias": true,
+        "entity": "Jonas Feld",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 9,
+        "type": "clean_vs_flagged",
+        "depth": "middle",
+        "alias": false,
+        "entity": "Alder Creek water samples",
+        "recalled": true,
+        "partial_one_side": false
+      },
+      {
+        "id": 10,
+        "type": "clean_vs_flagged",
+        "depth": "late",
+        "alias": true,
+        "entity": "Marta's Bakery",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 11,
+        "type": "clean_vs_flagged",
+        "depth": "late",
+        "alias": false,
+        "entity": "Beacon Hill telescope",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 12,
+        "type": "promised_followup_missing",
+        "depth": "early",
+        "alias": true,
+        "entity": "Elena Brooks",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 13,
+        "type": "promised_followup_missing",
+        "depth": "early",
+        "alias": false,
+        "entity": "Riverbend Archive",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 14,
+        "type": "promised_followup_missing",
+        "depth": "middle",
+        "alias": true,
+        "entity": "Omar Haddad",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 15,
+        "type": "promised_followup_missing",
+        "depth": "late",
+        "alias": false,
+        "entity": "Cedar House clinic",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 16,
+        "type": "duplicate_or_stale_record",
+        "depth": "early",
+        "alias": true,
+        "entity": "Ruth Calder",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 17,
+        "type": "duplicate_or_stale_record",
+        "depth": "middle",
+        "alias": false,
+        "entity": "Elm Street heating controller",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 18,
+        "type": "duplicate_or_stale_record",
+        "depth": "middle",
+        "alias": true,
+        "entity": "Henry Osei",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 19,
+        "type": "duplicate_or_stale_record",
+        "depth": "late",
+        "alias": false,
+        "entity": "Willow Court tenants' association",
+        "recalled": false,
+        "partial_one_side": false
+      }
+    ],
+    "bm25_2": [
+      {
+        "id": 0,
+        "type": "status_conflict",
+        "depth": "early",
+        "alias": true,
+        "entity": "Ines Duarte",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 1,
+        "type": "status_conflict",
+        "depth": "early",
+        "alias": false,
+        "entity": "Kestrel Pump Station",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 2,
+        "type": "status_conflict",
+        "depth": "middle",
+        "alias": true,
+        "entity": "Tomas Rey",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 3,
+        "type": "status_conflict",
+        "depth": "late",
+        "alias": false,
+        "entity": "Lantern booking service",
+        "recalled": true,
+        "partial_one_side": false
+      },
+      {
+        "id": 4,
+        "type": "number_drift",
+        "depth": "early",
+        "alias": true,
+        "entity": "Priya Nair",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 5,
+        "type": "number_drift",
+        "depth": "middle",
+        "alias": false,
+        "entity": "Harbour Lights Festival",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 6,
+        "type": "number_drift",
+        "depth": "middle",
+        "alias": true,
+        "entity": "the south-slope orchard manager",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 7,
+        "type": "number_drift",
+        "depth": "late",
+        "alias": false,
+        "entity": "North Pier Ferry",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 8,
+        "type": "clean_vs_flagged",
+        "depth": "early",
+        "alias": true,
+        "entity": "Jonas Feld",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 9,
+        "type": "clean_vs_flagged",
+        "depth": "middle",
+        "alias": false,
+        "entity": "Alder Creek water samples",
+        "recalled": true,
+        "partial_one_side": false
+      },
+      {
+        "id": 10,
+        "type": "clean_vs_flagged",
+        "depth": "late",
+        "alias": true,
+        "entity": "Marta's Bakery",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 11,
+        "type": "clean_vs_flagged",
+        "depth": "late",
+        "alias": false,
+        "entity": "Beacon Hill telescope",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 12,
+        "type": "promised_followup_missing",
+        "depth": "early",
+        "alias": true,
+        "entity": "Elena Brooks",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 13,
+        "type": "promised_followup_missing",
+        "depth": "early",
+        "alias": false,
+        "entity": "Riverbend Archive",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 14,
+        "type": "promised_followup_missing",
+        "depth": "middle",
+        "alias": true,
+        "entity": "Omar Haddad",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 15,
+        "type": "promised_followup_missing",
+        "depth": "late",
+        "alias": false,
+        "entity": "Cedar House clinic",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 16,
+        "type": "duplicate_or_stale_record",
+        "depth": "early",
+        "alias": true,
+        "entity": "Ruth Calder",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 17,
+        "type": "duplicate_or_stale_record",
+        "depth": "middle",
+        "alias": false,
+        "entity": "Elm Street heating controller",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 18,
+        "type": "duplicate_or_stale_record",
+        "depth": "middle",
+        "alias": true,
+        "entity": "Henry Osei",
+        "recalled": false,
+        "partial_one_side": false
+      },
+      {
+        "id": 19,
+        "type": "duplicate_or_stale_record",
+        "depth": "late",
+        "alias": false,
+        "entity": "Willow Court tenants' association",
+        "recalled": false,
+        "partial_one_side": false
+      }
+    ]
+  },
+  "unions": {
+    "full": {
+      "union_recall": "13/20",
+      "intersection_recall": "7/20",
+      "union_mask": [
+        true,
+        false,
+        true,
+        true,
+        false,
+        true,
+        false,
+        false,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true
+      ]
+    },
+    "bm25_128k": {
+      "union_recall": "2/20",
+      "intersection_recall": "2/20",
+      "union_mask": [
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ]
+    }
+  },
+  "total_cost_usd_list": 0.1781,
+  "total_paid_usd": 0.0
+}

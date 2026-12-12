@@ -1,0 +1,205 @@
+{
+  "corpus": "celery/celery (public OSS): documentation, Python source, tests, requirements files",
+  "repo": "https://github.com/celery/celery",
+  "commit_sha": "72e1579830b3a475ae17a9109dab4a6fbb095adb",
+  "run_date": "2026-12-12",
+  "method": "Shallow clone (git clone --depth 1) at the commit above. Packed with Context Autopsy folder preset, budget 2,800,000 estimated tokens (estimator ceil(chars/2.25)); secret scan passed. One streaming SubQ Savant request (subq-savant-1.4, reasoning=low) via the connected SubQ helper, prompt built by repo prompt.py build_messages(preset='folder'). Findings re-checked with repo verifier.py against the clone, then every verified finding hand-checked twice against the cited lines in context. No upstream issue or PR was opened; a draft sits in the local run folder.",
+  "why_this_repo": "Recognizable public project whose docs duplicate facts that also live in code: supported Python versions, settings defaults, backend lists, protocol header order. At this budget every non-duplicate text file under docs/ and celery/ fit; the budget cut fell on the t/ test tail and data-tier config files (pyproject.toml, tox.ini). Two earlier candidates were dropped before any request was sent: pallets/flask packed to ~581k estimated tokens, under the 1.5M floor for this run; scrapy/scrapy aborted in the packer's fail-closed secret scan on a test file.",
+  "files_packed": 646,
+  "est_tokens": 2799945,
+  "budget_tokens": 2800000,
+  "prompt_tokens": 1759854,
+  "completion_tokens": 32829,
+  "cached_tokens": 0,
+  "list_cost_usd": 0.1924,
+  "paid_usd": 0,
+  "paid_note": "Run inside the SubQ free window (through 2026-12-13); list cost shown for scale.",
+  "counts": {
+    "returned": 7,
+    "verified": 6,
+    "rejected": 1
+  },
+  "hand_check": {
+    "real": 5,
+    "disclosed_or_intentional": 1,
+    "false": 0
+  },
+  "findings": [
+    {
+      "label": "real",
+      "severity": "high",
+      "type": "number_drift",
+      "claim": "Celery 5.7's supported Python range is stated three different ways: README says 3.11+ and that 3.10 is only supported through 5.6, whatsnew-5.7 says 3.10-3.14 are officially supported, and setup.py declares >=3.10.",
+      "citations": [
+        {
+          "path": "README.rst",
+          "line": 135,
+          "quote": "- Python 3.10: Celery 5.6 or earlier.",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/README.rst#L135"
+        },
+        {
+          "path": "docs/history/whatsnew-5.7.rst",
+          "line": 40,
+          "quote": "This version is officially supported on CPython 3.10, 3.11, 3.12, 3.13 and 3.14,",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/history/whatsnew-5.7.rst#L40"
+        },
+        {
+          "path": "setup.py",
+          "line": 151,
+          "quote": "python_requires=\">=3.10\",",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/setup.py#L151"
+        }
+      ],
+      "hand_check_note": "Read in context twice. README (5.7.x runs on Python 3.11+, 3.10 needs 5.6 or earlier), docs/getting-started/introduction.rst:46 (3.11-3.15) and tox.ini (3.11-3.15 envs) agree the 3.10 floor was dropped for 5.7; whatsnew-5.7 and setup.py python_requires/classifiers still carry 3.10. A user on 3.10 gets opposite answers from the release notes and the README, and pip metadata would still install it."
+    },
+    {
+      "label": "real",
+      "severity": "high",
+      "type": "status_conflict",
+      "claim": "SECURITY.md still marks only 5.4.x as supported while README identifies the current release as 5.7.0.",
+      "citations": [
+        {
+          "path": "SECURITY.md",
+          "line": 7,
+          "quote": "| 5.4.x   | :white_check_mark: |",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/SECURITY.md#L7"
+        },
+        {
+          "path": "README.rst",
+          "line": 5,
+          "quote": ":Version: 5.7.0 (Collider)",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/README.rst#L5"
+        }
+      ],
+      "hand_check_note": "Read twice. SECURITY.md lists 5.4.x as the only supported line and does not mention 5.5.x, 5.6.x or 5.7.x at all, while README and celery/__init__.py:28 put the current version at 5.7.0. The supported-versions table is stale whichever lines maintainers intend to support."
+    },
+    {
+      "label": "real",
+      "severity": "medium",
+      "type": "status_conflict",
+      "claim": "Riak is still offered as a Celery backend bundle and remains in the backend alias table, although the Riak result backend was removed in Celery 5.0.",
+      "citations": [
+        {
+          "path": "README.rst",
+          "line": 400,
+          "quote": ":``celery[riak]``:",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/README.rst#L400"
+        },
+        {
+          "path": "docs/history/whatsnew-5.0.rst",
+          "line": 253,
+          "quote": "The Riak result backend has been removed as the database is no longer maintained.",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/history/whatsnew-5.0.rst#L253"
+        },
+        {
+          "path": "celery/app/backends.py",
+          "line": 29,
+          "quote": "'riak': 'celery.backends.riak:RiakBackend',",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/app/backends.py#L29"
+        }
+      ],
+      "hand_check_note": "Read twice, plus a tree-wide search. No celery/backends/riak.py exists, yet the alias table points 'riak' at celery.backends.riak:RiakBackend, README and docs/includes/installation.txt:91 still advertise the celery[riak] bundle, and docs/getting-started/introduction.rst:148 still lists Riak as a result store. whatsnew-5.0 and changelog-5.0 record the backend as removed in 5.0."
+    },
+    {
+      "label": "real",
+      "severity": "medium",
+      "type": "duplicate_or_stale_record",
+      "claim": "The current configuration reference says result_expires works with the AMQP result backend, but the 5.0 changelog records that backend as removed.",
+      "citations": [
+        {
+          "path": "docs/userguide/configuration.rst",
+          "line": 1108,
+          "quote": "For the moment this only works with the AMQP, database, cache, Couchbase,",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/configuration.rst#L1108"
+        },
+        {
+          "path": "docs/history/changelog-5.0.rst",
+          "line": 121,
+          "quote": "- **Breaking Change** Remove AMQP result backend (#6360).",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/history/changelog-5.0.rst#L121"
+        }
+      ],
+      "hand_check_note": "Read twice. The current configuration reference lists the AMQP result backend among backends where result_expires works; changelog-5.0/whatsnew-5.0 record that backend as removed in 5.0 and no celery/backends/amqp.py exists. The same list also omits backends that implement cleanup/autoexpire in code (e.g. arangodb, cassandra, consul, dynamodb, rpc), so the note needs a rewrite, not a one-word deletion."
+    },
+    {
+      "label": "real",
+      "severity": "medium",
+      "type": "code_vs_docs",
+      "claim": "The protocol reference documents the timelimit header as (soft, hard), while the task guide and AMQP message builder use (hard, soft).",
+      "citations": [
+        {
+          "path": "docs/internals/protocol.rst",
+          "line": 48,
+          "quote": "'timelimit': (soft, hard),",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/internals/protocol.rst#L48"
+        },
+        {
+          "path": "docs/userguide/tasks.rst",
+          "line": 351,
+          "quote": ":timelimit: A 2-item sequence ``(hard, soft)`` of the current time limits",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/tasks.rst#L351"
+        },
+        {
+          "path": "celery/app/amqp.py",
+          "line": 425,
+          "quote": "'timelimit': [time_limit, soft_time_limit],",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/app/amqp.py#L425"
+        }
+      ],
+      "hand_check_note": "Read twice. Code sends [time_limit, soft_time_limit] (hard, soft), celery/app/task.py:168 and celery/app/trace.py:742 unpack hard first, and the task guide says (hard, soft). docs/internals/protocol.rst says (soft, hard) at line 48, repeats 'hard and soft' in prose at line 281, then gives the example {'timelimit': (3.0, 10.0)} for soft=3/hard=10, which matches the wrong order. Anyone implementing a non-Python producer from the protocol page would swap the limits."
+    },
+    {
+      "label": "disclosed_or_intentional",
+      "severity": "medium",
+      "type": "number_drift",
+      "claim": "The calling guide says task priority ranges from 0 to 255, while the Task API documents a 0-9 range.",
+      "citations": [
+        {
+          "path": "docs/userguide/calling.rst",
+          "line": 931,
+          "quote": "A number between `0` and `255`, where `255` is the highest priority.",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/calling.rst#L931"
+        },
+        {
+          "path": "celery/app/task.py",
+          "line": 642,
+          "quote": "priority (int): The task priority, a number between 0 and 9.",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/app/task.py#L642"
+        }
+      ],
+      "hand_check_note": "Read twice. The ranges are broker-specific and the routing guide discloses it: Redis defaults to 10 priority steps (0-9, 0 highest, docs/userguide/routing.rst:267-305) and RabbitMQ priority is bounded by the queue's x-max-priority (routing.rst:235-252), which can be configured up to the AMQP 0-255 range the calling guide cites. The calling guide line is overbroad for a default Redis setup, but the two numbers describe different broker configurations, so this is not counted as a plain contradiction."
+    }
+  ],
+  "rejected": [
+    {
+      "severity": "medium",
+      "type": "code_vs_docs",
+      "claim": "The monitoring guide says worker heartbeats are sent every minute and expire after two minutes, while Heart defaults to a 2-second interval.",
+      "citations": [
+        {
+          "path": "docs/userguide/monitoring.rst",
+          "line": 830,
+          "quote": "worker-heartbeat",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/monitoring.rst#L830"
+        },
+        {
+          "path": "docs/userguide/monitoring.rst",
+          "line": 836,
+          "quote": "Sent every minute, if the worker hasn't sent a heartbeat in 2 minutes,",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/monitoring.rst#L836"
+        },
+        {
+          "path": "celery/worker/heartbeat.py",
+          "line": 28,
+          "quote": "self.interval = float(interval or 2.0)",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/worker/heartbeat.py#L28"
+        }
+      ],
+      "rejection_reasons": [
+        "entity_id worker-heartbeat appears in cited lines of only 1 distinct file and is not named in the claim; needs >=2 distinct cited files or the documented single-file exception"
+      ],
+      "hand_check_note": "Substance checked by hand twice: monitoring.rst says worker-heartbeat is sent every minute with a 2-minute offline threshold, while celery/worker/heartbeat.py defaults Heart.interval to 2.0 seconds and celery/worker/consumer/heart.py passes heartbeat_interval through with no other default. The doc looks stale, but the verifier rejected the finding on the entity_id rule, so it is not counted in the verified register."
+    }
+  ],
+  "audit_summary_from_model": "Packed corpus contains documentation (README, user guide, changelogs, historical notes, reference pages), Python source, tests, and requirements/configuration files. Findings above are cross-file disagreements in the packed text; no findings would only mean the packed text agrees with itself, not that the project is correct."
+}

@@ -248,6 +248,45 @@ put no arithmetic items in the early third, so type and depth
 were confounded. No depth claim is made. Explicit statements recall
 20/20 at both sizes.
 
+### Benchmark v2: non-leaky planted set, full context against 128K retrieval
+
+The v1 generator leaked: planted statements sat on line 7 of short
+`record_*.md` files with unique ID tokens absent from filler, so a
+lexical filter could find both sides without a long window.
+`benchmark_v2.py` removes the tells. Twenty planted pairs, five
+types stratified across early/middle/late depths (7/7/6), planted
+sides inserted at random line positions in host files drawn from
+the same genre, length, and filename distribution as 349 natural
+distractors. Half the pairs are alias pairs: one side names and
+describes the entity, the other refers to it by description only,
+with every shared content token appearing in at least three
+distractor files. No ID codes anywhere. Corpus: 369 files,
+1,380,384 prompt tokens as billed. Same folder-preset prompt,
+reasoning low, two runs per arm. Evidence:
+`evidence/benchmark_v2.json`, ground truth in
+`benchmark/v2-ground-truth.json`.
+
+| Arm | Prompt tokens | Verified recall of 20 | Verified / returned |
+| --- | ---: | ---: | ---: |
+| Full context, run 1 | 1,380,384 | 8/20 | 8/13 |
+| Full context, run 2 | 1,380,384 | 12/20 | 12/18 |
+| 128K BM25 retrieval, run 1 | 80,847 | 2/20 | 2/2 |
+| 128K BM25 retrieval, run 2 | 80,847 | 2/20 | 2/2 |
+
+Full-context union across both runs: 13/20. BM25 recalled the
+same two pairs both times, and retrieval explains the ceiling:
+only 2 of 20 pairs had both sides inside the retrieved chunks
+(9 one side, 9 neither) under generic per-type queries fixed
+before coverage was measured. Alias pairs: full context 2/10
+then 6/10, BM25 0/10 both runs. Every finding in every arm
+touched a planted line; the full-context losses were citation
+errors on the second side (wrong filename or line), not false
+positives. Semantic detection ran ahead of citation-verified
+recall, 13/20 and 18/20 against 8/20 and 12/20. Run-to-run
+variance is real: read full context as 8-12/20, not a point
+estimate. List cost for all four runs: $0.18; $0 paid inside
+the free window.
+
 ## Second corpus: an ordinary product folder
 
 The flagship audit runs on a research corpus. To check the tool on
@@ -289,6 +328,59 @@ The corpus and prompt files stay unpublished because the product is
 unlaunched. Paths above are generic, with no product name or prices.
 The anonymized record, with hand-check labels and notes, sits in
 `evidence/second_corpus_public.json`.
+
+## Public corpus: celery/celery, citations anyone can open
+
+The flagship and second corpora are private. This run uses a
+public repository so every citation can be checked on GitHub:
+[celery/celery](https://github.com/celery/celery) at commit
+`72e1579`, packed with the folder preset, 646 files,
+1,759,854 prompt tokens and 32,829 completion tokens in one
+request, $0.19 at list price, $0 paid inside the free window.
+Savant returned 7 findings. The verifier kept 6 and rejected 1.
+Hand-checking the 6 survivors against their cited lines, twice:
+5 real, 1 disclosed or intentional, 0 false. Full record:
+`evidence/public_corpus.json`.
+
+- Real, high: Python support for Celery 5.7 is stated three
+  ways. [README](https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/README.rst#L135) says 3.11+, with 3.10
+  needing 5.6 or earlier;
+  [whatsnew-5.7](https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/history/whatsnew-5.7.rst#L40) says
+  3.10-3.14 supported; [setup.py](https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/setup.py#L151) declares
+  `python_requires=">=3.10"`.
+- Real, high: [SECURITY.md](https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/SECURITY.md#L7) marks only
+  5.4.x as supported, with no 5.5, 5.6, or 5.7 rows, while the
+  [README](https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/README.rst#L5) identifies the current release
+  as 5.7.0.
+- Real: the Riak backend was removed in 5.0
+  ([whatsnew-5.0](https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/history/whatsnew-5.0.rst#L253)) and
+  its module no longer exists, yet the
+  [README](https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/README.rst#L400) still advertises
+  `celery[riak]` and
+  [celery/app/backends.py](https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/app/backends.py#L29)
+  still aliases `'riak'` to the missing module.
+- Real: the [configuration reference](https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/configuration.rst#L1108)
+  says `result_expires` works with the AMQP result backend,
+  removed in 5.0 per the
+  [changelog](https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/history/changelog-5.0.rst#L121).
+- Real: the [protocol reference](https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/internals/protocol.rst#L48)
+  documents the `timelimit` header as `(soft, hard)`. The
+  [task guide](https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/tasks.rst#L351) and
+  [celery/app/amqp.py](https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/app/amqp.py#L425) send
+  `(hard, soft)`. A third-party producer following the protocol
+  page would swap the limits.
+- Disclosed: priority 0-255 in the
+  [calling guide](https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/calling.rst#L931) against
+  0-9 in the [Task docstring](https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/app/task.py#L642).
+  The ranges are broker-specific and the routing guide discloses
+  them; the calling-guide line is overbroad for default Redis,
+  not a plain contradiction.
+
+The one rejected finding (worker heartbeat interval, monitoring
+guide against `Heart.interval` default) looked stale on hand-check
+and stays rejected in the record, not counted. An upstream issue
+covering the five real findings is drafted locally and not yet
+posted.
 
 ## Architecture
 
