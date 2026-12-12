@@ -1,0 +1,22 @@
+{
+  "run": "sample corpus, live",
+  "date": "2026-12-10",
+  "model": "subq-savant-1.4",
+  "files_included": 14,
+  "usage": {
+    "prompt_tokens": 2664,
+    "completion_tokens": 4026,
+    "total_tokens": 6690,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 2894
+    }
+  },
+  "finish_reasons": [
+    "stop"
+  ],
+  "source": "out/sample_live_response.json (local, unpublished); files_included counted from examples/sample-corpus/",
+  "note": "Sanitized extract from the saved API response and pack manifest: usage, model, and aggregate counts only. No corpus or prompt text, no file paths."
+}

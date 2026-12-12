@@ -18,7 +18,8 @@ EVIDENCE = ["calibration.json", "full_findings.json", "full_verified.json",
             "second_verified.json", "second_findings.json",
             "sample_live_findings.json", "sample_live_verified.json",
             "variance_public.json", "second_corpus_public.json",
-            "score_raising_public.json"]
+            "score_raising_public.json", "big_usage.json",
+            "sample_live_usage.json", "probe_manifest_summary.json"]
 
 
 def main():
@@ -42,13 +43,20 @@ def main():
     demo = HERE / "demo" / "index.html"
     if demo.exists():
         shutil.copy2(demo, REPO / "demo" / "index.html")
+        # docs/index.html is the GitHub Pages copy; build_demo.py keeps
+        # the two identical, so package the same file to both places.
+        (REPO / "docs").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(demo, REPO / "docs" / "index.html")
     video = HERE / "demo" / "context-autopsy-demo.mp4"
     if video.exists():
         shutil.copy2(video, REPO / "demo" / "context-autopsy-demo.mp4")
     for name in EVIDENCE:
-        src = HERE / "out" / name
-        if src.exists():
-            shutil.copy2(src, REPO / "evidence" / name)
+        # Sanitized usage extracts live in evidence/; the rest in out/.
+        for base in (HERE / "out", HERE / "evidence"):
+            src = base / name
+            if src.exists():
+                shutil.copy2(src, REPO / "evidence" / name)
+                break
     # Ablation + benchmark evidence: results and ground truth only,
     # never corpus text or prompt dumps.
     abl = HERE / "out" / "ablation"

@@ -60,3 +60,44 @@ class TestBenchmarkGenerator(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class TestNoPrivatePaths(unittest.TestCase):
+    def test_no_hardcoded_helper_or_home_paths(self):
+        here = Path(__file__).resolve().parent.parent
+        for name in ("ablation.py", "benchmark.py"):
+            src = (here / name).read_text()
+            self.assertNotIn("HELPER", src, name)
+            self.assertNotIn("Path.home", src, name)
+            self.assertIn("savant_client", src, name)
+
+    def test_ablation_run_savant_uses_savant_client(self):
+        from unittest import mock
+        fake = {"usage": {"prompt_tokens": 1},
+                "choices": [{"message": {"content": "{}"}}]}
+        with tempfile.TemporaryDirectory() as td, \
+                mock.patch.object(ablation, "OUT", Path(td)), \
+                mock.patch.object(ablation.savant_client, "call_savant",
+                                  return_value=dict(fake)) as call:
+            resp = ablation.run_savant("sys", "user", "T")
+        call.assert_called_once()
+        self.assertEqual(resp["usage"], {"prompt_tokens": 1})
+        self.assertIn("_wall_s", resp)
+
+    def test_benchmark_run_uses_savant_client(self):
+        from unittest import mock
+        fake = {"usage": {"prompt_tokens": 2},
+                "choices": [{"message": {"content": "{}"}}]}
+        with tempfile.TemporaryDirectory() as td:
+            out = Path(td)
+            (out / "packed_corpus.txt").write_text("corpus text")
+            with mock.patch.object(benchmark.savant_client, "call_savant",
+                                   return_value=dict(fake)) as call:
+                resp = benchmark.run(out)
+            self.assertTrue((out / "response.json").exists())
+        call.assert_called_once()
+        self.assertEqual(resp["usage"], {"prompt_tokens": 2})
+
+    def test_ablation_score_root_is_a_parameter(self):
+        import inspect
+        self.assertIn("root", inspect.signature(ablation.score).parameters)

@@ -24,7 +24,7 @@ Impact, in one line each:
 
 - 01: a reader now sees five high-SNR signals presented as the best uncatalogued survivors. After the fix the same table shows each row's binary flag, so nobody cites them as clean candidates.
 - 02: a reviewer now reads that none of the 24 has a Gaia DR4 binary identity, then finds ECL and NSS entries in the attached ledger. After the fix the entry discloses those entries itself and the clean counts drop to match the ledger.
-- 03: a reviewer checking the pre-registration against the code finds a different SNR in the verdict test. After the fix the doc states which SNR the code used and that no verdict changes under the written rule.
+- 03: a reviewer checking the pre-registration against the code finds a different SNR in the verdict test. After the fix the doc states which SNR the code used and that one verdict flips under the written rule read literally: TIC 266851670 is INCONCLUSIVE under the code and would be CONFIRMED under the doc rule, moving the tally from 13/2/3 to 14/2/2.
 - 04: a reader of the script overstates or understates the singles funnel by 4x. After the fix the docstring matches the 3,048-row shortlist.
 - 05: no reader outside the project sees checkpoint logs. No public claim changes either way.
 - 06: a reader comparing the README, the Skydex entry, and the gap register gets three scan states. After the fix all three say the scan finished on 2026-12-10 and final-shard vetting is the open item.

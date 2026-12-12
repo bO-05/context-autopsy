@@ -1,0 +1,45 @@
+{
+  "run": "probe",
+  "date": "2026-12-10",
+  "model": "subq-savant-1.4",
+  "files_included": 84,
+  "files_excluded": 492,
+  "budget_tokens": 500000,
+  "est_tokens_used": 499979,
+  "estimator": "ceil(chars/3.6); calibrate against API usage after first real run",
+  "tiers": {
+    "evidence-core": {
+      "files": 25,
+      "est_tokens": 66737
+    },
+    "pipeline-code": {
+      "files": 24,
+      "est_tokens": 79236
+    },
+    "reports": {
+      "files": 9,
+      "est_tokens": 17865
+    },
+    "catalogues": {
+      "files": 2,
+      "est_tokens": 284137
+    },
+    "decision-log": {
+      "files": 24,
+      "est_tokens": 52004
+    }
+  },
+  "usage": {
+    "prompt_tokens": 798192,
+    "completion_tokens": 82460,
+    "total_tokens": 880652,
+    "prompt_tokens_details": {
+      "cached_tokens": 798080
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 78267
+    }
+  },
+  "source": "out/probe_response.json + out/probe_manifest.json (local, unpublished)",
+  "note": "Sanitized extract from the saved API response and pack manifest: usage, model, and aggregate counts only. No corpus or prompt text, no file paths. Summary only: no file-by-file listing."
+}

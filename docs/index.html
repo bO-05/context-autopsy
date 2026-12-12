@@ -80,7 +80,7 @@ then every claim machine-checked.</p>
 </header>
 
 <h2>The ledger</h2>
-<div class="tablewrap"><table><tr><td>Stars scanned (VULTUR)</td><td class='num'>1,879,371</td></tr><tr><td>Raw transit-like flags</td><td class='num'>751,095</td></tr><tr><td>Survivors audited</td><td class='num'>79</td></tr><tr><td>Files in one prompt, final run</td><td class='num'>366</td></tr><tr><td>Actual prompt tokens, final run</td><td class='num'>3,686,068</td></tr><tr><td>Earlier full run, files / prompt tokens</td><td class='num'>363 / 2,744,164</td></tr><tr><td>Earlier second pass, prompt tokens</td><td class='num'>2,744,651</td></tr><tr><td>Register findings verified</td><td class='num'>9</td></tr><tr><td>Register findings rejected</td><td class='num'>4</td></tr><tr><td>Earlier full-run cost at list price</td><td class='num'>about $0.29</td></tr><tr><td>Same run, fully cached input</td><td class='num'>about $0.03</td></tr></table></div>
+<div class="tablewrap"><table><tr><td>Stars scanned (VULTUR)</td><td class='num'>1,879,371</td></tr><tr><td>Raw transit-like flags</td><td class='num'>751,095</td></tr><tr><td>Survivors audited</td><td class='num'>79</td></tr><tr><td>Files in one prompt, final run</td><td class='num'>366</td></tr><tr><td>Actual prompt tokens, final run</td><td class='num'>3,686,068</td></tr><tr><td>Earlier full run, files / prompt tokens</td><td class='num'>363 / 2,744,164</td></tr><tr><td>Earlier second pass, prompt tokens</td><td class='num'>2,744,651</td></tr><tr><td>Register findings verified</td><td class='num'>9</td></tr><tr><td>Register findings rejected</td><td class='num'>4</td></tr><tr><td>Earlier full-run cost at list price</td><td class='num'>about $0.29</td></tr><tr><td>Same run, cached input plus completion</td><td class='num'>about $0.04 to $0.05</td></tr></table></div>
 <p>Final run: 366 files, 3,686,068 prompt tokens in one request, 5 verified / 1 rejected. The 9 verified / 4 rejected register below comes from the earlier passes. Three Savant passes over the packed VULTUR evidence corpus (probe 798,192 prompt tokens; full corpus 2,744,164; second pass 2,744,651), every finding citation-checked by a deterministic verifier and then manually spot-checked. Nine findings survive both gates. The pattern: public claims (README strongest-five table, Skydex 24-candidate entry) lag the project&#x27;s own catalogue layers, which flag several presented survivors as eclipsing/spectroscopic binaries in VSX, SIMBAD, or Gaia DR4. Candidates, not discoveries; packed evidence corpus, not raw light curves; final-shard flags unvetted.</p>
 
 <h2>Runs on record</h2>
@@ -97,7 +97,9 @@ The client defaults record both lessons.</p>
 <h2>Does full context beat retrieval?</h2>
 <p>Same corpus, same audit prompt, same verifier. Ground truth is the
 nine curated contradictions in the register below. Arm B retrieved the
-top BM25 chunks for eight generic contradiction queries. Arm C kept head lines plus keyword lines per file, then audited the extract. Every
+top BM25 chunks for eight domain-seeded queries carrying
+ground-truth phrases (SIMBAD EB, Gaia ECL and NSS, and similar),
+so retrieval was handed the answer terms. Arm C kept head lines plus keyword lines per file, then audited the extract. Every
 request in each arm counts toward its token and cost totals.</p>
 <svg viewBox="0 0 760 132" width="100%" role="img" aria-label="Ablation recall of 9 known contradictions" style="max-width:760px;display:block;margin:8px 0"><text x="0" y="27" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">A full context, one request</text><rect x="250" y="12" width="84" height="18" fill="#b33a1f" opacity="0.85"/><text x="342" y="27" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">2/9 recall</text><text x="0" y="61" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">B BM25 retrieval, top chunks</text><rect x="250" y="46" width="42" height="18" fill="#b33a1f" opacity="0.85"/><text x="300" y="61" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">1/9 recall</text><text x="0" y="95" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">C extractive summary</text><rect x="250" y="80" width="0" height="18" fill="#b33a1f" opacity="0.85"/><text x="258" y="95" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">0/9 recall</text></svg>
 <div class="tablewrap"><table>
@@ -109,18 +111,25 @@ outside the ground-truth set. Keyword-dense catalogue flags retrieve
 well. Contradictions whose two sides share little vocabulary, such as
 stale counts, code thresholds, and promised follow-ups, are where
 retrieval lost them.</p>
-<p>Repeat runs resent each arm's original saved prompt unchanged.
-Completed full-context runs recalled 2/9 both times. BM25 runs
-recalled 1/9, 1/9, and 0/9. The ranges do not overlap, and the
-sample is two completed runs against three, so read the gap as
-direction, not proof. One full-context attempt returned an empty
-stream and is recorded below as a failure. Arm A's prompt predates
-two schema additions (entity_id, two contradiction types) that arm
-B's prompt includes.</p>
+<p>Correction, 2026-12-12: earlier scoring verified against live
+files edited after the runs, disqualifying 3 of 9 ground-truth items
+in every arm. Re-scored against the frozen Dec 10 corpus snapshot:
+full context 3/9, 4/9, 3/9; BM25 2/9, 1/9, 0/9 (arm B did hit
+TIC 456609929); D64 3/9, D128 2/9; current-prompt full context 0/9
+twice. Ranges overlap. Four passes union to 9/9. Tables below show
+the original live-disk scoring; frozen numbers are in
+evidence/frozen_rescore_public.json.</p>
 <div class="tablewrap"><table>
-<tr><th>Repeat run</th><th class="num">Prompt tokens</th><th class="num">Recall</th>
+<tr><th>Repeat run (live-disk scoring)</th><th class="num">Prompt tokens</th><th class="num">Recall</th>
 <th class="num">Verified / returned</th><th class="num">List cost</th></tr>
 <tr><td>A full context, original</td><td class='num'>2,744,164</td><td class='num'>2/9</td><td class='num'>2/6</td><td class='num'>$0.29</td></tr><tr><td>B BM25 retrieval, original</td><td class='num'>719,399</td><td class='num'>1/9</td><td class='num'>5/6</td><td class='num'>$0.08</td></tr><tr><td>B BM25 retrieval, repeat 1</td><td class='num'>719,399</td><td class='num'>1/9</td><td class='num'>3/5</td><td class='num'>$0.08</td></tr><tr><td>B BM25 retrieval, repeat 2</td><td class='num'>719,399</td><td class='num'>0/9</td><td class='num'>4/7</td><td class='num'>$0.01</td></tr><tr><td>A full context, repeat 1 (empty stream)</td><td class='num'>no usage</td><td class='num'>failed</td><td class='num'>0/0</td><td class='num'>$0.00</td></tr><tr><td>A full context, repeat 2</td><td class='num'>2,744,164</td><td class='num'>2/9</td><td class='num'>11/16</td><td class='num'>$0.05</td></tr></table></div>
+<p>Small windows with retrieval match a single full-context pass on
+this register. Accumulation across passes is what reaches 9/9.
+Passes accumulate. Single requests sample.</p>
+<div class="tablewrap"><table>
+<tr><th>2026-12-12 arm (live-disk scoring)</th><th class="num">Prompt tokens</th><th class="num">Recall</th>
+<th class="num">Verified / returned</th><th class="num">List cost</th></tr>
+<tr><td>D64 small context, BM25 to ~64K</td><td class='num'>65,814</td><td class='num'>1/9</td><td class='num'>1/5</td><td class='num'>$0.01</td></tr><tr><td>D128 small context, BM25 to ~128K</td><td class='num'>131,284</td><td class='num'>1/9</td><td class='num'>3/6</td><td class='num'>$0.02</td></tr><tr><td>A full context, current prompt</td><td class='num'>2,744,197</td><td class='num'>0/9</td><td class='num'>0/7</td><td class='num'>$0.28</td></tr><tr><td>A full context, current prompt, entity rule fixed</td><td class='num'>2,744,303</td><td class='num'>0/9</td><td class='num'>5/6</td><td class='num'>$0.28</td></tr><tr><td>Union of 4 passes (probe, full, second, repeat)</td><td class='num'>9,031,171 total</td><td class='num'>6/9</td><td class='num'>23/35</td><td class='num'>see evidence</td></tr></table></div>
 
 <h2>Second corpus: an ordinary product folder</h2>
 <p>The same one-request audit on an unlaunched consumer product:
@@ -140,14 +149,14 @@ unlaunched; the corpus itself stays unpublished.</p>
 
 <h2>Planted-contradiction benchmark</h2>
 <p>Twenty contradictions planted at known depths in synthetic corpora,
-scored by the same verifier. The hard set states each side indirectly:
+scored by the same verifier. Hard set correction: Savant covered 19/20 raw; the verifier rejected four by parsing Markdown as CSV. No depth-gradient claim; seed was not stratified by type. The hard set states each side indirectly:
 rosters against disposal certificates, subtotals against totals, action
 items against release notes.</p>
-<svg viewBox="0 0 760 132" width="100%" role="img" aria-label="Planted benchmark recall of 20" style="max-width:760px;display:block;margin:8px 0"><text x="0" y="27" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">Planted, 0.80M tokens</text><rect x="250" y="12" width="380" height="18" fill="#b33a1f" opacity="0.85"/><text x="638" y="27" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">20/20 recalled</text><text x="0" y="61" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">Planted, 2.35M tokens</text><rect x="250" y="46" width="380" height="18" fill="#b33a1f" opacity="0.85"/><text x="638" y="61" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">20/20 recalled</text><text x="0" y="95" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">Planted hard, 2.98M tokens</text><rect x="250" y="80" width="285" height="18" fill="#b33a1f" opacity="0.85"/><text x="543" y="95" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">15/20 recalled</text></svg>
+<svg viewBox="0 0 760 132" width="100%" role="img" aria-label="Planted benchmark recall of 20" style="max-width:760px;display:block;margin:8px 0"><text x="0" y="27" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">Planted, 0.80M tokens</text><rect x="250" y="12" width="380" height="18" fill="#b33a1f" opacity="0.85"/><text x="638" y="27" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">20/20 recalled</text><text x="0" y="61" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">Planted, 2.35M tokens</text><rect x="250" y="46" width="380" height="18" fill="#b33a1f" opacity="0.85"/><text x="638" y="61" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">20/20 recalled</text><text x="0" y="95" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">Planted hard, 2.98M tokens</text><rect x="250" y="80" width="361" height="18" fill="#b33a1f" opacity="0.85"/><text x="619" y="95" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">19/20 raw, 15/20 verified recalled</text></svg>
 <div class="tablewrap"><table>
 <tr><th>Corpus</th><th class="num">Prompt tokens</th><th class="num">Recall</th>
 <th>Recall by depth</th><th class="num">Verified / returned</th></tr>
-<tr><td>Planted, 0.80M tokens</td><td class='num'>797,107</td><td class='num'>20/20</td><td>early 7/7 · late 7/7 · middle 6/6</td><td class='num'>20/20</td></tr><tr><td>Planted, 2.35M tokens</td><td class='num'>2,351,671</td><td class='num'>20/20</td><td>early 7/7 · late 7/7 · middle 6/6</td><td class='num'>20/20</td></tr><tr><td>Planted hard, 2.98M tokens</td><td class='num'>2,977,537</td><td class='num'>15/20</td><td>early 7/7 · late 4/7 · middle 4/6</td><td class='num'>15/19</td></tr></table></div>
+<tr><td>Planted, 0.80M tokens</td><td class='num'>797,107</td><td class='num'>20/20</td><td>early 7/7 · late 7/7 · middle 6/6</td><td class='num'>20/20</td></tr><tr><td>Planted, 2.35M tokens</td><td class='num'>2,351,671</td><td class='num'>20/20</td><td>early 7/7 · late 7/7 · middle 6/6</td><td class='num'>20/20</td></tr><tr><td>Planted hard, 2.98M tokens</td><td class='num'>2,977,537</td><td class='num'>19/20 raw, 15/20 verified</td><td>early 7/7 · late 4/7 · middle 4/6</td><td class='num'>15/19</td></tr></table></div>
 
 <h2>Corpus by tier</h2>
 <div class="tablewrap"><table><tr><th>Tier</th><th class="num">Files</th>
@@ -337,16 +346,20 @@ every citation, and writes a report. Python 3 standard library only.</p>
 <pre>export SUBQ_API_KEY=...   # your own key, in your shell only
 python3 context_autopsy.py /path/to/your/folder</pre>
 <p>No key yet? The sample corpus holds three planted contradictions in
-14 files. The mock run needs no key and shows one fabricated finding
-being rejected. With a key, the live sample run used 2,664 prompt tokens
-and returned 4 verified findings, 0 rejected.</p>
+14 files. The mock run needs no key and shows one fabricated
+finding being rejected. With a key, the live sample run used
+2,664 prompt tokens and returned 4 verified findings,
+0 rejected.</p>
 <pre>python3 context_autopsy.py examples/sample-corpus \
     --mock examples/sample_mock_findings.json
 python3 context_autopsy.py examples/sample-corpus   # live, needs a key</pre>
 <p>Cost at list price: input $0.10 per million tokens, cached input
-$0.01, output $0.50. The full VULTUR run, 2,744,164 prompt tokens and
-28,085 completion tokens, costs about $0.29. The same input served from
-cache costs about $0.03.</p>
+$0.01, output $0.50. The full VULTUR run,
+2,744,164 prompt tokens and
+28,085 completion tokens, costs
+about $0.29. The same input served from cache costs about $0.04 to $0.05 once completion tokens
+are included; $0.03 would be cached input alone. The cached repeat
+run cost $0.05 at list price.</p>
 
 <div class="scope"><strong>Honest scope.</strong> Candidates, not discoveries.
 This is a packed evidence corpus, not raw light curves. Savant

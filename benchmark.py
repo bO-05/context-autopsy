@@ -24,15 +24,14 @@ import argparse
 import json
 import random
 import re
-import subprocess
 import sys
 import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
-HELPER = Path.home() / "workspace/custom-connectors/custom.subq/bin/subq_chat.py"
 sys.path.insert(0, str(HERE))
 import prompt as prompt_mod  # noqa: E402
+import savant_client  # noqa: E402
 import verifier  # noqa: E402
 
 # Synthetic log text tokenises near 2.5 chars/token (measured on the
@@ -220,18 +219,13 @@ def run(out_dir: Path):
     (out_dir / "system.txt").write_text(msgs[0]["content"])
     (out_dir / "user.txt").write_text(msgs[1]["content"])
     start = time.time()
-    proc = subprocess.run(
-        [sys.executable, str(HELPER), "--stream", "--reasoning", "low",
-         "--system-file", str(out_dir / "system.txt"),
-         "--prompt-file", str(out_dir / "user.txt"),
-         "--out", str(out_dir / "response.json"), "--timeout", "1800"],
-        capture_output=True, text=True)
-    wall = time.time() - start
-    print(proc.stdout.strip()[:400], proc.stderr.strip()[:400])
-    if proc.returncode != 0:
-        print("RUN FAILED rc", proc.returncode)
+    try:
+        resp = savant_client.call_savant(msgs, reasoning="low",
+                                         timeout_s=1800)
+    except Exception as e:
+        print("RUN FAILED", str(e)[-400:])
         return None
-    resp = json.loads((out_dir / "response.json").read_text())
+    wall = time.time() - start
     resp["_wall_s"] = round(wall, 1)
     (out_dir / "response.json").write_text(json.dumps(resp))
     print("usage", resp.get("usage"), "wall_s", wall)

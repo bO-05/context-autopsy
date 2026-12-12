@@ -182,9 +182,18 @@ def _render(rel: str, tier: str, lines: list[str], total_lines: int) -> str:
     return head + body + tail
 
 
+def _is_excluded(path: Path, excluded: set[Path]) -> bool:
+    """True if path is an excluded file/dir or lives inside an
+    excluded directory tree (the --out directory on a repeat run)."""
+    resolved = path.resolve()
+    return any(resolved == e or e in resolved.parents for e in excluded)
+
+
 def pack(root: Path, budget_tokens: int = DEFAULT_BUDGET_TOKENS,
-         tiers: list[Tier] | None = None) -> PackResult:
+         tiers: list[Tier] | None = None,
+         exclude: list[Path] | None = None) -> PackResult:
     tiers = tiers or DEFAULT_TIERS
+    excluded_paths = {p.resolve() for p in (exclude or [])}
     included: list[PackedFile] = []
     excluded: list[dict] = [
         {"path": p, "reason": r} for p, r in KNOWN_EXCLUSIONS]
@@ -199,7 +208,7 @@ def pack(root: Path, budget_tokens: int = DEFAULT_BUDGET_TOKENS,
         for pattern in tier.globs:
             paths.extend(sorted(root.glob(pattern)))
         for path in paths:
-            if not path.is_file():
+            if not path.is_file() or _is_excluded(path, excluded_paths):
                 continue
             rel = str(path.relative_to(root))
             if rel in seen:
@@ -306,7 +315,7 @@ def pack_folder(root: Path, budget_tokens: int = DEFAULT_BUDGET_TOKENS,
     for path in root.rglob("*"):
         if not path.is_file() or path.is_symlink():
             continue
-        if path.resolve() in excluded_paths:
+        if _is_excluded(path, excluded_paths):
             continue
         rel = str(path.relative_to(root))
         tier = _folder_tier(path)
@@ -327,7 +336,8 @@ def pack_folder(root: Path, budget_tokens: int = DEFAULT_BUDGET_TOKENS,
         grouped[_folder_tier(path)].append(_glob.escape(rel))
     for tier in tiers:
         tier.globs = grouped[tier.name]
-    result = pack(root, budget_tokens, tiers=tiers)
+    result = pack(root, budget_tokens, tiers=tiers,
+                  exclude=list(excluded_paths))
     # pack() seeds the manifest with VULTUR known exclusions; replace them
     # with folder-mode notes so a general manifest stays truthful.
     result.manifest["excluded"] = [
@@ -343,7 +353,7 @@ def pack_folder(root: Path, budget_tokens: int = DEFAULT_BUDGET_TOKENS,
 if __name__ == "__main__":
     import argparse
     ap = argparse.ArgumentParser(description=__doc__)
-    ap.add_argument("--root", default=str(Path.home() / "workspace"))
+    ap.add_argument("--root", default=".")
     ap.add_argument("--budget", type=int, default=DEFAULT_BUDGET_TOKENS)
     ap.add_argument("--preset", choices=["folder", "vultur"], default="folder",
                     help="folder packs any directory; vultur uses the flagship tiers")

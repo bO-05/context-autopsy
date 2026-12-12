@@ -30,7 +30,6 @@ from __future__ import annotations
 import json
 import math
 import re
-import subprocess
 import sys
 import time
 from collections import Counter, defaultdict
@@ -38,9 +37,9 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 OUT = HERE / "out" / "ablation"
-HELPER = Path.home() / "workspace/custom-connectors/custom.subq/bin/subq_chat.py"
 sys.path.insert(0, str(HERE))
 import prompt as prompt_mod  # noqa: E402
+import savant_client  # noqa: E402
 import verifier  # noqa: E402
 
 QUERIES = [
@@ -130,18 +129,17 @@ def run_savant(system: str, user: str, tag: str) -> dict:
     (OUT / f"{tag}_system.txt").write_text(system)
     (OUT / f"{tag}_user.txt").write_text(user)
     start = time.time()
-    proc = subprocess.run(
-        [sys.executable, str(HELPER), "--stream", "--reasoning", "low",
-         "--system-file", str(OUT / f"{tag}_system.txt"),
-         "--prompt-file", str(OUT / f"{tag}_user.txt"),
-         "--out", str(OUT / f"{tag}_response.json"), "--timeout", "1800"],
-        capture_output=True, text=True)
+    try:
+        resp = savant_client.call_savant(
+            [{"role": "system", "content": system},
+             {"role": "user", "content": user}],
+            reasoning="low", timeout_s=1800)
+    except Exception as e:  # recorded, not raised: other arms still score
+        return {"error": str(e)[-500:], "wall_s": time.time() - start}
     wall = time.time() - start
-    print(tag, proc.stdout.strip()[:300], proc.stderr.strip()[:300])
-    if proc.returncode != 0:
-        return {"error": proc.stderr[-500:], "wall_s": wall}
-    resp = json.loads((OUT / f"{tag}_response.json").read_text())
+    (OUT / f"{tag}_response.json").write_text(json.dumps(resp, indent=2))
     resp["_wall_s"] = wall
+    print(tag, "usage", resp.get("usage"))
     return resp
 
 
@@ -159,8 +157,9 @@ def parse_findings(resp: dict) -> dict:
         return {"findings": [], "audit_summary": content[:500]}
 
 
-def score(payload: dict, ground_truth: list) -> dict:
-    report = verifier.verify_all(Path.home() / "workspace", payload)
+def score(payload: dict, ground_truth: list,
+          root: Path = Path(".")) -> dict:
+    report = verifier.verify_all(root, payload)
     verified = [r["finding"] for r in report["verified"]]
     recalled = []
     for gt in ground_truth:
@@ -201,7 +200,14 @@ def cost(usage: dict) -> float:
             + completion * 0.50) / 1_000_000
 
 
-def main():
+def main(argv=None):
+    import argparse
+    ap = argparse.ArgumentParser(description=__doc__)
+    ap.add_argument("--root", default=".",
+                    help="corpus root citations resolve against "
+                         "(default: current directory)")
+    a = ap.parse_args(argv)
+    root = Path(a.root)
     OUT.mkdir(parents=True, exist_ok=True)
     corpus = (HERE / "out/full_corpus.txt").read_text()
     gt = [r["finding"] for r in json.loads(
@@ -213,7 +219,7 @@ def main():
                        ("A_second_pass_recorded", "second_response.json")]:
         resp = json.loads((HERE / "out" / fname).read_text())
         payload = parse_findings(resp)
-        s = score(payload, gt)
+        s = score(payload, gt, root=root)
         s.pop("report")
         s.update({"usage": resp.get("usage"),
                   "cost_usd_list": round(cost(resp.get("usage") or {}), 4),
@@ -241,7 +247,7 @@ def main():
     if "error" not in resp:
         payload = parse_findings(resp)
         (OUT / "B_findings.json").write_text(json.dumps(payload, indent=2))
-        s = score(payload, gt)
+        s = score(payload, gt, root=root)
         report = s.pop("report")
         (OUT / "B_verified.json").write_text(json.dumps(report, indent=2))
         s.update({"usage": resp.get("usage"),

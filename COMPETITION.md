@@ -123,7 +123,7 @@ Evidence that closes the gap. The ablation, run three ways on the same corpus. F
 
 ### Technical execution. 7 now, 8 with upgrades
 
-Where we beat the likely field. The tool is general. One command audits any folder. A sample corpus with planted contradictions lets a judge test it without VULTUR data. Tests pass 13 of 13. The citation verifier is deterministic code, so every finding carries file and line references a judge can open.
+Where we beat the likely field. The tool is general. One command audits any folder. A sample corpus with planted contradictions lets a judge test it without VULTUR data. The test suite holds 33 tests. The citation verifier is deterministic code, so every finding carries file and line references a judge can open.
 
 Where we lose. One main run at temperature 1 gives no variance estimate. A polished product entry with a hosted demo, accounts, and a clean interface will look more finished. Demo charts are still in progress, and the first 30 seconds of the demo decide how much of the repo a judge reads.
 

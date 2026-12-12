@@ -84,6 +84,8 @@ def write_report(out: Path, root: Path, manifest: dict, report: dict,
                              f"\"{c.get('quote')}\"")
             if entry.get("reasons"):
                 lines.append(f"- Rejection: {'; '.join(entry['reasons'])}")
+            for w in entry.get("warnings") or []:
+                lines.append(f"- Warning: {w}")
             lines.append("")
     lines += [
         "## Scope",
@@ -137,7 +139,7 @@ def main(argv=None) -> int:
     out.mkdir(parents=True, exist_ok=True)
 
     if a.preset == "vultur":
-        result = packer.pack(root, a.budget)
+        result = packer.pack(root, a.budget, exclude=[out])
     else:
         result = packer.pack_folder(root, a.budget, exclude=[out])
     manifest = result.manifest

@@ -1,5 +1,8 @@
 #!/usr/bin/env python3
-"""Render demo/index.html from real run evidence (manifest + verified findings).
+"""Render demo/index.html and docs/index.html (identical copies, the
+latter for GitHub Pages) from real run evidence (manifest + verified
+findings). Headline run numbers load from evidence/*_usage.json and
+evidence/probe_manifest_summary.json, never from literals here.
 
 Art direction: forensic observatory ledger / star-catalogue plate.
 Palette: paper #f4ecd9, ink #1a1710, faded ink #5c5546, rule #c9bc9c,
@@ -97,6 +100,22 @@ def main():
     sample = load("sample_live_verified.json") or {}
     full_usage = calibration.get("full_usage") or {}
     second_usage = calibration.get("second_usage") or {}
+    big_doc = load("big_usage.json")
+    sample_usage_doc = load("sample_live_usage.json")
+    probe_doc = load("probe_manifest_summary.json")
+    if not (big_doc and sample_usage_doc and probe_doc):
+        raise SystemExit(
+            "missing evidence: big_usage.json, sample_live_usage.json, "
+            "probe_manifest_summary.json are required headline sources")
+    big_files = big_doc["files_included"]
+    big_prompt = big_doc["usage"]["prompt_tokens"]
+    big_completion = big_doc["usage"]["completion_tokens"]
+    sample_files = sample_usage_doc["files_included"]
+    sample_prompt = sample_usage_doc["usage"]["prompt_tokens"]
+    sample_completion = sample_usage_doc["usage"]["completion_tokens"]
+    probe_files = probe_doc["files_included"]
+    probe_prompt = probe_doc["usage"]["prompt_tokens"]
+    probe_completion = probe_doc["usage"]["completion_tokens"]
 
     tiers = {}
     for i in manifest.get("included", []):
@@ -127,8 +146,8 @@ def main():
         ("Stars scanned (VULTUR)", "1,879,371"),
         ("Raw transit-like flags", "751,095"),
         ("Survivors audited", "79"),
-        ("Files in one prompt, final run", "366"),
-        ("Actual prompt tokens, final run", "3,686,068"),
+        ("Files in one prompt, final run", f"{big_files:,}"),
+        ("Actual prompt tokens, final run", f"{big_prompt:,}"),
         ("Earlier full run, files / prompt tokens",
          f"{files_included} / {full_usage.get('prompt_tokens', 0):,}"),
         ("Earlier second pass, prompt tokens",
@@ -136,7 +155,7 @@ def main():
         ("Register findings verified", str(len(verified))),
         ("Register findings rejected", str(len(rejected))),
         ("Earlier full-run cost at list price", "about $0.29"),
-        ("Same run, fully cached input", "about $0.03"),
+        ("Same run, cached input plus completion", "about $0.04 to $0.05"),
     ]
     stat_rows = "".join(
         f"<tr><td>{esc(k)}</td><td class='num'>{esc(v)}</td></tr>"
@@ -150,8 +169,7 @@ def main():
 
     sample_counts = sample.get("counts") or {}
     run_rows = "".join([
-        run_row("Probe", 84, calibration.get("probe_prompt_tokens", 0),
-                calibration.get("probe_completion_tokens", 0),
+        run_row("Probe", probe_files, probe_prompt, probe_completion,
                 "9 verified / 0 rejected"),
         run_row("Full corpus", files_included,
                 full_usage.get("prompt_tokens", 0),
@@ -161,9 +179,10 @@ def main():
                 second_usage.get("prompt_tokens", 0),
                 second_usage.get("completion_tokens", 0),
                 "4 verified / 0 rejected"),
-        run_row("Final corpus, larger pack", 366, 3686068, 19842,
-                "5 verified / 1 rejected"),
-        run_row("Sample corpus, live", 14, 2664, 4026,
+        run_row("Final corpus, larger pack", big_files, big_prompt,
+                big_completion, "5 verified / 1 rejected"),
+        run_row("Sample corpus, live", sample_files, sample_prompt,
+                sample_completion,
                 f"{sample_counts.get('verified', 4)} verified / "
                 f"{sample_counts.get('rejected', 0)} rejected"),
     ])
@@ -306,7 +325,8 @@ unlaunched; the corpus itself stays unpublished.</p>
                             bench_rows, 20) if bench_rows else ""
 
     summary = esc(
-        "Final run: 366 files, 3,686,068 prompt tokens in one request, "
+        f"Final run: {big_files:,} files, {big_prompt:,} prompt tokens "
+        "in one request, "
         "5 verified / 1 rejected. The 9 verified / 4 rejected register "
         "below comes from the earlier passes. "
         + verified_doc.get("audit_summary", ""))
@@ -410,7 +430,9 @@ The client defaults record both lessons.</p>
 <h2>Does full context beat retrieval?</h2>
 <p>Same corpus, same audit prompt, same verifier. Ground truth is the
 nine curated contradictions in the register below. Arm B retrieved the
-top BM25 chunks for eight generic contradiction queries. Arm C kept head lines plus keyword lines per file, then audited the extract. Every
+top BM25 chunks for eight domain-seeded queries carrying
+ground-truth phrases (SIMBAD EB, Gaia ECL and NSS, and similar),
+so retrieval was handed the answer terms. Arm C kept head lines plus keyword lines per file, then audited the extract. Every
 request in each arm counts toward its token and cost totals.</p>
 {abl_chart}
 <div class="tablewrap"><table>
@@ -422,37 +444,30 @@ outside the ground-truth set. Keyword-dense catalogue flags retrieve
 well. Contradictions whose two sides share little vocabulary, such as
 stale counts, code thresholds, and promised follow-ups, are where
 retrieval lost them.</p>
-<p>Repeat runs resent each arm's original saved prompt unchanged.
-On the original prompt, completed full-context runs recalled 2/9
-both times and BM25 runs recalled 1/9, 1/9, and 0/9. One
-full-context attempt returned an empty stream and is recorded
-below as a failure. Arm A's original prompt predates two schema
-additions (entity_id, two contradiction types) that arm B's prompt
-includes.</p>
+<p>Correction, 2026-12-12: earlier scoring verified against live
+files edited after the runs, disqualifying 3 of 9 ground-truth items
+in every arm. Re-scored against the frozen Dec 10 corpus snapshot:
+full context 3/9, 4/9, 3/9; BM25 2/9, 1/9, 0/9 (arm B did hit
+TIC 456609929); D64 3/9, D128 2/9; current-prompt full context 0/9
+twice. Ranges overlap. Four passes union to 9/9. Tables below show
+the original live-disk scoring; frozen numbers are in
+evidence/frozen_rescore_public.json.</p>
 <div class="tablewrap"><table>
-<tr><th>Repeat run</th><th class="num">Prompt tokens</th><th class="num">Recall</th>
+<tr><th>Repeat run (live-disk scoring)</th><th class="num">Prompt tokens</th><th class="num">Recall</th>
 <th class="num">Verified / returned</th><th class="num">List cost</th></tr>
 {var_table}</table></div>
-<p>The 2026-12-12 arms widen the picture and the ranges now
-overlap. D64 and D128 cut the same corpus to a 64K-class and a
-128K-class prompt by BM25 chunk ranking, the small window's best
-chance. Each recalled 1/9, the keyword-dense catalogue flag, from
-3 to 6 percent of the corpus characters. A pair whose second side
-never entered the prompt cannot be cited. Full context on the
-current prompt recalled 0/9 twice: first all seven findings
-rejected over descriptive entity_id phrases the prompt never
-forbade, then, with the rule stated, five verified findings that
-match none of the nine by citation overlap. Four passes between
-them recall 6/9. Passes accumulate. Single requests sample.</p>
+<p>Small windows with retrieval match a single full-context pass on
+this register. Accumulation across passes is what reaches 9/9.
+Passes accumulate. Single requests sample.</p>
 <div class="tablewrap"><table>
-<tr><th>2026-12-12 arm</th><th class="num">Prompt tokens</th><th class="num">Recall</th>
+<tr><th>2026-12-12 arm (live-disk scoring)</th><th class="num">Prompt tokens</th><th class="num">Recall</th>
 <th class="num">Verified / returned</th><th class="num">List cost</th></tr>
 {sr_table}</table></div>
 {sc_section}
 
 <h2>Planted-contradiction benchmark</h2>
 <p>Twenty contradictions planted at known depths in synthetic corpora,
-scored by the same verifier. The hard set states each side indirectly:
+scored by the same verifier. Hard set correction: Savant covered 19/20 raw; the verifier rejected four by parsing Markdown as CSV. No depth-gradient claim; seed was not stratified by type. The hard set states each side indirectly:
 rosters against disposal certificates, subtotals against totals, action
 items against release notes.</p>
 {bench_chart}
@@ -493,16 +508,20 @@ every citation, and writes a report. Python 3 standard library only.</p>
 <pre>export SUBQ_API_KEY=...   # your own key, in your shell only
 python3 context_autopsy.py /path/to/your/folder</pre>
 <p>No key yet? The sample corpus holds three planted contradictions in
-14 files. The mock run needs no key and shows one fabricated finding
-being rejected. With a key, the live sample run used 2,664 prompt tokens
-and returned 4 verified findings, 0 rejected.</p>
+{sample_files} files. The mock run needs no key and shows one fabricated
+finding being rejected. With a key, the live sample run used
+{sample_prompt:,} prompt tokens and returned 4 verified findings,
+0 rejected.</p>
 <pre>python3 context_autopsy.py examples/sample-corpus \\
     --mock examples/sample_mock_findings.json
 python3 context_autopsy.py examples/sample-corpus   # live, needs a key</pre>
 <p>Cost at list price: input $0.10 per million tokens, cached input
-$0.01, output $0.50. The full VULTUR run, 2,744,164 prompt tokens and
-28,085 completion tokens, costs about $0.29. The same input served from
-cache costs about $0.03.</p>
+$0.01, output $0.50. The full VULTUR run,
+{full_usage.get('prompt_tokens', 0):,} prompt tokens and
+{full_usage.get('completion_tokens', 0):,} completion tokens, costs
+about $0.29. The same input served from cache costs about $0.04 to $0.05 once completion tokens
+are included; $0.03 would be cached input alone. The cached repeat
+run cost $0.05 at list price.</p>
 
 <div class="scope"><strong>Honest scope.</strong> Candidates, not discoveries.
 This is a packed evidence corpus, not raw light curves. Savant
@@ -549,11 +568,13 @@ Model subq-savant-1.4, one streaming request per run, no retrieval.</footer>
 }})();
 </script>
 </body></html>"""
-    out = HERE / "demo"
-    out.mkdir(exist_ok=True)
-    (out / "index.html").write_text(page)
-    print(f"demo/index.html written: {len(verified)} verified, "
-          f"{len(rejected)} rejected, {len(page)} bytes")
+    for rel in ("demo", "docs"):
+        out = HERE / rel
+        out.mkdir(exist_ok=True)
+        (out / "index.html").write_text(page)
+    print(f"demo/index.html and docs/index.html written (identical): "
+          f"{len(verified)} verified, {len(rejected)} rejected, "
+          f"{len(page)} bytes")
 
 
 if __name__ == "__main__":

@@ -95,9 +95,9 @@ def main():
         (14, slide("Planted benchmark", [
             (f"20 planted contradictions, "
              f"{bench_hard['usage']['prompt_tokens']:,} tokens", 46, INK, True),
-            (f"Hard set recall {bench_hard['recall']}", 52, VERMILLION, True),
-            ("early 7/7 · middle 4/6 · late 4/7", 48, INK, True),
-            ("The depth gradient is in the repo, not hidden.", 44, FADED, False),
+            (f"Hard set verified recall {bench_hard['recall']}", 52, VERMILLION, True),
+            ("Savant returned 19/20 raw; the verifier", 48, INK, True),
+            ("rejected 4 on numeric-check form.", 44, FADED, False),
         ])),
         (10, slide("Run it on your folder", [
             ("Sample corpus included. Mock run needs no key.", 44, INK, False),

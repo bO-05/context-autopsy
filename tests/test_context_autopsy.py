@@ -92,10 +92,11 @@ class VerifierTests(unittest.TestCase):
         r = verifier.verify_all(self.root, {"findings": [f]})
         self.assertEqual(r["counts"]["rejected"], 1)
 
-    def test_numeric_check_markdown_ledger_rejected_not_crash(self):
-        # Regression, 2026-12-12: a finding pointed numeric_check at a
-        # markdown file with an empty tic_id. DictReader gave a None
-        # key and the verifier crashed instead of rejecting.
+    def test_numeric_check_markdown_ledger_warned_and_ignored(self):
+        # Regression, 2026-12-12: numeric_check pointed at a markdown
+        # file crashed DictReader (None key). numeric_check is now
+        # CSV-only: a non-.csv ledger is ignored with a warning and
+        # does not reject an otherwise verified finding.
         root = make_root({
             "brief.md": "| rows | stars |\n| --- | --- |\n"
                         "| 1851209 | 1879371 | extra |\n",
@@ -105,8 +106,124 @@ class VerifierTests(unittest.TestCase):
         f["numeric_check"] = {"ledger_path": "brief.md", "tic_id": "",
                               "field": "rows", "expected": "1851209"}
         r = verifier.verify_all(root, {"findings": [f]})
+        self.assertEqual(r["counts"], {"verified": 1, "rejected": 0})
+        self.assertIn("numeric_check ignored",
+                      " ".join(r["verified"][0]["warnings"]))
+
+
+class VerifierHardeningTests(unittest.TestCase):
+    def setUp(self):
+        self.root = make_root({
+            "a.md": "K-7 is active and included.\n",
+            "b.md": "K-7 was excluded in February.\n",
+            "ledger.csv": "tic,flag\n222,clean\n"})
+
+    def finding(self, **kw):
+        f = {"claim": "K-7 active vs excluded", "severity": "high",
+             "contradiction_type": "status_conflict", "entity_id": "K-7",
+             "citations": [
+                 {"path": "a.md", "line": 1, "quote": "K-7 is active"},
+                 {"path": "b.md", "line": 1, "quote": "K-7 was excluded"}]}
+        f.update(kw)
+        return f
+
+    def test_empty_and_short_quotes_rejected(self):
+        for quote in ("", "  ", "ab", "K-7"):
+            f = self.finding()
+            f["citations"][0]["quote"] = quote
+            r = verifier.verify_all(self.root, {"findings": [f]})
+            self.assertEqual(r["counts"]["rejected"], 1, quote)
+            self.assertIn("shorter than 4",
+                          " ".join(r["rejected"][0]["reasons"]))
+
+    def test_same_file_via_dot_slash_fails_two_file_rule(self):
+        f = self.finding()
+        f["citations"] = [
+            {"path": "a.md", "line": 1, "quote": "K-7 is active"},
+            {"path": "./a.md", "line": 1, "quote": "active and included"}]
+        r = verifier.verify_all(self.root, {"findings": [f]})
         self.assertEqual(r["counts"]["rejected"], 1)
-        self.assertIn("numeric_check", " ".join(r["rejected"][0]["reasons"]))
+        self.assertIn("2 different files",
+                      " ".join(r["rejected"][0]["reasons"]))
+
+    def test_numeric_ledger_traversal_rejected(self):
+        outside = self.root.parent / "outside-ledger.csv"
+        outside.write_text("tic,flag\n222,clean\n")
+        f = self.finding(numeric_check={
+            "ledger_path": "../outside-ledger.csv", "tic_id": "222",
+            "field": "flag", "expected": "clean"})
+        r = verifier.verify_all(self.root, {"findings": [f]})
+        self.assertEqual(r["counts"]["rejected"], 1)
+        self.assertIn("escapes corpus root",
+                      " ".join(r["rejected"][0]["reasons"]))
+
+    def test_numeric_missing_csv_still_rejected(self):
+        f = self.finding(numeric_check={
+            "ledger_path": "nope.csv", "tic_id": "222",
+            "field": "flag", "expected": "clean"})
+        r = verifier.verify_all(self.root, {"findings": [f]})
+        self.assertEqual(r["counts"]["rejected"], 1)
+        self.assertIn("ledger not found",
+                      " ".join(r["rejected"][0]["reasons"]))
+
+    def test_entity_two_files_no_warning(self):
+        r = verifier.verify_all(self.root, {"findings": [self.finding()]})
+        self.assertEqual(r["counts"]["verified"], 1)
+        self.assertEqual(r["verified"][0]["warnings"], [])
+
+    def test_entity_single_file_named_in_claim_warns(self):
+        # Blanket-claim shape: entity named on one side only.
+        root = make_root({
+            "a.md": "K-7 is active and included.\n",
+            "b.md": "No station was excluded in February.\n"})
+        r = verifier.verify_all(root, {"findings": [self.finding(
+            citations=[
+                {"path": "a.md", "line": 1, "quote": "K-7 is active"},
+                {"path": "b.md", "line": 1,
+                 "quote": "No station was excluded"}])]})
+        self.assertEqual(r["counts"]["verified"], 1)
+        self.assertIn("only 1 distinct file",
+                      " ".join(r["verified"][0]["warnings"]))
+
+    def test_entity_single_file_unnamed_in_claim_rejected(self):
+        root = make_root({
+            "a.md": "K-7 is active and included.\n",
+            "b.md": "No station was excluded in February.\n"})
+        f = self.finding(claim="A station is active vs excluded",
+                         citations=[
+                             {"path": "a.md", "line": 1,
+                              "quote": "K-7 is active"},
+                             {"path": "b.md", "line": 1,
+                              "quote": "No station was excluded"}])
+        r = verifier.verify_all(root, {"findings": [f]})
+        self.assertEqual(r["counts"]["rejected"], 1)
+        self.assertIn("only 1 distinct file",
+                      " ".join(r["rejected"][0]["reasons"]))
+
+    def test_pack_folder_excludes_out_directory_tree(self):
+        # Repeat run: --out inside the audited folder must not pack
+        # its own report/manifest, at any depth.
+        root = make_root({
+            "README.md": "Station K-7 is excluded.\n",
+            "context-autopsy-out/report.md": "previous report\n",
+            "context-autopsy-out/nested/notes.md": "previous notes\n",
+            "context-autopsy-out/manifest.json": "{}\n"})
+        r = packer.pack_folder(
+            root, budget_tokens=100_000,
+            exclude=[root / "context-autopsy-out"])
+        paths = [p["path"] for p in r.manifest["included"]]
+        self.assertEqual(paths, ["README.md"])
+        self.assertNotIn("previous report", r.corpus_text)
+
+    def test_pack_tiers_excludes_out_directory_tree(self):
+        root = make_root({
+            "a.md": "alpha evidence\n",
+            "out/report.md": "previous report\n"})
+        r = packer.pack(root, 100_000,
+                        tiers=[Tier("t", ["*.md", "out/*.md"], "t")],
+                        exclude=[root / "out"])
+        self.assertEqual([p["path"] for p in r.manifest["included"]],
+                         ["a.md"])
 
 
 if __name__ == "__main__":

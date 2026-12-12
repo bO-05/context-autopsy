@@ -1,0 +1,52 @@
+{
+  "run": "final corpus, larger pack",
+  "date": "2026-12-11",
+  "model": "subq-savant-1.4",
+  "files_included": 366,
+  "files_excluded": 211,
+  "budget_tokens": 3900000,
+  "est_tokens_used": 3881985,
+  "estimator": "ceil(chars/2.25), calibrated 2026-12-10: probe est 499,979 vs actual 798,192 prompt tokens",
+  "tiers": {
+    "evidence-core": {
+      "files": 25,
+      "est_tokens": 110605
+    },
+    "pipeline-code": {
+      "files": 24,
+      "est_tokens": 126776
+    },
+    "reports": {
+      "files": 9,
+      "est_tokens": 28582
+    },
+    "decision-log": {
+      "files": 296,
+      "est_tokens": 1854294
+    },
+    "flag-ledger": {
+      "files": 9,
+      "est_tokens": 833080
+    },
+    "catalogues": {
+      "files": 3,
+      "est_tokens": 928648
+    }
+  },
+  "usage": {
+    "prompt_tokens": 3686068,
+    "completion_tokens": 19842,
+    "total_tokens": 3705910,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 18145
+    }
+  },
+  "finish_reasons": [
+    "stop"
+  ],
+  "source": "out/big_response.json + out/big_manifest.json (local, unpublished)",
+  "note": "Sanitized extract from the saved API response and pack manifest: usage, model, and aggregate counts only. No corpus or prompt text, no file paths."
+}
