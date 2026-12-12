@@ -349,6 +349,143 @@ def pack_folder(root: Path, budget_tokens: int = DEFAULT_BUDGET_TOKENS,
     return result
 
 
+def _unique_root_labels(roots: list[Path]) -> list[tuple[str, Path]]:
+    """Assign deterministic unique labels to multiple root folders."""
+    seen: dict[str, int] = {}
+    labeled: list[tuple[str, Path]] = []
+    for raw_root in roots:
+        resolved = Path(raw_root).resolve()
+        if not resolved.is_dir():
+            raise NotADirectoryError(f"corpus root is not a folder: {resolved}")
+        base = resolved.name or "root"
+        count = seen.get(base, 0) + 1
+        seen[base] = count
+        label = base if count == 1 else f"{base}_{count}"
+        labeled.append((label, resolved))
+    return labeled
+
+
+def pack_folders(roots: list[Path], budget_tokens: int = DEFAULT_BUDGET_TOKENS,
+                 exclude: list[Path] | None = None) -> PackResult:
+    """Pack one or more folders/repositories into a single corpus.
+
+    With a single folder, behaves identically to pack_folder(). With
+    multiple folders (e.g. paired libraries such as flask + werkzeug),
+    each file is anchored as '<label>/<relative_path>', ordered across
+    roots by (tier, depth, label, rel_path) so no single large repo
+    starves sibling repos, and manifest['roots'] maps labels to resolved
+    directories for deterministic cross-repo verification.
+    """
+    if not roots:
+        raise ValueError("at least one root folder is required")
+    if len(roots) == 1:
+        return pack_folder(roots[0], budget_tokens=budget_tokens,
+                           exclude=exclude)
+
+    labeled = _unique_root_labels(roots)
+    excluded_paths = {p.resolve() for p in (exclude or [])}
+    order = {"docs": 0, "code": 1, "data": 2, "logs-and-other": 3}
+
+    candidates: list[tuple[int, int, str, str, Path]] = []
+    for label, root in labeled:
+        for path in root.rglob("*"):
+            if not path.is_file() or path.is_symlink():
+                continue
+            if _is_excluded(path, excluded_paths):
+                continue
+            rel_inner = path.relative_to(root).as_posix()
+            rel_anchored = f"{label}/{rel_inner}"
+            tier = _folder_tier(path)
+            candidates.append((order[tier], len(path.relative_to(root).parts),
+                               label, rel_anchored, path))
+    candidates.sort()
+
+    tier_defs = [
+        ("docs", "README files and prose documents"),
+        ("code", "source code"),
+        ("data", "CSV, JSON, and config data"),
+        ("logs-and-other", "logs and remaining text files"),
+    ]
+    seen_hashes: dict[str, str] = {}
+    included: list[PackedFile] = []
+    excluded: list[dict] = []
+    chunks: list[str] = []
+    used = 0
+
+    for _, _, _, rel, path in candidates:
+        tier_name = _folder_tier(path)
+        denied = is_denied(path)
+        if denied:
+            excluded.append({"path": rel, "reason": denied})
+            continue
+        approx = path.stat().st_size / 2.25
+        if approx > (budget_tokens - used) and approx > (budget_tokens - used) * 5:
+            excluded.append({
+                "path": rel,
+                "reason": f"over budget (~{int(approx):,} est. tokens, "
+                          f"{budget_tokens - used:,} left; not read)",
+            })
+            continue
+        raw = path.read_bytes()
+        digest = hashlib.sha256(raw).hexdigest()
+        if digest in seen_hashes:
+            excluded.append({
+                "path": rel,
+                "reason": f"exact duplicate of {seen_hashes[digest]}",
+            })
+            continue
+        seen_hashes[digest] = rel
+        try:
+            text = raw.decode("utf-8")
+        except UnicodeDecodeError:
+            excluded.append({"path": rel, "reason": "not valid UTF-8"})
+            continue
+        scan_for_secrets(rel, text)  # raises -> fail closed
+
+        lines = text.splitlines()
+        rendered = _render(rel, tier_name, lines, len(lines))
+        cost = estimate_tokens(rendered)
+        remaining = budget_tokens - used
+        if cost <= remaining:
+            chunks.append(rendered)
+            used += cost
+            included.append(PackedFile(rel, tier_name, len(raw), len(lines),
+                                       len(lines), cost, truncated=False))
+        elif remaining > 500 and lines:
+            avg = max(1, len(rendered) / max(1, len(lines)))
+            lo = max(1, min(len(lines), int(remaining * 2.25 / avg)))
+            while lo > 1 and estimate_tokens(
+                    _render(rel, tier_name, lines[:lo],
+                            len(lines))) > remaining:
+                lo = int(lo * 0.95)
+            rendered = _render(rel, tier_name, lines[:lo], len(lines))
+            cost = estimate_tokens(rendered)
+            chunks.append(rendered)
+            used += cost
+            included.append(PackedFile(rel, tier_name, len(raw), len(lines),
+                                       lo, cost, truncated=True))
+        else:
+            excluded.append({
+                "path": rel,
+                "reason": f"over budget (needs ~{cost:,} est. tokens, "
+                          f"{remaining:,} left)",
+            })
+
+    manifest = {
+        "mode": "multi-folder",
+        "roots": {label: str(root) for label, root in labeled},
+        "budget_tokens": budget_tokens,
+        "est_tokens_used": used,
+        "estimator": "ceil(chars/2.25), calibrated 2026-12-10: probe est 499,979 vs actual 798,192 prompt tokens",
+        "files_included": len(included),
+        "files_excluded_or_truncated_note": "see excluded[] and included[].truncated",
+        "tiers": [{"name": n, "why": w} for n, w in tier_defs],
+        "included": [vars(p) for p in included],
+        "excluded": excluded,
+    }
+    return PackResult("".join(chunks), manifest)
+
+
 
 if __name__ == "__main__":
     import argparse

@@ -10,7 +10,7 @@ REPO = HERE / "repo"
 CODE = ["context_autopsy.py", "packer.py", "prompt.py", "verifier.py",
         "savant_client.py", "audit.py", "build_demo.py", "replay.py",
         "package_repo.py", "ablation.py", "ablation_summary.py",
-        "ablation_extractive.py", "make_video.py",
+        "ablation_extractive.py", "public_ablation.py", "make_video.py",
         "benchmark.py", "benchmark_v2.py", "README.md", "INVENTORY.md",
         "COMPETITION.md", "DEMO_SCRIPT.md",
         "LICENSE", ".gitignore"]
@@ -23,7 +23,8 @@ EVIDENCE = ["calibration.json", "full_findings.json", "full_verified.json",
             "sample_live_usage.json", "probe_manifest_summary.json",
             "frozen_rescore_public.json", "benchmark_v2.json",
             "public_corpus.json", "step0_sample_live_usage.json",
-            "sample_passes2_usage.json", "celery_passes2_public.json"]
+            "sample_passes2_usage.json", "celery_passes2_public.json",
+            "celery_bm25_ablation.json", "flask_werkzeug_public.json"]
 
 
 def main():

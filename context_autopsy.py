@@ -603,17 +603,113 @@ def write_report(out: Path, root: Path, manifest: dict, report: dict,
     return path
 
 
+def estimate_worst_case_input_cost_usd(est_tokens: int,
+                                       passes: int = 1) -> float:
+    """Conservative uncached preflight input cost estimate (list price)."""
+    return round(max(0, est_tokens) * max(1, passes) * PRICE_INPUT / 1_000_000, 6)
+
+
+_SARIF_LEVEL = {"high": "error", "medium": "warning", "low": "note"}
+
+
+def build_sarif(report: dict, diff_summary: dict | None = None) -> dict:
+    """Build a SARIF 2.1.0 document from verified findings.
+
+    When --baseline diff_summary is present, emits only newly introduced
+    verified findings so PR Code Scanning annotates regressions without
+    repeating baseline entries. Each finding carries its primary citation
+    in locations[0] and all remaining contradicting citations in
+    relatedLocations so reviewers can jump across both files.
+    """
+    entries = (diff_summary.get("new") if diff_summary is not None
+               else report.get("verified")) or []
+    rules = []
+    for ctype in verifier.CONTRADICTION_TYPES:
+        rules.append({
+            "id": f"context-autopsy/{ctype}",
+            "name": ctype,
+            "shortDescription": {"text": f"Cross-file contradiction: {ctype}"},
+            "defaultConfiguration": {"level": "warning"},
+        })
+
+    results = []
+    for entry in entries:
+        f = entry.get("finding") or {}
+        ctype = f.get("contradiction_type") or "other"
+        sev = f.get("severity") or "medium"
+        cites = f.get("citations") or []
+        locations = []
+        related = []
+        for idx, c in enumerate(cites):
+            loc_obj = {
+                "physicalLocation": {
+                    "artifactLocation": {"uri": str(c.get("path") or "")},
+                    "region": {
+                        "startLine": max(1, int(c.get("line") or 1)),
+                        "snippet": {"text": str(c.get("quote") or "")},
+                    },
+                }
+            }
+            if idx == 0:
+                locations.append(loc_obj)
+            else:
+                related.append({
+                    "id": idx,
+                    "physicalLocation": loc_obj["physicalLocation"],
+                    "message": {
+                        "text": (
+                            f"Contradicting citation ({c.get('path')}:"
+                            f"{c.get('line')}): \"{c.get('quote', '')}\""
+                        ),
+                    },
+                })
+        result_item = {
+            "ruleId": f"context-autopsy/{ctype}",
+            "level": _SARIF_LEVEL.get(sev, "warning"),
+            "message": {"text": str(f.get("claim") or "")},
+            "locations": locations,
+            "properties": {
+                "severity": sev,
+                "contradiction_type": ctype,
+                "verification_scope": entry.get("verification_scope", "full"),
+                "found_in_passes": entry.get("found_in_passes") or [1],
+                "warnings": entry.get("warnings") or [],
+            },
+        }
+        if related:
+            result_item["relatedLocations"] = related
+        results.append(result_item)
+
+    return {
+        "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+        "version": "2.1.0",
+        "runs": [
+            {
+                "tool": {
+                    "driver": {
+                        "name": "Context Autopsy",
+                        "informationUri": "https://github.com/bO-05/context-autopsy",
+                        "rules": rules,
+                    }
+                },
+                "results": results,
+            }
+        ],
+    }
+
+
 def main(argv=None) -> int:
     ap = argparse.ArgumentParser(
         description=__doc__,
         epilog=(
             "Exit codes: 0 = completed cleanly (no new findings in --baseline "
             "mode), 1 = new verified findings detected in --baseline mode, "
-            "2 = operational error (pack error, missing key, all passes "
-            "failed)."
+            "2 = operational error (pack error, missing key, max-cost "
+            "exceeded, all passes failed)."
         ),
     )
-    ap.add_argument("root", nargs="?", help="folder to audit")
+    ap.add_argument("roots", nargs="*",
+                    help="one or more folders/repositories to audit together")
     ap.add_argument("--replay", action="store_true",
                     help="re-verify the flagship register offline from "
                          "bundled citation excerpts; no key, no folder")
@@ -625,8 +721,8 @@ def main(argv=None) -> int:
                          "leaving headroom under the 4M window)")
     ap.add_argument("--preset", choices=["folder", "vultur"],
                     default="folder",
-                    help="folder audits any directory; vultur replays the "
-                         "flagship tier selection and prompt")
+                    help="folder audits any directory (or multiple); vultur "
+                         "replays the flagship tier selection and prompt")
     ap.add_argument("--mock", help="findings JSON to verify offline, no key")
     ap.add_argument("--pack-only", action="store_true",
                     help="pack and write the manifest, send nothing")
@@ -654,18 +750,29 @@ def main(argv=None) -> int:
                     default="low",
                     help="minimum severity of new contradictions that triggers "
                          "exit code 1 in --baseline mode (default: low)")
+    ap.add_argument("--sarif", nargs="?", const="sarif.json", default=None,
+                    help="also emit a SARIF 2.1.0 report (default "
+                         "<out>/sarif.json, or pass an explicit file path)")
+    ap.add_argument("--max-cost", type=float, default=None,
+                    help="preflight cap in USD on worst-case uncached list "
+                         "input cost; aborts with exit code 2 before any API "
+                         "call if exceeded")
     a = ap.parse_args(argv)
 
     if a.passes < 1:
         ap.error("--passes must be >= 1")
     if a.max_retries < 0:
         ap.error("--max-retries must be >= 0")
+    if a.max_cost is not None and a.max_cost < 0:
+        ap.error("--max-cost must be >= 0")
 
     if a.replay:
         import replay
         return replay.replay()
-    if not a.root:
-        ap.error("root folder is required unless --replay is given")
+    if not a.roots:
+        ap.error("at least one root folder is required unless --replay is given")
+    if a.preset == "vultur" and len(a.roots) > 1:
+        ap.error("--preset vultur accepts a single root folder")
     baseline_report = None
     if a.baseline:
         baseline_file = Path(a.baseline)
@@ -678,20 +785,31 @@ def main(argv=None) -> int:
             print(f"baseline load failed: {exc}", file=sys.stderr)
             return EXIT_OPERATIONAL_ERROR
 
-    root = Path(a.root).resolve()
+    root_paths = [Path(r).resolve() for r in a.roots]
     out = Path(a.out).resolve()
     out.mkdir(parents=True, exist_ok=True)
 
     try:
         if a.preset == "vultur":
-            result = packer.pack(root, a.budget, exclude=[out])
+            result = packer.pack(root_paths[0], a.budget, exclude=[out])
         else:
-            result = packer.pack_folder(root, a.budget, exclude=[out])
-    except (packer.SecretScanError, NotADirectoryError, OSError) as exc:
+            result = packer.pack_folders(root_paths, a.budget, exclude=[out])
+    except (packer.SecretScanError, NotADirectoryError, OSError,
+            ValueError) as exc:
         print(f"pack failed: {exc}", file=sys.stderr)
         return EXIT_OPERATIONAL_ERROR
 
     manifest = result.manifest
+    verify_root: Path | dict[str, Path] = (
+        {k: Path(v) for k, v in manifest["roots"].items()}
+        if manifest.get("mode") == "multi-folder"
+        else root_paths[0]
+    )
+    report_root = (
+        ", ".join(f"{k}={v}" for k, v in manifest["roots"].items())
+        if manifest.get("mode") == "multi-folder"
+        else root_paths[0]
+    )
     (out / "manifest.json").write_text(json.dumps(manifest, indent=2))
     if a.keep_corpus:
         (out / "corpus.txt").write_text(result.corpus_text)
@@ -705,19 +823,32 @@ def main(argv=None) -> int:
         print(f"manifest written to {out / 'manifest.json'} (nothing sent)")
         return EXIT_OK
 
+    if not a.mock and a.max_cost is not None:
+        est_worst = estimate_worst_case_input_cost_usd(
+            manifest["est_tokens_used"], a.passes)
+        if est_worst > a.max_cost:
+            print(
+                f"preflight cost guard: estimated worst-case uncached input "
+                f"cost ${est_worst:.4f} ({a.passes} pass(es) x "
+                f"~{manifest['est_tokens_used']:,} est. tokens) exceeds "
+                f"--max-cost ${a.max_cost:.4f}; aborting before API call",
+                file=sys.stderr,
+            )
+            return EXIT_OPERATIONAL_ERROR
+
     usage = None
     passes_summary = None
     if a.mock:
         payload = savant_client.mock_findings(a.mock)
         print(f"mock mode: findings from {a.mock} (no API call, no key)")
         (out / "findings.json").write_text(json.dumps(payload, indent=2))
-        report = verifier.verify_all(root, payload, manifest=manifest)
+        report = verifier.verify_all(verify_root, payload, manifest=manifest)
     else:
         print(f"sending {a.passes} streaming pass(es) to {a.model} "
               f"(reasoning={a.reasoning}, max_retries={a.max_retries}) ...")
         try:
             multi = run_passes(
-                root, result.corpus_text,
+                verify_root, result.corpus_text,
                 passes=a.passes, preset=a.preset, model=a.model,
                 reasoning=a.reasoning, max_retries=a.max_retries,
                 feed_rejections=a.feed_rejections, manifest=manifest)
@@ -752,7 +883,7 @@ def main(argv=None) -> int:
             print(f"cost at list price: about ${cost:.4f}")
         if passes_summary["passes_completed"] == 0:
             (out / "verified.json").write_text(json.dumps(report, indent=2))
-            write_report(out, root, manifest, report, usage, a.model,
+            write_report(out, report_root, manifest, report, usage, a.model,
                          passes_summary=passes_summary)
             print("all passes failed; no completed audit output",
                   file=sys.stderr)
@@ -773,8 +904,15 @@ def main(argv=None) -> int:
             exit_code = EXIT_NEW_FINDINGS
 
     (out / "verified.json").write_text(json.dumps(report, indent=2))
-    report_path = write_report(out, root, manifest, report, usage, a.model,
-                               passes_summary=passes_summary,
+    if a.sarif is not None:
+        sarif_path = (out / a.sarif) if not Path(a.sarif).is_absolute() \
+            and "/" not in a.sarif else Path(a.sarif)
+        sarif_path.parent.mkdir(parents=True, exist_ok=True)
+        sarif_doc = build_sarif(report, diff_summary=diff_summary)
+        sarif_path.write_text(json.dumps(sarif_doc, indent=2))
+        print(f"sarif: {sarif_path}")
+    report_path = write_report(out, report_root, manifest, report, usage,
+                               a.model, passes_summary=passes_summary,
                                diff_summary=diff_summary)
     print(f"findings: {report['counts']['verified']} verified, "
           f"{report['counts']['rejected']} rejected")

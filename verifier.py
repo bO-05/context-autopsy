@@ -137,38 +137,65 @@ def _parse_markdown_tables(text: str) -> list[list[dict[str, str]]]:
     return tables
 
 
-def _resolved(root: Path, rel: str) -> Path:
-    return (root / rel).resolve()
+def _resolved(root: Path | dict[str, Path], rel: str) -> Path | None:
+    if isinstance(root, dict):
+        normed = _norm_rel(rel)
+        if not normed or "/" not in normed:
+            return None
+        label, sub = normed.split("/", 1)
+        base = root.get(label)
+        if base is None:
+            return None
+        return (Path(base) / sub).resolve()
+    return (Path(root) / rel).resolve()
 
 
-def _inside(root: Path, p: Path) -> bool:
-    root = root.resolve()
-    return p == root or root in p.parents
+def _inside(root: Path | dict[str, Path], p: Path | None,
+            rel: str | None = None) -> bool:
+    if p is None:
+        return False
+    if isinstance(root, dict):
+        if rel is None:
+            return any(_inside(Path(b), p) for b in root.values())
+        normed = _norm_rel(rel)
+        if not normed or "/" not in normed:
+            return False
+        label = normed.split("/", 1)[0]
+        base = root.get(label)
+        if base is None:
+            return False
+        base_res = Path(base).resolve()
+        return p == base_res or base_res in p.parents
+    root_res = Path(root).resolve()
+    return p == root_res or root_res in p.parents
 
 
-def _read_lines(root: Path, rel: str, cache: dict) -> list[str] | None:
+def _read_lines(root: Path | dict[str, Path], rel: str,
+                cache: dict) -> list[str] | None:
     if rel not in cache:
         p = _resolved(root, rel)
-        # citations must stay inside the corpus root
-        if not _inside(root, p):
+        # citations must stay inside the corpus root(s)
+        if not _inside(root, p, rel):
             cache[rel] = None
-        elif not p.is_file():
+        elif p is None or not p.is_file():
             cache[rel] = None
         else:
             cache[rel] = p.read_text(errors="replace").splitlines()
     return cache[rel]
 
 
-def _entity_files(root: Path, citations: list, needle: str,
+def _entity_files(root: Path | dict[str, Path], citations: list, needle: str,
                   cache: dict) -> set[Path]:
     """Distinct resolved cited files whose cited line contains needle."""
     files: set[Path] = set()
     for c in citations:
-        lines = _read_lines(root, c.get("path", ""), cache)
-        if lines and isinstance(c.get("line"), int) \
+        rel = c.get("path", "")
+        lines = _read_lines(root, rel, cache)
+        resolved = _resolved(root, rel)
+        if lines and resolved is not None and isinstance(c.get("line"), int) \
                 and 1 <= c["line"] <= len(lines) \
                 and needle in lines[c["line"] - 1]:
-            files.add(_resolved(root, c.get("path", "")))
+            files.add(resolved)
     return files
 
 
@@ -248,7 +275,7 @@ def _check_numeric(root: Path, nc: dict, reasons: list,
         return
 
     ledger = _resolved(root, ledger_rel)
-    if not _inside(root, ledger):
+    if not _inside(root, ledger, ledger_rel):
         reasons.append(
             f"numeric_check ledger path escapes corpus root: {ledger_rel}")
         return
@@ -365,7 +392,7 @@ def _check_truncation(citations: list, m_index: dict[str, dict],
     return scope
 
 
-def verify_finding(root: Path, finding: dict, cache: dict,
+def verify_finding(root: Path | dict[str, Path], finding: dict, cache: dict,
                    manifest: dict | None = None) -> dict:
     reasons: list[str] = []
     warnings: list[str] = []
@@ -378,8 +405,9 @@ def verify_finding(root: Path, finding: dict, cache: dict,
     if len(citations) < 2:
         reasons.append("fewer than 2 citations")
     # Dedupe on resolved paths: a.md and ./a.md are one file.
-    distinct_files = {_resolved(root, c.get("path", ""))
-                      for c in citations}
+    distinct_files = {p for c in citations
+                      for p in (_resolved(root, c.get("path", "")),)
+                      if p is not None}
     if len(distinct_files) < 2:
         reasons.append("citations do not span 2 different files")
     for c in citations:

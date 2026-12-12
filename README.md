@@ -1,11 +1,12 @@
 # Context Autopsy
 
-Context Autopsy packs a whole project folder into one SubQ Savant
-request and asks the model to find contradictions between files. Every
-finding must cite two different files by path, line number, and verbatim
-quote. A deterministic verifier then re-checks each citation against
-the files on disk. Findings that fail stay in the report, marked
-rejected, with the reason.
+Context Autopsy packs one or more whole project folders or repositories
+into one SubQ Savant request and asks the model to find contradictions
+between files (or across repository boundaries). Every finding must cite
+two different files by path, line number, and verbatim quote. A
+deterministic verifier then re-checks each citation against the files on
+disk. Findings that fail stay in the report, marked rejected, with the
+reason.
 
 The flagship run audited Project VULTUR, a solo scan of NASA's public
 TESS archive: 1,879,371 stars, 751,095 raw transit-like flags, 200 of
@@ -14,20 +15,31 @@ Archive, TOI, SPOC TCEs, SIMBAD, VSX, Kostov, ASAS-SN, Gaia DR4, and
 ephemeris layers. The candidates are candidates. The audit checks
 whether the project's records agree with each other.
 
-**Live demo:** https://bo-05.github.io/context-autopsy/ (GitHub Pages,
-served from [`docs/index.html`](docs/index.html), identical to
+**Live interactive demo:** https://bo-05.github.io/context-autopsy/ (GitHub
+Pages, served from [`docs/index.html`](docs/index.html), identical to
 `demo/index.html` and works offline) ·
 offline flagship replay: `python3 context_autopsy.py --replay`
 
-**Strongest verified evidence at a glance:**
+**Strongest verified evidence at a glance (judge 30-second summary):**
 
-- **Public OSS repo anyone can check on GitHub (`celery/celery` @ `72e1579`):**
-  646 files, 1,759,854 prompt tokens in one request ($0.19 list price) caught
-  5 real contradictions (`evidence/public_corpus.json`). Running the same
-  commit with automated `--passes 2` reused the identical packed prompt
-  (1,759,744 / 1,759,854 prompt tokens cached on pass 2, $0.0225 marginal
-  cost, **$0.2164 total**) and accumulated to **10 deduplicated verified
-  findings** (9 real, 1 false context-misread; `evidence/celery_passes2_public.json`).
+- **Public cross-repo stack (`pallets/flask` + `pallets/werkzeug`, zero
+  truncation, SARIF 2.1.0):** packed both pinned repos whole in one request
+  (**453 files, 0 truncated, 875,387 prompt tokens/pass**). Automated
+  `--passes 2 --sarif` hit **99.99% pass-2 prompt caching** (875,264 cached,
+  $0.0217 marginal, **$0.1193 total**), emitted 7 SARIF 2.1.0 results, and
+  returned **7 verified / 0 rejected (7/7 real)** including a cross-repo
+  breaking import (`ImmutableOrderedMultiDict` recommended in Flask docs,
+  removed in Werkzeug 3.2; `evidence/flask_werkzeug_public.json`).
+- **Public OSS repo + controlled retrieval ablation (`celery/celery` @
+  `72e1579`):** 646 files, 1,759,854 prompt tokens/pass. Automated
+  `--passes 2` hit **99.99% pass-2 caching** (1,759,744 cached, $0.0225
+  marginal, **$0.2164 total**) and accumulated to **10 verified (9 real,
+  1 false context-misread), 2 rejected** (`evidence/celery_passes2_public.json`).
+  Against **128K BM25 retrieval** on the exact same commit (`--passes 2`,
+  generic queries, 52/646 files, 4.50% chars, $0.0264): BM25 caught 5 real
+  doc/policy conflicts but retrieved both sides of only **1/9** full-context
+  real findings and missed **4/4 code-vs-docs implementation bugs**
+  (`evidence/celery_bm25_ablation.json`).
 - **Non-leaky planted benchmark v2 (1.38M full context vs 128K BM25):**
   369 files (40 planted host files, 329 natural distractors), alias pairs
   sharing no unique token on half. Full context recalled **8/20 and 12/20**
@@ -51,21 +63,35 @@ Python 3, standard library only. No install step.
 
 ```bash
 export SUBQ_API_KEY=...   # your own key, in your shell only
-python3 context_autopsy.py /path/to/your/folder
-python3 context_autopsy.py /path/to/your/folder --passes 3
-python3 context_autopsy.py /path/to/your/folder --baseline baseline/verified.json
+python3 context_autopsy.py /path/to/your/folder --passes 2 --sarif
+python3 context_autopsy.py /path/to/repoA /path/to/repoB --passes 2 --sarif
+python3 context_autopsy.py /path/to/your/folder --baseline baseline/verified.json --sarif --max-cost 0.50
 ```
 
-That one command packs the folder, sends one or more streaming requests to
-Savant, verifies every finding, and writes `context-autopsy-out/` with
-`manifest.json`, `findings.json` (or `pass_N_findings.json` and
-`passes_summary.json` when `--passes > 1`), `verified.json`, `api_usage.json`,
-`diff.json` (with `--baseline`), and `report.md`.
+That one command packs one or more folders/repositories (interleaving tiers
+fairly across roots with `<repo>/<path>` citation anchors in multi-root
+mode), optionally checks `--max-cost` before calling the API, sends one or
+more cached streaming requests to Savant, verifies every finding against
+disk, and writes `context-autopsy-out/` with `manifest.json`,
+`findings.json` (or `pass_N_findings.json` and `passes_summary.json` when
+`--passes > 1`), `verified.json`, `api_usage.json`, `diff.json` (with
+`--baseline`), `sarif.json` (with `--sarif`), and `report.md`.
 The packed corpus text is written only when you pass `--keep-corpus`,
 because it contains your files.
 
 Useful flags:
 
+- Multiple positional roots (`repoA repoB ...`) pack multiple repositories
+  or folders into a single Savant prompt with `<label>/<path>:line` anchors
+  and verify cross-repo citations against each root directory.
+- `--sarif [FILE]` emits a SARIF 2.1.0 report (`<out>/sarif.json` by
+  default) mapping each verified contradiction's primary citation to
+  `locations[0]` and contradicting files to `relatedLocations` for GitHub
+  Code Scanning. When combined with `--baseline`, emits only newly
+  introduced findings.
+- `--max-cost USD` enforces a fail-closed preflight ceiling on worst-case
+  uncached input cost (`passes * est_tokens * $0.10 / 1M`), aborting with
+  exit code `2` before any API call if exceeded.
 - `--passes N` runs N Savant passes over the exact same packed prompt
   (so prompt caching applies at $0.01/M cached input), retries empty
   streams up to `--max-retries` times (default 2), and writes one
@@ -148,7 +174,14 @@ jobs:
             --passes 2 \
             --baseline .context-autopsy/baseline_verified.json \
             --fail-on medium \
+            --sarif \
+            --max-cost 0.50 \
             --out context-autopsy-out
+      - name: Upload SARIF to GitHub Code Scanning
+        if: always() && hashFiles('context-autopsy-out/sarif.json') != ''
+        uses: github/codeql-action/upload-sarif@v3
+        with:
+          sarif_file: context-autopsy-out/sarif.json
 ```
 
 The packer skips binary files, `.git`, virtualenvs, and dependency
@@ -509,24 +542,100 @@ with RabbitMQ misreads the section scope. Both rejected findings stay in the
 record, including a real quote mismatch on `Changelog.rst:318`. Full record:
 `evidence/celery_passes2_public.json`.
 
+### Public controlled ablation on `celery/celery`: 1.76M full context vs 128K BM25
+
+To test long context against retrieval on a real public repository (not only
+synthetic Benchmark v2 or private VULTUR), `public_ablation.py` ran a
+controlled 128K BM25 retrieval arm on the exact same `celery/celery@72e1579`
+commit, with eight generic per-type queries (zero Celery-specific keywords),
+identical prompt, model (`subq-savant-1.4`, reasoning low), `--passes 2`,
+and verifier. Evidence: `evidence/celery_bm25_ablation.json`.
+
+| Arm (`celery/celery@72e1579`, `--passes 2`) | Files | Total prompt tok | Cached tok | Real findings | Code-vs-docs bugs | List cost |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| **Full context** | 646 | 3,519,708 | 1,759,744 | **9** (10 ver, 1 false) | **4 / 4** | $0.2164 |
+| 128K BM25 (generic queries) | 52 (4.50% chars) | 159,600 | 79,744 | 5 (5 ver, 0 false) | 0 / 4 | $0.0264 |
+
+Honest reading: 128K BM25 at 1/8th the cost found 5 real doc/policy
+contradictions (3 overlapping full context plus 2 doc-only items: GC PubSub
+virtual-transport support and stale 4.5/3.1 branches in `CONTRIBUTING.rst`).
+However, BM25 retrieved both sides of only **1 of 9** real full-context
+contradictions (4 one side, 4 neither) and missed **4 of 4** code-vs-docs
+implementation bugs (`timelimit` tuple swap in `celery/app/amqp.py`,
+2s vs 1-min heartbeat in `celery/worker/heartbeat.py`, Django 1.11/2.2/3.2.1
+in `celery/fixups/django.py`, and RDB port 6899 vs 6900 in
+`celery/contrib/rdb.py`).
+
+## Cross-repo public audit: `pallets/flask` + `pallets/werkzeug`
+
+To verify multi-root cross-repository auditing with zero truncation, one
+command packed both pinned repositories whole into a single Savant prompt
+(`python3 context_autopsy.py flask werkzeug --passes 2 --budget 2800000 --max-cost 1.0 --sarif`):
+[pallets/flask](https://github.com/pallets/flask) (`49943b5`, 213 files) +
+[pallets/werkzeug](https://github.com/pallets/werkzeug) (`0f43c6e`, 240
+files) = **453 files, 0 truncated, 875,387 prompt tokens/pass**. Pass 2 hit
+99.99% prompt caching (875,264 cached tokens, $0.0217 marginal, **$0.1193
+total list cost**, $0 paid in free window), raising verified findings from
+4 to **7 verified / 0 rejected** and emitting 7 SARIF 2.1.0 results with
+cross-file `relatedLocations`. Hand-checking all 7 survivors in full source
+context: **7 real, 0 disclosed, 0 false**. Full record:
+`evidence/flask_werkzeug_public.json`.
+
+- **Real, cross-repo (`flask` vs `werkzeug`, passes 1 & 2):**
+  [flask/docs/patterns/subclassing.rst](https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/patterns/subclassing.rst#L9)
+  instructs users to import `ImmutableOrderedMultiDict`, which was removed in
+  [werkzeug/CHANGES.rst](https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L9) (Werkzeug 3.2).
+- **Real (passes 1 & 2):**
+  [werkzeug/src/werkzeug/security.py](https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/security.py#L90)
+  docstring says PBKDF2 defaults to `600000` iterations, while line 9 and
+  [werkzeug/CHANGES.rst](https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L483)
+  set `1,000,000`.
+- **Real (passes 1 & 2):**
+  [werkzeug/docs/http.rst](https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/docs/http.rst#L121)
+  says `HTTP_STATUS_CODES` will be removed in Werkzeug 3.3, while
+  [werkzeug/src/werkzeug/http.py](https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/http.py#L1577)
+  warns removal in Werkzeug 4.0.
+- **Real (pass 1):**
+  [flask/docs/cli.rst](https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/cli.rst#L42)
+  says `--app src/hello` sets the current working directory to `src`, while
+  [flask/src/flask/cli.py](https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/cli.py#L224)
+  only inserts `path` into `sys.path` and never calls `os.chdir`.
+- **Real (pass 2):**
+  [werkzeug/src/werkzeug/middleware/proxy_fix.py](https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/middleware/proxy_fix.py#L45)
+  docstring says `X-Forwarded-Host` sets `SERVER_NAME` and `SERVER_PORT`,
+  while [werkzeug/CHANGES.rst](https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L268)
+  states `ProxyFix` no longer modifies them.
+- **Real (pass 2):**
+  [flask/docs/quickstart.rst](https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/quickstart.rst#L441)
+  (stale `versionchanged:: 0.5` note) says string templates disable
+  autoescaping, while templating docs and
+  [flask/tests/test_templating.py](https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/tests/test_templating.py#L114)
+  confirm `render_template_string` autoescapes.
+- **Real (pass 2):**
+  [werkzeug/CHANGES.rst](https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L226)
+  says `Response.apply_conditions` sets `Accept-Ranges`, while
+  [werkzeug/src/werkzeug/wrappers/response.py](https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/wrappers/response.py#L969)
+  sets it inside `Response.apply_range`.
+
 ## Architecture
 
 ```
-folder ──> packer.py ──> one packed corpus, citation anchors per line
-                              │
-                              v
-                     prompt.py taxonomy + JSON schema
-                              │
-                              v
-              Savant, one streaming request, reasoning low
-                              │
-                              v
-                     findings JSON, two citations each
-                              │
-                              v
-              verifier.py re-checks every citation on disk
-                              │
-                    verified register + rejected list
+folder(s) / multi-repo ──> packer.py (secret scan, dedupe, line anchors, --max-cost)
+                                │
+                                v
+                       prompt.py taxonomy + JSON schema
+                                │
+                                v
+       Savant --passes N (cached streaming requests, bounded retries, reasoning low)
+                                │
+                                v
+                 verifier.py (resolved paths, quotes, CSV+MD tables,
+                              entity binding, truncation scope)
+                                │
+                                v
+      union dedupe + optional --baseline diff (exit 0 / 1 / 2) + --sarif 2.1.0
+                                │
+          verified register + rejected list + diff.json + sarif.json + report.md
 ```
 
 Applied fixes drafted from the verified register sit in
@@ -603,11 +712,15 @@ The report prints the cost for each run from the API usage field.
 python3 -m unittest discover -s tests -v
 ```
 
-51 tests cover the packer anchors, directory-tree `--out` exclusion,
-truncation marking, secret scan, folder packing, sample corpus pipeline,
-verifier semantic binding (CSV and Markdown pipe-table typed numeric checks,
-quote specificity, entity binding, truncation partial-scope warnings),
-`--passes N` deduplication/retries/caching/cost summation, `--baseline` CI
-diffing and exit codes, ablation/benchmark tooling, and cost math.
+57 tests cover the packer anchors, multi-root cross-repo packing and
+verification, directory-tree `--out` exclusion, truncation marking, secret
+scan, sample corpus pipeline, verifier semantic binding (CSV and Markdown
+pipe-table typed numeric checks, quote specificity, entity binding,
+truncation partial-scope warnings), `--passes N` deduplication/retries/caching,
+`--baseline` CI diffing and exit codes, `--sarif` 2.1.0 output, `--max-cost`
+preflight guard, `public_ablation.py`, demo HTML sync and SVG bounds, and
+cost math. An offline GitHub Actions workflow template sits at
+`examples/github-actions-offline-ci.yml` (ready to copy to
+`.github/workflows/test.yml`; runs with zero API key or network access).
 
 Built by Gilang Adam for the SubQ Contextmaxxing Competition.

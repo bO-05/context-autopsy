@@ -101,3 +101,38 @@ class TestNoPrivatePaths(unittest.TestCase):
     def test_ablation_score_root_is_a_parameter(self):
         import inspect
         self.assertIn("root", inspect.signature(ablation.score).parameters)
+
+
+class TestPublicAblation(unittest.TestCase):
+    def test_bm25_subset_and_coverage_offline(self):
+        import public_ablation
+        corpus = (
+            '<<<FILE path="docs/a.md" tier="docs" lines="1-3" of="3">>>\n'
+            '1|Supported Python version is 3.11+.\n'
+            '2|Default timeout is 30 seconds.\n'
+            '3|See changelog for details.\n'
+            '<<<END FILE path="docs/a.md">>>\n'
+            '<<<FILE path="src/b.py" tier="code" lines="1-3" of="3">>>\n'
+            '1|python_requires = ">=3.10"\n'
+            '2|DEFAULT_TIMEOUT = 10\n'
+            '3|pass\n'
+            '<<<END FILE path="src/b.py">>>\n'
+        )
+        subset, stats = public_ablation.build_bm25_subset(
+            corpus, budget_tokens=5000, chunk_lines=10
+        )
+        self.assertGreater(stats["chunks_selected"], 0)
+        self.assertIn("docs/a.md", subset)
+        ref = [
+            {
+                "label": "real",
+                "claim": "Python version conflict",
+                "citations": [
+                    {"path": "docs/a.md", "line": 1},
+                    {"path": "src/b.py", "line": 1},
+                ],
+            }
+        ]
+        cov = public_ablation.measure_coverage(stats["selected_ranges"], ref)
+        self.assertEqual(cov["real_reference_total"], 1)
+        self.assertEqual(cov["both_sides_retrieved"], 1)

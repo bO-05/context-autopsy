@@ -1,0 +1,426 @@
+{
+  "experiment": "Controlled public-corpus BM25 128K vs full-context ablation on celery/celery",
+  "repo": "https://github.com/celery/celery",
+  "commit_sha": "72e1579830b3a475ae17a9109dab4a6fbb095adb",
+  "date": "2026-12-12",
+  "command": "python3 public_ablation.py /tmp/celery-audit --passes 2 --out /tmp/ca_celery_bm25",
+  "model": "subq-savant-1.4",
+  "reasoning": "low",
+  "paid_usd": 0.0,
+  "paid_note": "Inside SubQ free window through 2026-12-13; list cost shown from API usage.",
+  "full_context_reference": {
+    "source": "evidence/celery_passes2_public.json",
+    "files_included": 646,
+    "passes_completed": 2,
+    "total_prompt_tokens": 3519708,
+    "cached_tokens": 1759744,
+    "total_cost_usd_list": 0.216393,
+    "union_verified": 10,
+    "union_rejected": 2,
+    "hand_check": {
+      "real": 9,
+      "disclosed_or_intentional": 0,
+      "false": 1
+    }
+  },
+  "bm25_128k": {
+    "subset_stats": {
+      "budget_tokens": 128000,
+      "est_tokens_used": 126051,
+      "chunks_total": 2380,
+      "chunks_selected": 95,
+      "files_covered": 52,
+      "char_fraction": 0.045,
+      "queries": [
+        "supported version requires minimum python dependency compatibility",
+        "deprecated removed legacy backend transport no longer supported",
+        "default value port timeout interval limit threshold configuration",
+        "security policy supported versions report vulnerability contact email",
+        "experimental stable beta production status support matrix",
+        "protocol specification header format argument order tuple list",
+        "promised follow-up changelog release notes migration upgrade guide",
+        "duplicate stale record conflicting statement documentation override"
+      ]
+    },
+    "reference_coverage": {
+      "real_reference_total": 9,
+      "both_sides_retrieved": 1,
+      "one_side_retrieved": 4,
+      "neither_side_retrieved": 4,
+      "details": [
+        {
+          "claim": "The minimum supported Python version is stated as 3.11+ in the README, but setup.py allows Python 3.10, the 5.7 notes' o",
+          "status": "one_side",
+          "hit_files": [
+            "docs/history/whatsnew-5.7.rst"
+          ],
+          "cited_files": [
+            "README.rst",
+            "docs/history/whatsnew-5.7.rst",
+            "requirements/README.rst",
+            "setup.py"
+          ]
+        },
+        {
+          "claim": "The task message protocol documents the timelimit header as (soft, hard), but AMQP.as_task_v2 serializes it as [time_lim",
+          "status": "neither",
+          "hit_files": [],
+          "cited_files": [
+            "celery/app/amqp.py",
+            "docs/internals/protocol.rst"
+          ]
+        },
+        {
+          "claim": "The event reference says worker-heartbeat is sent every minute, but Heart uses a 2-second default interval.",
+          "status": "neither",
+          "hit_files": [],
+          "cited_files": [
+            "celery/worker/heartbeat.py",
+            "docs/userguide/monitoring.rst"
+          ]
+        },
+        {
+          "claim": "The minimum Django version is 1.11 in the fixup check, 2.2 LTS in the Django guide, and 3.2.1 in the Django requirements",
+          "status": "neither",
+          "hit_files": [],
+          "cited_files": [
+            "celery/fixups/django.py",
+            "docs/django/first-steps-with-django.rst",
+            "requirements/extras/django.txt"
+          ]
+        },
+        {
+          "claim": "Amazon SQS is labeled Stable in the broker overview but experimental in the installation bundles.",
+          "status": "one_side",
+          "hit_files": [
+            "docs/getting-started/backends-and-brokers/index.rst"
+          ],
+          "cited_files": [
+            "docs/getting-started/backends-and-brokers/index.rst",
+            "docs/includes/installation.txt"
+          ]
+        },
+        {
+          "claim": "README still advertises the celery[riak] bundle for a Riak result backend, although the 5.0 release notes say the Riak b",
+          "status": "one_side",
+          "hit_files": [
+            "docs/history/whatsnew-5.0.rst"
+          ],
+          "cited_files": [
+            "README.rst",
+            "docs/history/whatsnew-5.0.rst"
+          ]
+        },
+        {
+          "claim": "The documented default base port of the remote debugger is 6900, but the code defines DEFAULT_PORT = 6899 and its own do",
+          "status": "neither",
+          "hit_files": [],
+          "cited_files": [
+            "celery/contrib/rdb.py",
+            "docs/userguide/debugging.rst"
+          ]
+        },
+        {
+          "claim": "SECURITY.md's supported-versions table marks only 5.4.x as supported and everything else as unsupported, while the proje",
+          "status": "one_side",
+          "hit_files": [
+            "SECURITY.md"
+          ],
+          "cited_files": [
+            "Changelog.rst",
+            "README.rst",
+            "SECURITY.md"
+          ]
+        },
+        {
+          "claim": "Where to report a security issue disagrees: SECURITY.md points at two personal Gmail addresses, while CONTRIBUTING.rst s",
+          "status": "both_sides",
+          "hit_files": [
+            "CONTRIBUTING.rst",
+            "SECURITY.md"
+          ],
+          "cited_files": [
+            "CONTRIBUTING.rst",
+            "SECURITY.md"
+          ]
+        }
+      ]
+    },
+    "passes_summary": {
+      "passes_requested": 2,
+      "passes_completed": 2,
+      "passes_failed": 0,
+      "max_retries_per_pass": 2,
+      "feed_rejections": false,
+      "dedupe_rule": ">=2 shared normalized (path, line) anchors, OR >=1 shared anchor with matching canonical entity_id/tic_id",
+      "total_usage": {
+        "prompt_tokens": 159600,
+        "completion_tokens": 35274,
+        "total_tokens": 194874,
+        "prompt_tokens_details": {
+          "cached_tokens": 79744
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 33378
+        }
+      },
+      "total_cost_usd_list": 0.02642,
+      "union_counts": {
+        "verified": 5,
+        "rejected": 1
+      },
+      "per_pass": [
+        {
+          "pass": 1,
+          "status": "completed",
+          "attempts": [
+            {
+              "attempt": 1,
+              "status": "ok",
+              "usage": {
+                "prompt_tokens": 79800,
+                "completion_tokens": 18101,
+                "total_tokens": 97901,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 17377
+                }
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 79800,
+            "completion_tokens": 18101,
+            "total_tokens": 97901,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 17377
+            }
+          },
+          "cached_tokens": 0,
+          "cost_usd_list": 0.017031,
+          "counts": {
+            "verified": 3,
+            "rejected": 0
+          },
+          "error": null
+        },
+        {
+          "pass": 2,
+          "status": "completed",
+          "attempts": [
+            {
+              "attempt": 1,
+              "status": "ok",
+              "usage": {
+                "prompt_tokens": 79800,
+                "completion_tokens": 17173,
+                "total_tokens": 96973,
+                "prompt_tokens_details": {
+                  "cached_tokens": 79744
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 16001
+                }
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 79800,
+            "completion_tokens": 17173,
+            "total_tokens": 96973,
+            "prompt_tokens_details": {
+              "cached_tokens": 79744
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 16001
+            }
+          },
+          "cached_tokens": 79744,
+          "cost_usd_list": 0.00939,
+          "counts": {
+            "verified": 4,
+            "rejected": 1
+          },
+          "error": null
+        }
+      ]
+    },
+    "union_counts": {
+      "verified": 5,
+      "rejected": 1
+    },
+    "hand_check": {
+      "real": 5,
+      "disclosed_or_intentional": 0,
+      "false": 0,
+      "real_code_vs_docs_implementation": 0,
+      "full_context_real_code_vs_docs_implementation": 4,
+      "overlaps_full_context_real_9": 3,
+      "new_doc_policy_findings_not_in_full_2pass": 2
+    },
+    "findings": [
+      {
+        "label": "real",
+        "overlaps_full_context_real_9": true,
+        "severity": "high",
+        "type": "status_conflict",
+        "found_in_passes": [
+          1,
+          2
+        ],
+        "claim": "SECURITY.md still marks only 5.4.x as supported and leaves later 5.x releases out, while the changelog records a 5.6.2 release and the 5.7 what's-new document exists.",
+        "citations": [
+          {
+            "path": "SECURITY.md",
+            "line": 7,
+            "quote": "| 5.4.x   | :white_check_mark: |",
+            "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/SECURITY.md#L7"
+          },
+          {
+            "path": "docs/history/changelog-5.6.rst",
+            "line": 13,
+            "quote": "5.6.2",
+            "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/history/changelog-5.6.rst#L13"
+          },
+          {
+            "path": "docs/history/whatsnew-5.7.rst",
+            "line": 4,
+            "quote": "What's new in Celery 5.7 (Collider)",
+            "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/history/whatsnew-5.7.rst#L4"
+          }
+        ],
+        "hand_check_note": "SECURITY.md:7 lists only 5.4.x vs changelog-5.6.rst:13 and whatsnew-5.7.rst:4 (overlaps full-context finding #9)."
+      },
+      {
+        "label": "real",
+        "overlaps_full_context_real_9": false,
+        "severity": "medium",
+        "type": "status_conflict",
+        "found_in_passes": [
+          1,
+          2
+        ],
+        "claim": "The FAQ says remote-control commands are supported only by Redis among virtual transports, but the broker overview marks GC PubSub as supporting Remote Control.",
+        "citations": [
+          {
+            "path": "docs/faq.rst",
+            "line": 552,
+            "quote": "Remote control commands (supported only by Redis).",
+            "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/faq.rst#L552"
+          },
+          {
+            "path": "docs/getting-started/backends-and-brokers/index.rst",
+            "line": 37,
+            "quote": "| **Name**      | **Status**   | **Monitoring** | **Remote Control** |",
+            "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/getting-started/backends-and-brokers/index.rst#L37"
+          },
+          {
+            "path": "docs/getting-started/backends-and-brokers/index.rst",
+            "line": 49,
+            "quote": "| *GC PubSub*   | Experimental | Yes            | Yes                |",
+            "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/getting-started/backends-and-brokers/index.rst#L49"
+          }
+        ],
+        "hand_check_note": "docs/faq.rst:552 says remote control is supported only by Redis among virtual transports, while backends-and-brokers/index.rst:49 marks GC PubSub as Remote Control Yes."
+      },
+      {
+        "label": "real",
+        "overlaps_full_context_real_9": true,
+        "severity": "medium",
+        "type": "number_drift",
+        "found_in_passes": [
+          1
+        ],
+        "claim": "The 5.7 supported-version list starts at CPython 3.11, while setup.py still advertises a CPython 3.10 classifier.",
+        "citations": [
+          {
+            "path": "docs/history/whatsnew-5.7.rst",
+            "line": 150,
+            "quote": "CPython 3.11",
+            "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/history/whatsnew-5.7.rst#L150"
+          },
+          {
+            "path": "setup.py",
+            "line": 174,
+            "quote": "Programming Language :: Python :: 3.10",
+            "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/setup.py#L174"
+          }
+        ],
+        "hand_check_note": "whatsnew-5.7.rst:150 lists CPython 3.11+ while setup.py:174 keeps CPython 3.10 classifier (overlaps full-context finding #1)."
+      },
+      {
+        "label": "real",
+        "overlaps_full_context_real_9": true,
+        "severity": "high",
+        "type": "status_conflict",
+        "found_in_passes": [
+          2
+        ],
+        "claim": "SECURITY.md routes vulnerability reports to personal Gmail addresses, while CONTRIBUTING.rst and the published security advisory both direct reports to security@celeryproject.org.",
+        "citations": [
+          {
+            "path": "SECURITY.md",
+            "line": 15,
+            "quote": "Please reach out to tomer.nosrati@gmail.com or auvipy@gmail.com for reporting security concerns via email.",
+            "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/SECURITY.md#L15"
+          },
+          {
+            "path": "CONTRIBUTING.rst",
+            "line": 126,
+            "quote": "Instead sensitive bugs must be sent by email to ``security@celeryproject.org``.",
+            "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/CONTRIBUTING.rst#L126"
+          },
+          {
+            "path": "docs/sec/CELERYSA-0001.txt",
+            "line": 4,
+            "quote": ":contact: security@celeryproject.org",
+            "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/sec/CELERYSA-0001.txt#L4"
+          }
+        ],
+        "hand_check_note": "SECURITY.md:15 lists personal Gmail addresses vs CONTRIBUTING.rst:126 security@celeryproject.org (overlaps full-context finding #10)."
+      },
+      {
+        "label": "real",
+        "overlaps_full_context_real_9": false,
+        "severity": "medium",
+        "type": "status_conflict",
+        "found_in_passes": [
+          2
+        ],
+        "claim": "CONTRIBUTING.rst lists 4.5 and 3.1 as active version branches, while the 5.3 release notes state that Celery 4.x is no longer supported.",
+        "citations": [
+          {
+            "path": "CONTRIBUTING.rst",
+            "line": 296,
+            "quote": "* 4.5 (https://github.com/celery/celery/tree/v4.5)",
+            "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/CONTRIBUTING.rst#L296"
+          },
+          {
+            "path": "docs/history/whatsnew-5.3.rst",
+            "line": 75,
+            "quote": "We no longer support Celery 4.x as we don't have the resources to do so.",
+            "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/history/whatsnew-5.3.rst#L75"
+          }
+        ],
+        "hand_check_note": "CONTRIBUTING.rst:296 lists 4.5 and 3.1 as active branches vs whatsnew-5.3.rst:75 stating Celery 4.x is no longer supported."
+      }
+    ],
+    "rejected": [
+      {
+        "claim": "The 5.6 what's-new page lists CPython 3.13 as the newest supported version, while the 5.6 changelog announces 3.14 support and setup.py advertises a 3.14 classifier.",
+        "found_in_passes": [
+          2
+        ],
+        "reasons": [
+          "docs/history/whatsnew-5.6.rst:154 quote does not match the cited line"
+        ]
+      }
+    ]
+  },
+  "takeaway": "On public celery/celery@72e1579 (--passes 2, identical prompt/model/verifier), 128K BM25 (52/646 files, 4.50% chars, $0.0264) caught 5 real doc/policy contradictions (including 2 doc-only items not emitted in full-context pass 1-2), but retrieved both sides of only 1/9 full-context real contradictions (4 one-side, 4 neither) and missed 4/4 code-vs-docs implementation bugs (timelimit tuple swap in amqp.py, heartbeat 2s vs 1min in heartbeat.py, Django 1.11 vs 2.2 vs 3.2.1 in fixups/django.py, and RDB port 6899 vs 6900 in rdb.py)."
+}

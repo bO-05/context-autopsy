@@ -57,33 +57,27 @@ def slide(title, lines, stamp=None, stamp_color=VERMILLION):
 
 def main():
     OUT.mkdir(parents=True, exist_ok=True)
-    # Numbers below are the 2026-12-12 wave A/B/C state, checked
-    # against repo/README.md (frozen rescore, benchmark v2, Celery).
+    # Numbers below are the final merged state (Qualia upgrades,
+    # main eb7d94e), checked against repo/README.md and evidence JSON.
     # Recheck every figure against the README before re-rendering
     # after any later evidence change.
     slides = [
         (8, slide("Context Autopsy", [
-            ("One folder. One Savant request. No retrieval.", 44, FADED, False),
+            ("One folder. One Savant prompt. Every citation checked.", 42, FADED, False),
             ("", 30, INK, False),
             ("$ python3 context_autopsy.py /path/to/your/folder", 40, INK, True),
         ])),
         (14, slide("Auditing Celery itself", [
-            ("646 files · 1,759,854 prompt tokens", 52, INK, True),
-            ("One request. 5 real contradictions.", 52, VERMILLION, True),
+            ("646 files \u00b7 1,759,854 tokens \u00b7 --passes 2", 50, INK, True),
+            ("9 real contradictions, open on GitHub.", 52, VERMILLION, True),
             ("SECURITY.md supports only 5.4.x; repo is 5.7.0.", 44, INK, False),
             ("README still advertises celery[riak], removed in 5.0.", 44, INK, False),
         ], stamp="VERIFIED", stamp_color=GREEN)),
-        (14, slide("The flagship corpus", [
-            ("366 files · 3,686,068 tokens, one request", 48, INK, True),
-            ("9 verified contradictions in the register.", 48, INK, True),
-            ("Top survivor is SIMBAD EB* + Gaia ECL in the", 44, FADED, False),
-            ("project's own catalogue layers.", 44, FADED, False),
-        ])),
-        (14, slide("The honest control", [
-            ("64K window + retrieval: 3/9", 52, INK, True),
-            ("One full-context pass: 3/9", 52, INK, True),
-            ("Four full-context passes union to 9/9.", 48, VERMILLION, True),
-            ("Passes accumulate. Single requests sample.", 44, FADED, False),
+        (14, slide("Passes accumulate, cached", [
+            ("Pass 1: 7 verified \u00b7 $0.1939 list", 50, INK, True),
+            ("Pass 2: 99.99% cached \u00b7 $0.0225", 52, VERMILLION, True),
+            ("+3 new real contradictions. Union: 10 verified,", 44, INK, False),
+            ("9 real, 1 context-misread, 2 rejected. All published.", 44, FADED, False),
         ])),
         (14, slide("Non-leaky benchmark v2", [
             ("20 planted pairs, no ID codes.", 48, INK, True),
@@ -91,10 +85,16 @@ def main():
             ("128K BM25 retrieval: 2/20, twice.", 52, INK, True),
             ("Retrieval held both sides of only 2 of 20 pairs.", 44, FADED, False),
         ])),
-        (12, slide("Savant proposes, code disposes", [
-            ("Every finding cites two files by line, verbatim.", 44, INK, False),
-            ("A deterministic verifier re-checks each quote.", 44, INK, False),
-            ("Rejections stay published, with reasons.", 44, FADED, False),
+        (14, slide("The flagship corpus", [
+            ("366 files \u00b7 3,686,068 tokens, one request", 48, INK, True),
+            ("Four passes union to 9/9 known contradictions.", 48, VERMILLION, True),
+            ("Honest control: 64K retrieval matched one pass, 3/9.", 44, FADED, False),
+            ("Ranges overlap. The table is in the repo.", 44, FADED, False),
+        ])),
+        (12, slide("Code disposes", [
+            ("Deterministic verifier re-checks every quote on disk.", 42, INK, False),
+            ("--baseline gates pull requests in CI. Exit 0/1/2.", 42, INK, False),
+            ("51/51 tests. Offline replay: 9 verified, 4 rejected.", 42, FADED, False),
         ], stamp="REJECTED")),
         (10, slide("Run it on your folder", [
             ("Sample corpus included. Mock run needs no key.", 44, INK, False),

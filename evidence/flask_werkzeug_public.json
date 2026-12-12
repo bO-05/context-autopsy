@@ -1,0 +1,362 @@
+{
+  "run": "pallets/flask + pallets/werkzeug live cross-repo --passes 2 --sarif audit",
+  "repos": {
+    "flask": {
+      "url": "https://github.com/pallets/flask",
+      "commit_sha": "49943b5a94413a530761350f04e896f76e8d620e",
+      "files_included": 213
+    },
+    "werkzeug": {
+      "url": "https://github.com/pallets/werkzeug",
+      "commit_sha": "0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f",
+      "files_included": 240
+    }
+  },
+  "date": "2026-12-12",
+  "command": "python3 context_autopsy.py /tmp/pallets-stack/flask /tmp/pallets-stack/werkzeug --passes 2 --budget 2800000 --max-cost 1.0 --sarif",
+  "model": "subq-savant-1.4",
+  "reasoning": "low",
+  "files_included": 453,
+  "files_truncated": 0,
+  "est_tokens_used": 1379621,
+  "budget_tokens": 2800000,
+  "sarif_results_count": 7,
+  "passes_summary": {
+    "passes_requested": 2,
+    "passes_completed": 2,
+    "passes_failed": 0,
+    "max_retries_per_pass": 2,
+    "feed_rejections": false,
+    "dedupe_rule": ">=2 shared normalized (path, line) anchors, OR >=1 shared anchor with matching canonical entity_id/tic_id",
+    "total_usage": {
+      "prompt_tokens": 1750774,
+      "completion_tokens": 45970,
+      "total_tokens": 1796744,
+      "prompt_tokens_details": {
+        "cached_tokens": 875264
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 43674
+      }
+    },
+    "total_cost_usd_list": 0.119289,
+    "union_counts": {
+      "verified": 7,
+      "rejected": 0
+    },
+    "per_pass": [
+      {
+        "pass": 1,
+        "status": "completed",
+        "attempts": [
+          {
+            "attempt": 1,
+            "status": "ok",
+            "usage": {
+              "prompt_tokens": 875387,
+              "completion_tokens": 20179,
+              "total_tokens": 895566,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 19274
+              }
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 875387,
+          "completion_tokens": 20179,
+          "total_tokens": 895566,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 19274
+          }
+        },
+        "cached_tokens": 0,
+        "cost_usd_list": 0.097628,
+        "counts": {
+          "verified": 4,
+          "rejected": 0
+        },
+        "error": null
+      },
+      {
+        "pass": 2,
+        "status": "completed",
+        "attempts": [
+          {
+            "attempt": 1,
+            "status": "ok",
+            "usage": {
+              "prompt_tokens": 875387,
+              "completion_tokens": 25791,
+              "total_tokens": 901178,
+              "prompt_tokens_details": {
+                "cached_tokens": 875264
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 24400
+              }
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 875387,
+          "completion_tokens": 25791,
+          "total_tokens": 901178,
+          "prompt_tokens_details": {
+            "cached_tokens": 875264
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 24400
+          }
+        },
+        "cached_tokens": 875264,
+        "cost_usd_list": 0.02166,
+        "counts": {
+          "verified": 6,
+          "rejected": 0
+        },
+        "error": null
+      }
+    ]
+  },
+  "union_counts": {
+    "verified": 7,
+    "rejected": 0
+  },
+  "hand_check": {
+    "real": 7,
+    "cross_repo_real": 1,
+    "disclosed_or_intentional": 0,
+    "false": 0
+  },
+  "paid_usd": 0.0,
+  "paid_note": "Inside SubQ free window through 2026-12-13; list cost shown from API usage.",
+  "findings": [
+    {
+      "label": "real",
+      "cross_repo": true,
+      "severity": "medium",
+      "type": "status_conflict",
+      "found_in_passes": [
+        1,
+        2
+      ],
+      "verification_scope": "full",
+      "warnings": [],
+      "claim": "Flask's subclassing pattern tells users to import and assign `ImmutableOrderedMultiDict`, but Werkzeug 3.2 removed that class; the pattern is stale and will fail with the supported Werkzeug version.",
+      "citations": [
+        {
+          "repo": "flask",
+          "path": "flask/docs/patterns/subclassing.rst",
+          "line": 9,
+          "quote": "from werkzeug.datastructures import ImmutableOrderedMultiDict",
+          "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/patterns/subclassing.rst#L9"
+        },
+        {
+          "repo": "werkzeug",
+          "path": "werkzeug/CHANGES.rst",
+          "line": 9,
+          "quote": "-   ``OrderedMultiDict`` and ``ImmutableOrderedMultiDict`` are removed.",
+          "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L9"
+        }
+      ],
+      "hand_check_note": "Cross-repo breaking drift: flask/docs/patterns/subclassing.rst:9 imports ImmutableOrderedMultiDict, removed in werkzeug/CHANGES.rst:9 (Werkzeug 3.2)."
+    },
+    {
+      "label": "real",
+      "cross_repo": false,
+      "severity": "medium",
+      "type": "number_drift",
+      "found_in_passes": [
+        1,
+        2
+      ],
+      "verification_scope": "full",
+      "warnings": [],
+      "claim": "The `generate_password_hash` docs say PBKDF2 defaults to 600,000 iterations, but the changelog says the default was raised to 1,000,000 (and the code constant is 1,000,000).",
+      "citations": [
+        {
+          "repo": "werkzeug",
+          "path": "werkzeug/src/werkzeug/security.py",
+          "line": 90,
+          "quote": "the default is ``pbkdf2:sha256:600000``. See :func:`hashlib.pbkdf2_hmac`.",
+          "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/security.py#L90"
+        },
+        {
+          "repo": "werkzeug",
+          "path": "werkzeug/CHANGES.rst",
+          "line": 483,
+          "quote": "-   Increase default work factor for PBKDF2 to 1,000,000 iterations.",
+          "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L483"
+        }
+      ],
+      "hand_check_note": "werkzeug/src/werkzeug/security.py:90 docstring says PBKDF2 default is 600,000, while security.py:9 (DEFAULT_PBKDF2_ITERATIONS = 1_000_000) and CHANGES.rst:483 use 1,000,000."
+    },
+    {
+      "label": "real",
+      "cross_repo": false,
+      "severity": "medium",
+      "type": "number_drift",
+      "found_in_passes": [
+        1,
+        2
+      ],
+      "verification_scope": "full",
+      "warnings": [],
+      "claim": "`HTTP_STATUS_CODES` is documented as being removed in Werkzeug 3.3, but the code's deprecation warning says it will be removed in 4.0.",
+      "citations": [
+        {
+          "repo": "werkzeug",
+          "path": "werkzeug/docs/http.rst",
+          "line": 121,
+          "quote": "Will be removed in Werkzeug 3.3. Use :class:`http.HTTPStatus` instead.",
+          "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/docs/http.rst#L121"
+        },
+        {
+          "repo": "werkzeug",
+          "path": "werkzeug/src/werkzeug/http.py",
+          "line": 1577,
+          "quote": "Werkzeug 4.0. Use Python's built-in 'http.HTTPStatus' instead.",
+          "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/http.py#L1577"
+        }
+      ],
+      "hand_check_note": "werkzeug/docs/http.rst:121 says HTTP_STATUS_CODES will be removed in Werkzeug 3.3, while werkzeug/src/werkzeug/http.py:1577 warns removal in Werkzeug 4.0."
+    },
+    {
+      "label": "real",
+      "cross_repo": false,
+      "severity": "medium",
+      "type": "code_vs_docs",
+      "found_in_passes": [
+        1
+      ],
+      "verification_scope": "full",
+      "warnings": [],
+      "claim": "The CLI docs say `--app src/hello` changes the working directory to `src`, but `prepare_import` only inserts that path into `sys.path`; it never calls `chdir`.",
+      "citations": [
+        {
+          "repo": "flask",
+          "path": "flask/docs/cli.rst",
+          "line": 42,
+          "quote": "Sets the current working directory to ``src`` then imports ``hello``.",
+          "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/cli.rst#L42"
+        },
+        {
+          "repo": "flask",
+          "path": "flask/src/flask/cli.py",
+          "line": 224,
+          "quote": "sys.path.insert(0, path)",
+          "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/cli.py#L224"
+        }
+      ],
+      "hand_check_note": "flask/docs/cli.rst:42 says --app src/hello sets current working directory to src; flask/src/flask/cli.py:224 only inserts into sys.path and never calls os.chdir."
+    },
+    {
+      "label": "real",
+      "cross_repo": false,
+      "severity": "medium",
+      "type": "code_vs_docs",
+      "found_in_passes": [
+        2
+      ],
+      "verification_scope": "full",
+      "warnings": [
+        "[entity_single_file] entity_id ProxyFix appears in cited lines of only 1 distinct file (documented single-file exception: named in claim, citations span >=2 files)"
+      ],
+      "claim": "ProxyFix's class docstring says X-Forwarded-Host sets SERVER_NAME and SERVER_PORT, but the 3.2 changelog says ProxyFix no longer modifies those keys, matching the implementation that only updates HTTP_HOST.",
+      "citations": [
+        {
+          "repo": "werkzeug",
+          "path": "werkzeug/src/werkzeug/middleware/proxy_fix.py",
+          "line": 45,
+          "quote": "``X-Forwarded-Host`` sets ``HTTP_HOST``, ``SERVER_NAME``, and",
+          "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/middleware/proxy_fix.py#L45"
+        },
+        {
+          "repo": "werkzeug",
+          "path": "werkzeug/CHANGES.rst",
+          "line": 268,
+          "quote": "``ProxyFix`` does not modify ``SERVER_NAME`` or ``SERVER_PORT``.",
+          "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L268"
+        }
+      ],
+      "hand_check_note": "werkzeug/src/werkzeug/middleware/proxy_fix.py:45 docstring says X-Forwarded-Host sets SERVER_NAME and SERVER_PORT; werkzeug/CHANGES.rst:268 states ProxyFix does not modify them."
+    },
+    {
+      "label": "real",
+      "cross_repo": false,
+      "severity": "medium",
+      "type": "code_vs_docs",
+      "found_in_passes": [
+        2
+      ],
+      "verification_scope": "full",
+      "warnings": [
+        "[entity_single_file] entity_id render_template_string appears in cited lines of only 1 distinct file (documented single-file exception: named in claim, citations span >=2 files)"
+      ],
+      "claim": "The quickstart says string-loaded templates have autoescaping disabled, but the templating docs say render_template_string enables autoescaping, and the test suite confirms it escapes.",
+      "citations": [
+        {
+          "repo": "flask",
+          "path": "flask/docs/quickstart.rst",
+          "line": 441,
+          "quote": "Templates loaded from a string will have",
+          "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/quickstart.rst#L441"
+        },
+        {
+          "repo": "flask",
+          "path": "flask/docs/templating.rst",
+          "line": 23,
+          "quote": "autoescaping is enabled for all strings when using",
+          "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/templating.rst#L23"
+        },
+        {
+          "repo": "flask",
+          "path": "flask/tests/test_templating.py",
+          "line": 114,
+          "quote": "assert flask.render_template_string(\"{{ foo }}\", foo=\"<test>\") == \"&lt;test&gt;\"",
+          "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/tests/test_templating.py#L114"
+        }
+      ],
+      "hand_check_note": "flask/docs/quickstart.rst:441-442 (stale versionchanged:: 0.5 note) says string templates disable autoescaping; templating docs and test_templating.py:114 confirm render_template_string autoescapes."
+    },
+    {
+      "label": "real",
+      "cross_repo": false,
+      "severity": "medium",
+      "type": "code_vs_docs",
+      "found_in_passes": [
+        2
+      ],
+      "verification_scope": "full",
+      "warnings": [
+        "[entity_single_file] entity_id apply_conditions appears in cited lines of only 1 distinct file (documented single-file exception: named in claim, citations span >=2 files)"
+      ],
+      "claim": "The 3.2 changelog says apply_conditions sets Accept-Ranges, but the implementation sets Accept-Ranges inside apply_range.",
+      "citations": [
+        {
+          "repo": "werkzeug",
+          "path": "werkzeug/CHANGES.rst",
+          "line": 226,
+          "quote": "``Response.apply_conditions`` sets the ``Accept-Ranges`` header even if it",
+          "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L226"
+        },
+        {
+          "repo": "werkzeug",
+          "path": "werkzeug/src/werkzeug/wrappers/response.py",
+          "line": 969,
+          "quote": "self.accept_ranges = \"bytes\"",
+          "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/wrappers/response.py#L969"
+        }
+      ],
+      "hand_check_note": "werkzeug/CHANGES.rst:226 credits Response.apply_conditions with setting Accept-Ranges; werkzeug/src/werkzeug/wrappers/response.py:969 sets it in Response.apply_range."
+    }
+  ],
+  "rejected": []
+}

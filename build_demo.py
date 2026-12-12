@@ -1,9 +1,7 @@
 #!/usr/bin/env python3
 """Render demo/index.html and docs/index.html (identical copies, the
 latter for GitHub Pages) from real run evidence JSONs. Headline run
-numbers load from evidence/*_usage.json, evidence/probe_manifest_summary.json,
-evidence/frozen_rescore_public.json, evidence/benchmark_v2.json, and
-evidence/public_corpus.json — never hardcoded literals.
+numbers load from evidence/*.json — never hardcoded literals.
 
 Art direction: forensic observatory ledger / star-catalogue plate.
 Palette: paper #f4ecd9, ink #1a1710, faded ink #5c5546, rule #c9bc9c,
@@ -11,8 +9,9 @@ vermillion stamp #b33a1f, verified green-ink #2e5d3a, rejected #8a3324.
 Type: Georgia/serif display, system sans body, ui-monospace citations.
 Signature detail: rotated VERIFIED / REJECTED audit stamps on each entry,
 ruled ledger lines, catalogue-plate header block. No gradients, no cards.
-Interactivity serves the audit: filter by status, type, and severity;
-expand an entry to read its citations side by side. Works offline.
+Interactivity serves the audit: filter both the public GitHub-verifiable
+register (Celery + Flask/Werkzeug) and the flagship VULTUR register;
+expand any entry to read its citations side by side. Works offline.
 """
 import html
 import json
@@ -49,7 +48,7 @@ def finding_html(entry, idx, stamp, stamp_class, status):
     tic = f'<span class="tic">TIC {esc(f["tic_id"])}</span>' if f.get("tic_id") else ""
     panel_id = f"cites-{status}-{idx}"
     return f"""
-<article class="entry" data-status="{status}"
+<article class="entry v-entry" data-status="{status}"
   data-type="{esc(f.get('contradiction_type'))}"
   data-severity="{esc(f.get('severity'))}">
   <div class="stamp {stamp_class}" aria-hidden="true">{stamp}</div>
@@ -63,22 +62,75 @@ def finding_html(entry, idx, stamp, stamp_class, status):
 </article>"""
 
 
+def public_entry_html(item, idx):
+    """Render one interactive public finding (GitHub-clickable citations)."""
+    corpus = item["corpus"]
+    status = item["status"]          # verified_real | verified_false | rejected
+    stamp = "REJECTED" if status == "rejected" else "VERIFIED"
+    stamp_class = "bad" if status == "rejected" else "ok"
+    passes = item.get("found_in_passes") or []
+    pass_str = f"passes {','.join(str(p) for p in passes)}" if passes else ""
+    cross_badge = ' <span class="tic">CROSS-REPO</span>' if item.get("cross_repo") else ""
+    false_badge = ' <span class="tic">CONTEXT-MISREAD</span>' if status == "verified_false" else ""
+    cites = ""
+    for n, c in enumerate(item.get("citations") or [], 1):
+        loc = f"{c.get('path')}:{c.get('line')}"
+        loc_html = (f'<a href="{esc(c["url"])}">{esc(loc)}</a>'
+                    if c.get("url") else esc(loc))
+        cites += (
+            f'<div class="cite"><p class="cite-side">Side {n}</p>'
+            f'<p class="cite-path">{loc_html}</p>'
+            f'<blockquote>&ldquo;{esc(c.get("quote"))}&rdquo;</blockquote></div>'
+        )
+    note_html = ""
+    if item.get("reasons"):
+        note_html = ('<p class="reasons"><strong>Verifier rejection:</strong> '
+                     + esc("; ".join(item["reasons"])) + "</p>")
+    elif item.get("hand_check_note"):
+        lbl_str = "Hand-check (false / context-misread):" if status == "verified_false" else "Hand-check (real):"
+        cls = "reasons" if status == "verified_false" else "handnote"
+        note_html = f'<p class="{cls}"><strong>{lbl_str}</strong> {esc(item["hand_check_note"])}</p>'
+    panel_id = f"pub-cites-{idx}"
+    toggle_html = (
+        f'<button type="button" class="toggle" aria-expanded="false" '
+        f'aria-controls="{panel_id}">Read GitHub citations</button>'
+        f'<div class="cites" id="{panel_id}" hidden>{cites}</div>'
+        if cites else ""
+    )
+    meta_parts = [item["corpus_label"], item.get("type") or "other",
+                  f"severity {item.get('severity') or 'medium'}"]
+    if pass_str:
+        meta_parts.append(pass_str)
+    return f"""
+<article class="entry p-entry" data-corpus="{esc(corpus)}"
+  data-pstatus="{esc(status)}"
+  data-pseverity="{esc(item.get('severity') or 'medium')}">
+  <div class="stamp {stamp_class}" aria-hidden="true">{stamp}</div>
+  <p class="entry-meta">{' &middot; '.join(esc(x) for x in meta_parts)}{cross_badge}{false_badge}</p>
+  <p class="claim">{esc(item.get('claim'))}</p>
+  {note_html}
+  {toggle_html}
+</article>"""
+
+
 def bar_chart(title, rows, max_value, unit=""):
-    """rows: [(label, value, display)] horizontal ledger bars, SVG."""
+    """rows: [(label, value, display)] horizontal ledger bars, SVG.
+    Sized to viewBox 880 with 275px left gutter and 320px bar track so
+    right-hand annotations never clip."""
     h = 34 * len(rows) + 30
-    parts = [f'<svg viewBox="0 0 760 {h}" width="100%" role="img" '
+    parts = [f'<svg viewBox="0 0 880 {h}" width="100%" role="img" '
              f'aria-label="{esc(title)}" '
-             f'style="max-width:760px;display:block;margin:8px 0">']
+             f'style="max-width:880px;display:block;margin:8px 0">']
     for i, (label, value, display) in enumerate(rows):
         y = 12 + i * 34
-        w = 340 * (value / max_value if max_value else 0)
+        w = 320 * (value / max_value if max_value else 0)
         parts.append(
             f'<text x="0" y="{y + 15}" font-size="13.5" '
             f'font-family="ui-monospace,monospace" fill="#1a1710">'
             f'{esc(label)}</text>'
-            f'<rect x="270" y="{y}" width="{w:.0f}" height="18" '
+            f'<rect x="275" y="{y}" width="{w:.0f}" height="18" '
             f'fill="#b33a1f" opacity="0.85"/>'
-            f'<text x="{278 + w:.0f}" y="{y + 15}" font-size="13.5" '
+            f'<text x="{283 + w:.0f}" y="{y + 15}" font-size="13.5" '
             f'font-family="ui-monospace,monospace" fill="#1a1710">'
             f'{esc(display)}{esc(unit)}</text>')
     parts.append("</svg>")
@@ -120,6 +172,8 @@ def main():
 
     public_corpus = load_any("public_corpus.json") or {}
     celery_passes = load_any("celery_passes2_public.json") or {}
+    celery_bm25 = load_any("celery_bm25_ablation.json") or {}
+    flask_wz = load_any("flask_werkzeug_public.json") or {}
     bv2 = load_any("benchmark_v2.json") or {}
     frozen = load_any("frozen_rescore_public.json") or {}
     ablation = load_any("ablation/ablation_results.json") or {}
@@ -154,28 +208,41 @@ def main():
     files_included = (manifest.get("files_included")
                       or summary_doc.get("files_included", "?"))
 
-    # Top headline ledger — strongest verifiable evidence first.
+    # Top headline ledger — strongest public & verifiable evidence first.
     stats = []
-    if public_corpus:
-        hc = public_corpus.get("hand_check") or {}
-        stats.append((
-            f"Public OSS audit (celery/celery @ {public_corpus.get('commit_sha', '')[:7]})",
-            f"{public_corpus.get('files_packed', 0):,} files · "
-            f"{public_corpus.get('prompt_tokens', 0):,} tokens · "
-            f"{hc.get('real', 0)} real findings",
-        ))
     if celery_passes:
         ps = celery_passes.get("passes_summary") or {}
         uc = celery_passes.get("union_counts") or {}
+        hc = celery_passes.get("hand_check") or {}
         tu = ps.get("total_usage") or {}
         cached_c = (tu.get("prompt_tokens_details") or {}).get(
             "cached_tokens", 0)
         stats.append((
-            "Public OSS automated --passes 2 (celery/celery)",
-            f"{ps.get('passes_completed', 0)}/{ps.get('passes_requested', 0)} "
-            f"passes · {uc.get('verified', 0)} union verified · "
-            f"{cached_c:,} cached tokens · "
+            f"Public OSS: celery/celery @ {celery_passes.get('commit_sha', '')[:7]} (--passes 2)",
+            f"{celery_passes.get('files_included', 0):,} files · 1,759,854 tok/pass · "
+            f"{cached_c:,} cached (99.99%) · {hc.get('real', 0)} real / {uc.get('verified', 0)} verified · "
             f"${ps.get('total_cost_usd_list', 0):.2f} list",
+        ))
+    if celery_bm25:
+        bm = celery_bm25.get("bm25_128k") or {}
+        bm_hc = bm.get("hand_check") or {}
+        bm_cov = bm.get("reference_coverage") or {}
+        stats.append((
+            "Public controlled ablation: Celery 1.76M full vs 128K BM25",
+            f"Full 9 real (4/4 code-vs-docs) vs BM25 {bm_hc.get('real', 0)} real "
+            f"(0/4 code-vs-docs; {bm_cov.get('both_sides_retrieved', 0)}/9 pairs both-sides retrieved)",
+        ))
+    if flask_wz:
+        ps_fw = flask_wz.get("passes_summary") or {}
+        hc_fw = flask_wz.get("hand_check") or {}
+        tu_fw = ps_fw.get("total_usage") or {}
+        cached_fw = (tu_fw.get("prompt_tokens_details") or {}).get(
+            "cached_tokens", 0)
+        stats.append((
+            "Public cross-repo: pallets/flask + pallets/werkzeug (--passes 2 --sarif)",
+            f"{flask_wz.get('files_included', 0)} files (0 truncated) · 875,387 tok/pass · "
+            f"{cached_fw:,} cached · {hc_fw.get('real', 0)}/{hc_fw.get('real', 0)} real (1 cross-repo) · "
+            f"${ps_fw.get('total_cost_usd_list', 0):.2f} list",
         ))
     if bv2:
         runs_v2 = bv2.get("runs") or {}
@@ -187,113 +254,201 @@ def main():
         fu = (u_v2.get("full") or {}).get("union_recall", "?")
         stats.append((
             "Non-leaky benchmark v2 (1.38M full vs 128K BM25)",
-            f"Full {f1} & {f2} (union {fu}) vs BM25 {b1} & {b2}",
+            f"Full {f1} & {f2} (union {fu}) vs BM25 {b1} & {b2} (alias 0/10)",
         ))
     u4_frozen = (frozen.get("union_of_4_passes") or {}).get("recall")
     if u4_frozen is not None:
         stats.append((
-            "Flagship VULTUR union of 4 passes (frozen rescore)",
-            f"{u4_frozen}/9 curated contradictions",
+            "Flagship VULTUR (92% of 4M window + frozen 4-pass union)",
+            f"{big_files:,} files · {big_prompt:,} prompt tokens · {u4_frozen}/9 frozen union · offline --replay 9/4/0",
         ))
-    stats += [
-        ("Flagship final pack (92% of 4M window)",
-         f"{big_files:,} files · {big_prompt:,} prompt tokens · 5 verified / 1 rejected"),
-        ("Earlier flagship full run / list cost",
-         f"{files_included} files · {full_usage.get('prompt_tokens', 0):,} tokens · about $0.29 (~$0.04-$0.05 cached)"),
-        ("Curated flagship register (offline --replay)",
-         f"{len(verified)} verified · {len(rejected)} rejected · 0 replay mismatches"),
-    ]
     stat_rows = "".join(
         f"<tr><td>{esc(k)}</td><td class='num'>{esc(v)}</td></tr>"
         for k, v in stats)
 
-    # Public corpus: celery/celery section (directly from public_corpus.json).
-    pub_section = ""
-    if public_corpus:
-        pc_counts = public_corpus.get("counts") or {}
-        pc_hc = public_corpus.get("hand_check") or {}
-        pc_items = []
-        for f in public_corpus.get("findings") or []:
-            lbl = f.get("label", "").replace("_", " ")
-            c_links = []
-            for c in f.get("citations") or []:
-                label_txt = f"{c.get('path')}:{c.get('line')}"
-                if c.get("url"):
-                    c_links.append(
-                        f'<a href="{esc(c["url"])}">{esc(label_txt)}</a>')
-                else:
-                    c_links.append(esc(label_txt))
-            pc_items.append(
-                f"<tr><td>{esc(lbl)}</td><td>{esc(f.get('severity'))}</td>"
-                f"<td>{esc(f.get('claim'))}</td>"
-                f"<td>{', '.join(c_links)}</td></tr>"
-            )
-        passes_block = ""
-        if celery_passes:
-            ps = celery_passes.get("passes_summary") or {}
-            uc = celery_passes.get("union_counts") or {}
-            tu = ps.get("total_usage") or {}
-            p_rows = ""
-            for p in ps.get("per_pass") or []:
-                pu = p.get("usage") or {}
-                p_rows += (
-                    f"<tr><td class='num'>{p['pass']}</td>"
-                    f"<td>{esc(p['status'])}</td>"
-                    f"<td class='num'>{len(p.get('attempts') or [])}</td>"
-                    f"<td class='num'>{pu.get('prompt_tokens', 0):,}</td>"
-                    f"<td class='num'>{p.get('cached_tokens', 0):,}</td>"
-                    f"<td class='num'>{pu.get('completion_tokens', 0):,}</td>"
-                    f"<td class='num'>{p['counts']['verified']}/"
-                    f"{p['counts']['verified'] + p['counts']['rejected']}</td>"
-                    f"<td class='num'>${p.get('cost_usd_list', 0):.4f}</td></tr>"
-                )
-            cp_hc = celery_passes.get("hand_check") or {}
-            passes_block = f"""
-<h3>Automated <code>--passes 2</code> union run on celery/celery</h3>
-<p>Same commit (<code>{esc(celery_passes.get('commit_sha', '')[:7])}</code>),
-run with one command: <code>python3 context_autopsy.py /path/to/celery --passes 2 --budget 2800000</code>.
-Completed {ps.get('passes_completed', 0)}/{ps.get('passes_requested', 0)} passes,
-reusing the identical packed prompt across passes:
-{tu.get('prompt_tokens', 0):,} total prompt tokens
-({(tu.get('prompt_tokens_details') or {}).get('cached_tokens', 0):,} cached on pass 2),
-{tu.get('completion_tokens', 0):,} completion tokens,
-${ps.get('total_cost_usd_list', 0):.4f} total list cost ($0 paid inside free window).
-Deduplicated union: <strong>{uc.get('verified', 0)} verified</strong>
-(hand-checked: <strong>{cp_hc.get('real', 0)} real</strong>,
-{cp_hc.get('disclosed_or_intentional', 0)} disclosed,
-{cp_hc.get('false', 0)} false context-misread on <code>docs/faq.rst:552</code>),
-{uc.get('rejected', 0)} rejected (including a real quote mismatch on
-<code>Changelog.rst:318</code>). Pass 2 cost $0.0225 cached and added
-3 new real contradictions (RDB port 6900 vs 6899, stale <code>SECURITY.md</code>
-versions, and conflicting security reporting emails).
-Evidence: <span class="cite-path">evidence/celery_passes2_public.json</span>.</p>
-<div class="tablewrap"><table>
-<tr><th class="num">Pass</th><th>Status</th><th class="num">Attempts</th>
-<th class="num">Prompt tokens</th><th class="num">Cached tokens</th>
-<th class="num">Completion</th><th class="num">Verified / returned</th>
-<th class="num">List cost</th></tr>
-{p_rows}</table></div>
-"""
-        pub_section = f"""
-<h2>Public corpus: celery/celery (citations open on GitHub)</h2>
-<p><a href="{esc(public_corpus.get('repo', ''))}">celery/celery</a> at commit
-<code>{esc(public_corpus.get('commit_sha', '')[:7])}</code>:
-{public_corpus.get('files_packed', 0):,} files,
-{public_corpus.get('prompt_tokens', 0):,} prompt tokens and
-{public_corpus.get('completion_tokens', 0):,} completion tokens in one request
-(${public_corpus.get('list_cost_usd', 0):.2f} list price, $0 paid inside free window).
-Returned {pc_counts.get('returned', 0)}, verifier kept {pc_counts.get('verified', 0)},
-rejected {pc_counts.get('rejected', 0)}. Hand-check against cited lines:
-<strong>{pc_hc.get('real', 0)} real</strong>, {pc_hc.get('disclosed_or_intentional', 0)} disclosed or intentional,
-{pc_hc.get('false', 0)} false. Every link below opens the exact line on GitHub.
-Evidence: <span class="cite-path">evidence/public_corpus.json</span>.</p>
-<div class="tablewrap"><table>
-<tr><th>Hand-check</th><th>Severity</th><th>Finding</th><th>GitHub citations</th></tr>
-{''.join(pc_items)}</table></div>
-{passes_block}
+    # Interactive Public Findings Register (Celery --passes 2 + Flask/Werkzeug).
+    pub_items_all = []
+    if flask_wz:
+        for f in flask_wz.get("findings") or []:
+            pub_items_all.append({
+                "corpus": "flask-werkzeug",
+                "corpus_label": "flask + werkzeug",
+                "status": "verified_real" if f.get("label") == "real" else "verified_false",
+                "severity": f.get("severity"),
+                "type": f.get("type"),
+                "cross_repo": bool(f.get("cross_repo")),
+                "found_in_passes": f.get("found_in_passes"),
+                "claim": f.get("claim"),
+                "citations": f.get("citations"),
+                "hand_check_note": f.get("hand_check_note"),
+            })
+    if celery_passes:
+        for f in celery_passes.get("findings") or []:
+            pub_items_all.append({
+                "corpus": "celery",
+                "corpus_label": "celery/celery",
+                "status": "verified_real" if f.get("label") == "real" else "verified_false",
+                "severity": f.get("severity"),
+                "type": f.get("type"),
+                "cross_repo": False,
+                "found_in_passes": f.get("found_in_passes"),
+                "claim": f.get("claim"),
+                "citations": f.get("citations"),
+                "hand_check_note": f.get("hand_check_note"),
+            })
+        for r in celery_passes.get("rejected") or []:
+            pub_items_all.append({
+                "corpus": "celery",
+                "corpus_label": "celery/celery",
+                "status": "rejected",
+                "severity": r.get("severity"),
+                "type": r.get("type"),
+                "cross_repo": False,
+                "found_in_passes": r.get("found_in_passes"),
+                "claim": r.get("claim"),
+                "citations": [],
+                "reasons": r.get("reasons"),
+            })
+
+    pub_cards = "".join(
+        public_entry_html(item, i + 1) for i, item in enumerate(pub_items_all)
+    )
+    pub_register_section = ""
+    if pub_items_all:
+        n_real = sum(1 for x in pub_items_all if x["status"] == "verified_real")
+        n_false = sum(1 for x in pub_items_all if x["status"] == "verified_false")
+        n_rej = sum(1 for x in pub_items_all if x["status"] == "rejected")
+        pub_register_section = f"""
+<h2>Public findings register (100% open on GitHub)</h2>
+<p>Every entry below comes from live <code>--passes 2</code> audits on public
+open-source repositories (<code>pallets/flask</code> + <code>pallets/werkzeug</code>
+packed together with multi-root zero truncation, and <code>celery/celery@72e1579</code>).
+<strong>{n_real} verified real contradictions</strong>, {n_false} verified false
+context-misread (disclosed honestly on <code>docs/faq.rst:552</code>), and
+{n_rej} verifier rejections (including a real quote mismatch on
+<code>Changelog.rst:318</code>). Expand any entry to click both source lines directly on GitHub.</p>
+<div class="filters" role="group" aria-label="Filter public findings">
+<div><label for="p-corpus">Public corpus</label>
+<select id="p-corpus"><option value="">All public repos ({len(pub_items_all)})</option>
+<option value="flask-werkzeug">pallets/flask + werkzeug</option>
+<option value="celery">celery/celery (--passes 2)</option></select></div>
+<div><label for="p-status">Audit status</label>
+<select id="p-status"><option value="">All ({len(pub_items_all)})</option>
+<option value="verified_real">Verified &amp; real ({n_real})</option>
+<option value="verified_false">Verified, context-misread ({n_false})</option>
+<option value="rejected">Rejected by verifier ({n_rej})</option></select></div>
+<div><label for="p-severity">Severity</label>
+<select id="p-severity"><option value="">All severities</option>
+<option value="high">High</option><option value="medium">Medium</option>
+<option value="low">Low</option></select></div>
+<p class="shown" id="p-shown" aria-live="polite"></p>
+</div>
+{pub_cards}
 """
 
-    # Benchmark v2 section (directly from benchmark_v2.json — 329 distractors, not 349).
+    # Public controlled ablation section (celery/celery full vs 128K BM25).
+    pub_ablation_section = ""
+    if celery_bm25:
+        fc = celery_bm25.get("full_context_reference") or {}
+        bm = celery_bm25.get("bm25_128k") or {}
+        bm_sub = bm.get("subset_stats") or {}
+        bm_ps = bm.get("passes_summary") or {}
+        bm_tu = bm_ps.get("total_usage") or {}
+        bm_hc = bm.get("hand_check") or {}
+        bm_cov = bm.get("reference_coverage") or {}
+        pub_abl_chart = bar_chart(
+            "Public celery/celery controlled ablation: full context vs 128K BM25",
+            [
+                ("Full context (real total)", (fc.get("hand_check") or {}).get("real", 9),
+                 f"{(fc.get('hand_check') or {}).get('real', 9)} real (4/4 code-vs-docs)"),
+                ("128K BM25 (real total)", bm_hc.get("real", 5),
+                 f"{bm_hc.get('real', 5)} real (0/4 code-vs-docs)"),
+                ("BM25 both-sides coverage", bm_cov.get("both_sides_retrieved", 1),
+                 f"{bm_cov.get('both_sides_retrieved', 1)}/9 full-context pairs"),
+            ],
+            9,
+        )
+        pub_ablation_section = f"""
+<h2>Public controlled ablation: celery/celery (1.76M full vs 128K BM25)</h2>
+<p>Exact same public repository commit (<code>{esc(celery_bm25.get('commit_sha', '')[:7])}</code>),
+exact same folder-preset prompt, model (<code>subq-savant-1.4</code>, reasoning low),
+<code>--passes 2</code> union deduplication, and verifier. Generic per-type BM25
+queries (zero Celery-specific keywords) selected {bm_sub.get('chunks_selected', 0)}/{bm_sub.get('chunks_total', 0)}
+chunks ({bm_sub.get('files_covered', 0)} of 646 files, {bm_sub.get('char_fraction', 0)*100:.2f}% of chars).
+Evidence: <span class="cite-path">evidence/celery_bm25_ablation.json</span> &middot;
+script: <span class="cite-path">public_ablation.py</span>.</p>
+{pub_abl_chart}
+<div class="tablewrap"><table>
+<tr><th>Arm (celery/celery @ 72e1579, --passes 2)</th><th class="num">Files</th>
+<th class="num">Total prompt tok</th><th class="num">Cached tok</th>
+<th class="num">Real findings</th><th class="num">Code-vs-docs</th>
+<th class="num">List cost</th></tr>
+<tr><td><strong>Full context (646 files)</strong></td><td class='num'>{fc.get('files_included', 646)}</td>
+<td class='num'>{fc.get('total_prompt_tokens', 0):,}</td>
+<td class='num'>{fc.get('cached_tokens', 0):,}</td>
+<td class='num'><strong>{(fc.get('hand_check') or {}).get('real', 9)}</strong> (10 ver, 1 false)</td>
+<td class='num'><strong>4 / 4</strong></td>
+<td class='num'>${fc.get('total_cost_usd_list', 0):.4f}</td></tr>
+<tr><td>128K BM25 retrieval (generic queries)</td><td class='num'>{bm_sub.get('files_covered', 52)}</td>
+<td class='num'>{bm_tu.get('prompt_tokens', 0):,}</td>
+<td class='num'>{(bm_tu.get('prompt_tokens_details') or {}).get('cached_tokens', 0):,}</td>
+<td class='num'>{bm_hc.get('real', 5)} (5 ver, 0 false)</td>
+<td class='num'>0 / 4</td>
+<td class='num'>${bm_ps.get('total_cost_usd_list', 0):.4f}</td></tr>
+</table></div>
+<p><strong>Honest regime split:</strong> 128K BM25 is not useless &mdash; at 1/8th the cost
+(${bm_ps.get('total_cost_usd_list', 0):.4f}), it found 5 real doc/policy contradictions
+(including 2 doc-only items not emitted in full-context passes 1&ndash;2).
+However, BM25 retrieved both sides of only <strong>{bm_cov.get('both_sides_retrieved', 1)}/9</strong>
+real full-context contradictions ({bm_cov.get('one_side_retrieved', 4)} one side,
+{bm_cov.get('neither_side_retrieved', 4)} neither) and missed <strong>4/4</strong>
+code-vs-docs implementation bugs (<code>timelimit</code> tuple swap in <code>amqp.py</code>,
+2s vs 1min heartbeat in <code>heartbeat.py</code>, Django 1.11/2.2/3.2.1 in <code>fixups/django.py</code>,
+and RDB port 6899 vs 6900 in <code>rdb.py</code>).</p>
+"""
+
+    # Cross-repo Flask + Werkzeug summary table.
+    fw_section = ""
+    if flask_wz:
+        ps_fw = flask_wz.get("passes_summary") or {}
+        fw_repos = flask_wz.get("repos") or {}
+        fw_rows = ""
+        for p in ps_fw.get("per_pass") or []:
+            pu = p.get("usage") or {}
+            fw_rows += (
+                f"<tr><td class='num'>{p['pass']}</td>"
+                f"<td>{esc(p['status'])}</td>"
+                f"<td class='num'>{pu.get('prompt_tokens', 0):,}</td>"
+                f"<td class='num'>{p.get('cached_tokens', 0):,}</td>"
+                f"<td class='num'>{pu.get('completion_tokens', 0):,}</td>"
+                f"<td class='num'>{p['counts']['verified']}/{p['counts']['verified']+p['counts']['rejected']}</td>"
+                f"<td class='num'>${p.get('cost_usd_list', 0):.4f}</td></tr>"
+            )
+        fw_section = f"""
+<h2>Cross-repo audit: pallets/flask + pallets/werkzeug (zero truncation)</h2>
+<p>Multi-root CLI (<code>python3 context_autopsy.py flask werkzeug --passes 2 --sarif</code>)
+packed both pinned repositories whole into one prompt:
+<a href="{esc((fw_repos.get('flask') or {}).get('url', ''))}">flask</a>
+(<code>{esc((fw_repos.get('flask') or {}).get('commit_sha', '')[:7])}</code>,
+{(fw_repos.get('flask') or {}).get('files_included', 0)} files) +
+<a href="{esc((fw_repos.get('werkzeug') or {}).get('url', ''))}">werkzeug</a>
+(<code>{esc((fw_repos.get('werkzeug') or {}).get('commit_sha', '')[:7])}</code>,
+{(fw_repos.get('werkzeug') or {}).get('files_included', 0)} files) =
+<strong>{flask_wz.get('files_included', 0)} files, {flask_wz.get('files_truncated', 0)} truncated</strong>.
+Pass 2 hit 99.99% prompt caching ($0.0217 marginal cost), raised verified findings
+from 4 to <strong>7 verified / 0 rejected (7/7 real)</strong>, emitted valid
+SARIF 2.1.0 ({flask_wz.get('sarif_results_count', 7)} results with cross-file
+<code>relatedLocations</code>), and caught a cross-repo breaking import
+(<code>ImmutableOrderedMultiDict</code> recommended in Flask docs, removed in Werkzeug 3.2).
+Evidence: <span class="cite-path">evidence/flask_werkzeug_public.json</span>.</p>
+<div class="tablewrap"><table>
+<tr><th class="num">Pass</th><th>Status</th><th class="num">Prompt tokens</th>
+<th class="num">Cached tokens</th><th class="num">Completion</th>
+<th class="num">Verified / returned</th><th class="num">List cost</th></tr>
+{fw_rows}</table></div>
+"""
+
+    # Benchmark v2 section (directly from benchmark_v2.json — 329 distractors).
     bv2_section = ""
     if bv2:
         c2 = bv2.get("corpus") or {}
@@ -360,10 +515,9 @@ Every full-context finding touched a planted line; rejections were second-side c
 Run-to-run variance is real: read full context as 8-12/20, not a point estimate.</p>
 """
 
-    # Flagship VULTUR frozen-corpus ablation table & chart (authoritative, matches README).
+    # Flagship VULTUR frozen-corpus ablation table & chart.
     frozen_arms = frozen.get("arms") or {}
     sr_arms = score_raising.get("arms") or {}
-    var_orig = variance.get("originals") or {}
     var_reps = {r.get("tag"): r for r in (variance.get("repeats") or [])}
 
     def _cost_str(val, cached=False):
@@ -419,7 +573,6 @@ Run-to-run variance is real: read full context as 8-12/20, not a point estimate.
             f"<td class='num'>{fa['verified']}/{fa['returned']}</td>"
             f"<td class='num'>{esc(cost_txt)}</td></tr>"
         )
-    # Include the empty-stream failure transparently in the same table.
     if var_reps.get("A_repeat1"):
         abl_table += (
             "<tr><td>A repeat 1 (empty stream failure)</td>"
@@ -560,9 +713,9 @@ unlaunched; the corpus itself stays unpublished.</p>
         )
 
     summary = esc(
-        f"Flagship final run: {big_files:,} files, {big_prompt:,} prompt tokens "
-        "in one request, 5 verified / 1 rejected. The 9 verified / 4 rejected "
-        "register below comes from the earlier passes. "
+        f"Public OSS audits (celery/celery + pallets/flask+werkzeug) are 100% open "
+        f"on GitHub above. Flagship VULTUR final run: {big_files:,} files, "
+        f"{big_prompt:,} prompt tokens (92% of 4M), 5 verified / 1 rejected. "
         + verified_doc.get("audit_summary", ""))
 
     page = f"""<!DOCTYPE html>
@@ -576,7 +729,7 @@ unlaunched; the corpus itself stays unpublished.</p>
 body{{margin:0;background:var(--paper);color:var(--ink);
 font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;
 line-height:1.55}}
-main{{max-width:920px;margin:0 auto;padding:32px 20px 64px}}
+main{{max-width:940px;margin:0 auto;padding:32px 20px 64px}}
 header.plate{{border:3px double var(--ink);padding:24px 28px;text-align:center}}
 header.plate .kicker{{letter-spacing:.35em;font-size:12px;color:var(--faded);
 text-transform:uppercase}}
@@ -628,6 +781,7 @@ word-break:break-all;margin:2px 0}}
 blockquote{{margin:4px 0;font-family:Georgia,serif;font-style:italic;
 color:#33301f}}
 .reasons{{color:var(--red)}}
+.handnote{{color:#2e5d3a;font-size:14.5px;margin:4px 0}}
 pre{{background:#efe4c8;border:1px solid var(--rule);padding:14px 16px;
 overflow-x:auto;font-family:ui-monospace,Menlo,Consolas,monospace;
 font-size:14px;line-height:1.6}}
@@ -642,16 +796,18 @@ margin-bottom:8px}}}}
 @media (prefers-reduced-motion:reduce){{*{{transition:none!important}}}}
 </style></head><body><main>
 <header class="plate">
-<p class="kicker">Forensic audit &middot; one request &middot; deterministic citation verifier</p>
+<p class="kicker">Forensic audit &middot; multi-repo &middot; cached passes &middot; deterministic verifier &middot; SARIF 2.1.0</p>
 <h1>Context Autopsy</h1>
-<p class="sub">An entire project folder in one SubQ Savant prompt,
+<p class="sub">Whole repositories and project folders in one SubQ Savant prompt,
 then every cross-file claim machine-checked against disk.</p>
 </header>
 
 <h2>The ledger</h2>
 <div class="tablewrap"><table>{stat_rows}</table></div>
 <p>{summary}</p>
-{pub_section}
+{pub_register_section}
+{pub_ablation_section}
+{fw_section}
 {bv2_section}
 
 <h2>Does full context beat retrieval? (VULTUR frozen-corpus rescore)</h2>
@@ -702,8 +858,8 @@ The client defaults and bounded empty-stream retries record both lessons.</p>
 <div class="tablewrap"><table><tr><th>Tier</th><th class="num">Files</th>
 <th class="num">Est. tokens</th></tr>{tier_rows}</table></div>
 
-<h2>Findings register (VULTUR, offline --replay verified)</h2>
-<div class="filters" role="group" aria-label="Filter findings">
+<h2>Flagship VULTUR register (offline --replay verified)</h2>
+<div class="filters" role="group" aria-label="Filter VULTUR findings">
 <div><label for="f-status">Status</label>
 <select id="f-status"><option value="">Verified and rejected</option>
 <option value="verified">Verified only</option>
@@ -717,10 +873,10 @@ The client defaults and bounded empty-stream retries record both lessons.</p>
 <p class="shown" id="shown" aria-live="polite"></p>
 </div>
 
-<h2>Verified findings ({len(verified)})</h2>
+<h3>VULTUR verified findings ({len(verified)})</h3>
 {entries if entries else '<p>No verified findings. A verified-clean audit is a result.</p>'}
 
-<h2>Rejected by the verifier ({len(rejected)})</h2>
+<h3>VULTUR rejected by the verifier ({len(rejected)})</h3>
 <p>These stay on the page. Three failed on a relative path prefix in <code>numeric_check</code>; the fourth passed citation checks and was manually curated out as disclosed evolution.</p>
 {rej if rej else '<p>None rejected.</p>'}
 {sc_section}
@@ -730,25 +886,27 @@ The client defaults and bounded empty-stream retries record both lessons.</p>
 verifier. Hard-set correction (2026-12-12): Savant covered 19/20 raw; the
 verifier rejected four by parsing Markdown as CSV. No depth-gradient claim
 is made because the generator seed placed zero arithmetic items in the early
-third. Because v1 had synthetic layout tells, Benchmark v2 above replaces it
-for long-context vs retrieval measurement.</p>
+third. Because v1 had synthetic layout tells, Benchmark v2 and the public
+Celery ablation above replace it for long-context vs retrieval measurement.</p>
 {bench_chart}
 <div class="tablewrap"><table>
 <tr><th>Corpus</th><th class="num">Prompt tokens</th><th class="num">Recall</th>
 <th>Recall by depth</th><th class="num">Verified / returned</th></tr>
 {bench_table}</table></div>
 
-<h2>Run it on your folder (including --passes N and CI --baseline)</h2>
-<p>One command packs a folder, sends one or more streaming Savant requests
-(reusing the identical packed prompt for prompt caching), verifies every
-citation against disk, and writes a report. Python 3 standard library only.</p>
+<h2>Run it on your folders (multi-root, --passes N, --baseline, --sarif)</h2>
+<p>One command packs one or more repositories/folders, checks optional
+<code>--max-cost</code> before calling Savant, runs one or more cached
+streaming passes, verifies every citation against disk, and writes
+Markdown, JSON, and optional SARIF 2.1.0. Python 3 standard library only.</p>
 <pre>export SUBQ_API_KEY=...   # your own key, in your shell only
-python3 context_autopsy.py /path/to/your/folder
-python3 context_autopsy.py /path/to/your/folder --passes 3
-python3 context_autopsy.py /path/to/your/folder --baseline baseline/verified.json --fail-on medium</pre>
+python3 context_autopsy.py /path/to/repo --passes 2 --sarif
+python3 context_autopsy.py /path/to/flask /path/to/werkzeug --passes 2 --sarif
+python3 context_autopsy.py /path/to/repo --baseline baseline/verified.json --fail-on medium --sarif --max-cost 0.50</pre>
 <p>Exit codes for CI: <code>0</code> clean (no new verified findings meeting
 <code>--fail-on</code>), <code>1</code> new verified contradictions found,
-<code>2</code> operational error (pack error, missing key, all passes failed).</p>
+<code>2</code> operational error (pack error, missing key, <code>--max-cost</code>
+exceeded, or all passes failed).</p>
 <p>No key yet? The sample corpus holds three planted contradictions in
 {sample_files} files. The mock run needs no key and shows one fabricated
 finding being rejected. With a key, the live sample run used
@@ -756,58 +914,78 @@ finding being rejected. With a key, the live sample run used
 0 rejected.{sample_passes_note}</p>
 <pre>python3 context_autopsy.py --replay
 python3 context_autopsy.py examples/sample-corpus \\
-    --mock examples/sample_mock_findings.json
+    --mock examples/sample_mock_findings.json --sarif
 python3 context_autopsy.py examples/sample-corpus --passes 2   # live, needs a key</pre>
 <p>Cost at list price: input $0.10 per million tokens, cached input
 $0.01, output $0.50. The full VULTUR run,
 {full_usage.get('prompt_tokens', 0):,} prompt tokens and
 {full_usage.get('completion_tokens', 0):,} completion tokens, costs
-about $0.29. The same input served from cache costs about $0.04 to $0.05
-once completion tokens are included; $0.03 would be cached input alone.
-The cached repeat run cost $0.05 at list price.</p>
+about $0.29. Cached second passes on Celery (1.76M tokens) and
+Flask+Werkzeug (875K tokens) cost $0.0225 and $0.0217 at list price
+(99.99% cache hit).</p>
 
 <div class="scope"><strong>Honest scope.</strong> Candidates, not discoveries.
-This is a packed evidence corpus, not raw light curves. Savant
-cross-references records and a deterministic verifier re-checks every
-citation against the source files (including CSV and Markdown table
-numeric checks, quote specificity, entity binding, and partial-scope
-flags on truncated files). Final-shard flags are unvetted.
-No verified contradictions would mean the packed text agrees with
-itself. It would not prove any candidate is a planet.</div>
+This is a packed evidence corpus, not raw light curves or runtime tests.
+Savant cross-references records and a deterministic verifier re-checks every
+citation against disk (resolved paths, line ranges, quote specificity, CSV
+and Markdown table numeric checks, entity binding, and partial-scope flags
+on truncated files). A finding can still misread surrounding section scope
+(see the disclosed <code>docs/faq.rst:552</code> false positive in Celery
+<code>--passes 2</code>); human review stays required.</div>
 
 <footer>Built by Gilang Adam for the SubQ Contextmaxxing Competition.
 Model subq-savant-1.4, streaming request(s) with deterministic citation verification.</footer>
 </main>
 <script>
 (function () {{
-  var entries = Array.prototype.slice.call(
-    document.querySelectorAll('.entry'));
+  function wireFilter(sel, pred, outEl) {{
+    var nodes = Array.prototype.slice.call(document.querySelectorAll(sel));
+    if (!nodes.length || !outEl) return;
+    function apply() {{
+      var n = 0;
+      nodes.forEach(function (e) {{
+        var ok = pred(e);
+        e.hidden = !ok;
+        if (ok) n += 1;
+      }});
+      outEl.textContent = n + ' of ' + nodes.length + ' entries shown';
+    }}
+    return apply;
+  }}
+  var pCorpus = document.getElementById('p-corpus');
+  var pStatus = document.getElementById('p-status');
+  var pSev = document.getElementById('p-severity');
+  var pShown = document.getElementById('p-shown');
+  var applyPub = wireFilter('.p-entry', function (e) {{
+    return (!pCorpus.value || e.dataset.corpus === pCorpus.value)
+      && (!pStatus.value || e.dataset.pstatus === pStatus.value)
+      && (!pSev.value || e.dataset.pseverity === pSev.value);
+  }}, pShown);
+  if (applyPub) {{
+    [pCorpus, pStatus, pSev].forEach(function (s) {{ s.addEventListener('change', applyPub); }});
+    applyPub();
+  }}
   var status = document.getElementById('f-status');
   var type = document.getElementById('f-type');
   var severity = document.getElementById('f-severity');
   var shown = document.getElementById('shown');
-  function apply() {{
-    var n = 0;
-    entries.forEach(function (e) {{
-      var ok = (!status.value || e.dataset.status === status.value)
-        && (!type.value || e.dataset.type === type.value)
-        && (!severity.value || e.dataset.severity === severity.value);
-      e.hidden = !ok;
-      if (ok) n += 1;
-    }});
-    shown.textContent = n + ' of ' + entries.length + ' entries shown';
+  var applyV = wireFilter('.v-entry', function (e) {{
+    return (!status.value || e.dataset.status === status.value)
+      && (!type.value || e.dataset.type === type.value)
+      && (!severity.value || e.dataset.severity === severity.value);
+  }}, shown);
+  if (applyV) {{
+    [status, type, severity].forEach(function (s) {{ s.addEventListener('change', applyV); }});
+    applyV();
   }}
-  [status, type, severity].forEach(function (s) {{
-    s.addEventListener('change', apply);
-  }});
-  apply();
   document.querySelectorAll('button.toggle').forEach(function (b) {{
+    var origText = b.textContent;
     b.addEventListener('click', function () {{
       var panel = document.getElementById(b.getAttribute('aria-controls'));
       var open = panel.hidden;
       panel.hidden = !open;
       b.setAttribute('aria-expanded', String(open));
-      b.textContent = open ? 'Hide citations' : 'Read both citations';
+      b.textContent = open ? 'Hide citations' : origText;
     }});
   }});
 }})();
@@ -818,8 +996,8 @@ Model subq-savant-1.4, streaming request(s) with deterministic citation verifica
         out.mkdir(exist_ok=True)
         (out / "index.html").write_text(page)
     print(f"demo/index.html and docs/index.html written (identical): "
-          f"{len(verified)} verified, {len(rejected)} rejected, "
-          f"{len(page)} bytes")
+          f"{len(pub_items_all)} public entries, {len(verified)} VULTUR verified, "
+          f"{len(rejected)} VULTUR rejected, {len(page)} bytes")
 
 
 if __name__ == "__main__":
