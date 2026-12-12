@@ -1,0 +1,82 @@
+{
+  "findings": [
+    {
+      "claim": "The Skydex entry's known_check result states that none of the 24 batch candidates carries a spectroscopic-binary identity in Gaia DR4, but the attached 79-survivor ledger records gaia_dr4_nss_orbit = YES for batch member TIC 142148228 (and six other batch members: 282090844, 291436895, 307717272, 329538966, 341731802, 447447071).",
+      "severity": "high",
+      "contradiction_type": "readme_vs_ledger_drift",
+      "tic_id": "142148228",
+      "citations": [
+        {
+          "path": "skydex/findings/vultur-tess-candidates.md",
+          "line": 105,
+          "quote": "none carries an eclipsing-binary, spectroscopic-binary, or variable-star identity in VSX, SIMBAD, ASAS-SN, the Kostov lists, or Gaia DR4"
+        },
+        {
+          "path": "skydex/findings/code/vultur-tess-candidates/catalog.csv",
+          "line": 7,
+          "quote": "142148228,periodic,100.36868,-74.674063,8.4,0.78058,,3348.0,0.96,74.6,36.0,1,not in archive,,yes,0.78058,CLEAN,,,YES,2.006,6670.0"
+        }
+      ]
+    },
+    {
+      "claim": "TIC 279569707 is ranked as a SURVIVOR-PC in the round-1 credible core at P=1.994 d, while VSX classifies it as an EA eclipsing binary at 3.97948 d (2x the transit period), the ephemeris matcher finds a 2.0x TCE match and marks it SUSPECT, and the TCE ledger records the SPOC TCE at 3.97943 d (2x).",
+      "severity": "medium",
+      "contradiction_type": "eb_alias_vs_survivor",
+      "tic_id": "279569707",
+      "citations": [
+        {
+          "path": "goals/project-vultur-exoplanet-hunt/hidden_files/vetting_732_final_summary.md",
+          "line": 34,
+          "quote": "279569707 | 1.994 | 8418"
+        },
+        {
+          "path": "goals/project-vultur-exoplanet-hunt/files/evidence-pack/data/catalog_layer_vsx.csv",
+          "line": 23,
+          "quote": "279569707,ok,HD 54011,EA,3.97948,0.11,0,"
+        },
+        {
+          "path": "goals/project-vultur-exoplanet-hunt/files/evidence-pack/data/ephemeris_match.csv",
+          "line": 23,
+          "quote": "period 3.9867 d at 2.0x"
+        }
+      ]
+    },
+    {
+      "claim": "The singles vetting script's docstring says it vets the 732 periodic flags, but the singles shortlist it actually consumes was 3,048 TICs (39 survivors), per the project progress ledger.",
+      "severity": "low",
+      "contradiction_type": "code_vs_docs",
+      "tic_id": null,
+      "citations": [
+        {
+          "path": "vultur/vetting_bright_r2_singles.py",
+          "line": 6,
+          "quote": "Vets the 732 periodic flags in results/bright/vetting_shortlist_r2_singles_clean.csv"
+        },
+        {
+          "path": "goals/project-vultur-exoplanet-hunt/files/evidence-pack/docs/PROGRESS_AND_BUDGET.md",
+          "line": 60,
+          "quote": "Singles vetting complete: 3,048 \u2192 39 survivors"
+        }
+      ]
+    },
+    {
+      "claim": "Checkpoint 309 says no checkpoint-308 log file exists, but checkpoint-308-2026-12-07.md is present in the same hidden_files directory.",
+      "severity": "low",
+      "contradiction_type": "duplicate_or_stale_record",
+      "tic_id": null,
+      "citations": [
+        {
+          "path": "goals/project-vultur-exoplanet-hunt/hidden_files/checkpoint-309-2026-12-07.md",
+          "line": 8,
+          "quote": "No checkpoint-308 .md log file exists"
+        },
+        {
+          "path": "goals/project-vultur-exoplanet-hunt/hidden_files/checkpoint-308-2026-12-07.md",
+          "line": 1,
+          "quote": "# VULTUR rotation checkpoint 308"
+        }
+      ]
+    }
+  ],
+  "audit_summary": "Scope note: this is a packed evidence corpus (ledgers, logs, code, briefings), not raw light curves, and the final-shard flags are unvetted; nothing here is a discovery. I audited for cross-file contradictions only, avoiding the six findings already returned by the first pass. The four added findings are: a published Skydex claim that none of its 24 candidates has a Gaia DR4 spectroscopic-binary identity, contradicted by NSS two-body orbits in its own ledger for seven batch members (TIC 142148228 cited); TIC 279569707 kept as a round-1 SURVIVOR-PC while VSX gives an EA period at exactly 2x and the ephemeris matcher marks the 2.0x alias SUSPECT; a stale '732 periodic flags' docstring in the singles vetting code where the singles shortlist was 3,048; and a checkpoint note denying the existence of a checkpoint-308 log that is present in the corpus. No claim of planetary confirmation is made or implied."
+}

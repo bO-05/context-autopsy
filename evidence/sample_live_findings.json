@@ -1,0 +1,120 @@
+{
+  "findings": [
+    {
+      "claim": "Station K-7 is described in the README as decommissioned and excluded from every result, but the station ledger marks it active and included, the detector still includes it, and a March analysis log says its picks are in the catalogue.",
+      "severity": "high",
+      "contradiction_type": "status_conflict",
+      "tic_id": null,
+      "entity_id": "K-7",
+      "citations": [
+        {
+          "path": "README.md",
+          "line": 4,
+          "quote": "decommissioned in February 2026 and its data is excluded from every"
+        },
+        {
+          "path": "data/stations.csv",
+          "line": 8,
+          "quote": "K-7,active,yes,2025-03-10"
+        },
+        {
+          "path": "code/detect.py",
+          "line": 4,
+          "quote": "STATIONS = [\"K-1\", \"K-2\", \"K-3\", \"K-4\", \"K-5\", \"K-6\", \"K-7\"]"
+        },
+        {
+          "path": "logs/2026-03-18-analysis.md",
+          "line": 4,
+          "quote": "single-station share after K-1, and its picks are in the catalogue."
+        },
+        {
+          "path": "docs/stations.md",
+          "line": 3,
+          "quote": "Six stations form the published network: K-1 through K-6."
+        }
+      ],
+      "numeric_check": null
+    },
+    {
+      "claim": "The March headline event count is reported as 1,240 in the README and release notes, while the summary ledger totals 1,024 events.",
+      "severity": "high",
+      "contradiction_type": "number_drift",
+      "tic_id": null,
+      "entity_id": "total",
+      "citations": [
+        {
+          "path": "README.md",
+          "line": 7,
+          "quote": "Headline result: 1,240 events detected across 6 stations in March 2026."
+        },
+        {
+          "path": "docs/release-notes.md",
+          "line": 3,
+          "quote": "The March catalogue is published with 1,240 events."
+        },
+        {
+          "path": "data/events_summary.csv",
+          "line": 8,
+          "quote": "2026-03,total,1024"
+        }
+      ],
+      "numeric_check": {
+        "ledger_path": "data/events_summary.csv",
+        "tic_id": "total",
+        "field": "events",
+        "expected": "1024"
+      }
+    },
+    {
+      "claim": "The methods document says events are accepted at an SNR of 8.0 or higher, but the detector code uses an SNR threshold of 5.0.",
+      "severity": "high",
+      "contradiction_type": "code_vs_docs",
+      "tic_id": null,
+      "entity_id": null,
+      "citations": [
+        {
+          "path": "docs/methods.md",
+          "line": 3,
+          "quote": "Events are accepted when the signal-to-noise ratio reaches 8.0 or higher."
+        },
+        {
+          "path": "code/detect.py",
+          "line": 3,
+          "quote": "SNR_THRESHOLD = 5.0"
+        }
+      ],
+      "numeric_check": null
+    },
+    {
+      "claim": "A March field log says sensor B must be recalibrated before the April release and that March results should not ship until then, but the April release notes say calibration constants are unchanged and the calibration table still shows sensor B calibrated on 2026-01-12.",
+      "severity": "high",
+      "contradiction_type": "promised_followup_missing",
+      "tic_id": null,
+      "entity_id": "B",
+      "citations": [
+        {
+          "path": "logs/2026-03-02-field-log.md",
+          "line": 4,
+          "quote": "sensor B before the April release and republish the calibration table."
+        },
+        {
+          "path": "logs/2026-03-02-field-log.md",
+          "line": 5,
+          "quote": "No March results should ship until that recalibration is done."
+        },
+        {
+          "path": "docs/release-notes.md",
+          "line": 4,
+          "quote": "Calibration constants are unchanged since January 2026."
+        },
+        {
+          "path": "data/calibration.csv",
+          "line": 3,
+          "quote": "B,0.97,2026-01-12"
+        }
+      ],
+      "numeric_check": null
+    }
+  ],
+  "audit_summary": "Packed corpus spans Markdown documentation and logs, Python code, and CSV data ledgers. The findings above are cross-file contradictions within that packed text; absence of further findings means the packed files agree with themselves, not that the project or its data is correct."
+}

@@ -1,0 +1,139 @@
+{
+  "findings": [
+    {
+      "claim": "The public README says the fleet runs on 3 boxes at about $12/day, while the progress/budget document computes 8 boxes at $1.3248/hour, about $31.80/day.",
+      "severity": "high",
+      "contradiction_type": "readme_vs_ledger_drift",
+      "tic_id": null,
+      "entity_id": null,
+      "citations": [
+        {
+          "path": "goals/project-vultur-exoplanet-hunt/files/evidence-pack/README.md",
+          "line": 9,
+          "quote": "on 3 boxes at ~$12/day."
+        },
+        {
+          "path": "goals/project-vultur-exoplanet-hunt/files/evidence-pack/docs/PROGRESS_AND_BUDGET.md",
+          "line": 41,
+          "quote": "Fleet (8 boxes) | 8 \u00d7 $0.1656 | **$1.3248 / hour**"
+        },
+        {
+          "path": "goals/project-vultur-exoplanet-hunt/files/evidence-pack/docs/PROGRESS_AND_BUDGET.md",
+          "line": 42,
+          "quote": "Fleet per day | $1.3248 \u00d7 24 | **\u2248 $31.80 / day**"
+        }
+      ],
+      "numeric_check": {
+        "ledger_path": "goals/project-vultur-exoplanet-hunt/files/evidence-pack/docs/PROGRESS_AND_BUDGET.md",
+        "field": "fleet_daily_cost",
+        "expected": "31.80"
+      }
+    },
+    {
+      "claim": "The published pipeline code defaults the periodic detection gate to SNR 9.0, but the scale-up plan describes the recalibrated pipeline as using a periodic gate of SNR \u2265 6.0.",
+      "severity": "high",
+      "contradiction_type": "code_vs_docs",
+      "tic_id": null,
+      "entity_id": null,
+      "citations": [
+        {
+          "path": "goals/project-vultur-exoplanet-hunt/files/evidence-pack/code/vultur_pipeline.py",
+          "line": 472,
+          "quote": "--snr-periodic\", type=float, default=9.0"
+        },
+        {
+          "path": "vultur/SCALEUP_PLAN.md",
+          "line": 9,
+          "quote": "periodic gate SNR \u2265 6.0 / SDE \u2265 7.0"
+        }
+      ]
+    },
+    {
+      "claim": "The Skydex entry claims its 24 candidates had no flag in any vetting layer through 2026-12-08, but batch member TIC 89408968 has a SPOC TCE entry in the TCE ledger.",
+      "severity": "medium",
+      "contradiction_type": "clean_vs_flagged",
+      "tic_id": "89408968",
+      "entity_id": "TIC 89408968",
+      "citations": [
+        {
+          "path": "skydex/findings/vultur-tess-candidates.md",
+          "line": 6,
+          "quote": "no flag in any vetting layer applied through 2026-12-08"
+        },
+        {
+          "path": "goals/project-vultur-exoplanet-hunt/files/evidence-pack/data/tce_crossmatch.csv",
+          "line": 3,
+          "quote": "89408968,yes,SPOC,s0036;s0096,13.29420,1833.2"
+        },
+        {
+          "path": "skydex/findings/vultur-tess-candidates.md",
+          "line": 35,
+          "quote": "TIC 89408968"
+        }
+      ]
+    },
+    {
+      "claim": "The Skydex entry says none of the 24 carries a variable identity in Gaia DR4, but its core ledger records TIC 438342844 as Gaia DR4 variability class LPV with a 113 R\u2609 radius.",
+      "severity": "high",
+      "contradiction_type": "clean_vs_flagged",
+      "tic_id": "438342844",
+      "entity_id": "TIC 438342844",
+      "citations": [
+        {
+          "path": "skydex/findings/vultur-tess-candidates.md",
+          "line": 107,
+          "quote": "none carries an EB/SB/variable identity in VSX, SIMBAD, ASAS-SN, the Kostov lists, or Gaia DR4."
+        },
+        {
+          "path": "skydex-work/core24.json",
+          "line": 429,
+          "quote": "\"gaia_dr4_vari_class\": \"LPV\","
+        },
+        {
+          "path": "skydex/findings/vultur-tess-candidates.md",
+          "line": 52,
+          "quote": "TIC 438342844"
+        }
+      ]
+    },
+    {
+      "claim": "README lists TIC 320913313 among the five strongest uncatalogued centroid-clean survivors, while the Gaia DR4 report says the same TIC was already killed.",
+      "severity": "high",
+      "contradiction_type": "status_conflict",
+      "tic_id": "320913313",
+      "entity_id": "TIC 320913313",
+      "citations": [
+        {
+          "path": "goals/project-vultur-exoplanet-hunt/files/evidence-pack/README.md",
+          "line": 31,
+          "quote": "| 320913313 | 2.73 | 3,498 | 112.8 | 1.58 |"
+        },
+        {
+          "path": "goals/project-vultur-exoplanet-hunt/files/evidence-pack/docs/GAIA_DR4.md",
+          "line": 81,
+          "quote": "TIC 320913313 (already killed)"
+        }
+      ]
+    },
+    {
+      "claim": "The ckpt-235 log says ckpt-236 was scheduled for 04:05 WIB, but the ckpt-236 recovery log records that no ckpt-236 cron record ever existed and the run never fired.",
+      "severity": "medium",
+      "contradiction_type": "promised_followup_missing",
+      "tic_id": null,
+      "entity_id": "vultur-rotation-checkpoint-236",
+      "citations": [
+        {
+          "path": "goals/project-vultur-exoplanet-hunt/hidden_files/ckpt235-2026-12-02.md",
+          "line": 68,
+          "quote": "ckpt-236 scheduled (runonce, id vultur-rotation-checkpoint-236, 2026-12-02 04:05:00 WIB"
+        },
+        {
+          "path": "goals/project-vultur-exoplanet-hunt/hidden_files/ckpt236-2026-12-02.md",
+          "line": 6,
+          "quote": "ckpt-235 ran ~03:54 WIB and its log claimed ckpt-236 was scheduled (04:05 WIB), but NO ckpt-236 cron record ever existed"
+        }
+      ]
+    }
+  ],
+  "audit_summary": "Audited the packed evidence corpus only: pipeline code, candidate ledgers, catalogue cross-match layers, public claims, and decision logs. The six findings are cross-file contradictions in cost/fleet claims, detection thresholds, cleanup/status claims, and chain promises; they are not planet discoveries or rejections. This is not a raw-light-curve audit, and the absence of further findings is not proof that any candidate is a planet."
+}

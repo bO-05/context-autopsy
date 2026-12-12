@@ -1,0 +1,356 @@
+# Context Autopsy
+
+Context Autopsy packs a whole project folder into one SubQ Savant
+request and asks the model to find contradictions between files. Every
+finding must cite two different files by path, line number, and verbatim
+quote. A deterministic verifier then re-checks each citation against
+the files on disk. Findings that fail stay in the report, marked
+rejected, with the reason.
+
+The flagship run audited Project VULTUR, a solo scan of NASA's public
+TESS archive: 1,879,371 stars, 751,095 raw transit-like flags, 200 of
+200 shards, and 79 survivors cross-matched against the NASA Exoplanet
+Archive, TOI, SPOC TCEs, SIMBAD, VSX, Kostov, ASAS-SN, Gaia DR4, and
+ephemeris layers. The candidates are candidates. The audit checks
+whether the project's records agree with each other.
+
+**Demo:** https://bo-05.github.io/context-autopsy/ (GitHub Pages copy of
+`docs/index.html`, live once the repo is public and Pages is enabled) ·
+[90-second video](demo/context-autopsy-demo.mp4) ·
+offline flagship replay: `python3 context_autopsy.py --replay`
+
+![Context Autopsy demo: forensic ledger with the final run, 366 files and 3,686,068 prompt tokens](docs/screenshot.png)
+
+The final run packed 366 files into one Savant request:
+3,686,068 prompt tokens, 92 percent of the 4M window, 5 verified
+findings and 1 rejected. The curated register from the earlier passes
+holds 9 verified findings and 4 rejected, each shown with its
+citations and rejection reasons. A second run on an ordinary product
+folder (79 files, 258,473 prompt tokens) returned 4 findings; hand-checking
+found 2 real, including a privacy page naming payment services the
+product docs no longer use, and 2 disclosed or intentional.
+
+## Quickstart: audit your folder
+
+Python 3, standard library only. No install step.
+
+```bash
+export SUBQ_API_KEY=...   # your own key, in your shell only
+python3 context_autopsy.py /path/to/your/folder
+```
+
+That one command packs the folder, sends one streaming request to
+Savant, verifies the findings, and writes `context-autopsy-out/` with
+`manifest.json`, `findings.json`, `verified.json`, and `report.md`.
+The packed corpus text is written only when you pass `--keep-corpus`,
+because it contains your files.
+
+Useful flags:
+
+- `--pack-only` packs and writes the manifest. Nothing is sent. Read
+  the manifest before you send a folder anywhere.
+- `--budget N` sets the estimated-token budget. The default is
+  3,400,000, which leaves headroom under Savant's 4M-token window for
+  the system prompt and the reply.
+- `--mock FILE` verifies a saved findings file offline. No key needed.
+- `--replay` re-verifies the 13-finding flagship register offline
+  from bundled citation excerpts in `evidence/replay-corpus/`.
+  No key, no folder argument. Exit code 0 means replay matches
+  the register: 9 verified, 4 rejected.
+- `--reasoning low|high|max` sets reasoning effort. Low is the
+  default, for reasons recorded under Failure modes below.
+- `--preset vultur` replays the flagship tier selection and prompt.
+  The default preset packs any folder: docs first, then code, then
+  data, then logs.
+
+The packer skips binary files, `.git`, virtualenvs, and dependency
+folders. A filename denylist covers `.env` files, keys, and credential
+files. A content scan for secret patterns aborts the pack before
+anything is sent. The manifest lists every file included, truncated,
+deduped, or excluded, with a reason for each exclusion.
+
+## Try the sample corpus
+
+`examples/sample-corpus/` holds a synthetic 14-file survey folder with
+three planted contradictions. `examples/EXPECTED.md` lists them. The
+answers sit outside the corpus folder, so the model never reads them.
+
+Offline, no key. The mock file holds the three planted findings plus
+one fabricated finding, so the rejection path shows:
+
+```bash
+python3 context_autopsy.py examples/sample-corpus \
+    --mock examples/sample_mock_findings.json
+# packed 14 files; findings: 3 verified, 1 rejected
+```
+
+Live, with a key:
+
+```bash
+python3 context_autopsy.py examples/sample-corpus
+```
+
+The live sample run on 2026-12-10 used 2,664 prompt tokens and 4,026
+completion tokens. It returned 4 verified findings and 0 rejected. The
+model split one planted contradiction into two findings, a threshold
+conflict and a count conflict, and both held up.
+
+## How Savant is used
+
+- One request per run. No retrieval, no chunking, no index.
+  `packer.py` renders each file with a header carrying its path and a
+  line-number prefix on every line, so the model can cite exact lines
+  and the verifier can check them.
+- `prompt.py` gives Savant (`subq-savant-1.4`, OpenAI-compatible
+  `https://api.subq.ai/v1`) a contradiction taxonomy and a JSON
+  findings schema. Each finding needs at least two citations from
+  different files. A contradiction has two sides, and the two sides
+  often sit megabytes apart in the packed corpus. Retrieval over
+  chunks returns one side at a time.
+- `verifier.py` checks that each cited path exists inside the folder,
+  the line exists, the quote matches that line, the citations span at
+  least two files, and any named identifier appears in a cited line.
+  Numeric claims against a CSV ledger get re-read from the ledger.
+- `savant_client.py` streams the response and defaults to reasoning
+  effort low. The key comes from the `SUBQ_API_KEY` environment
+  variable only. It is never written to a file or a log.
+
+## Results: the VULTUR runs, 2026-12-10
+
+| Run | Files | Prompt tokens | Completion | Verifier result |
+| --- | ---: | ---: | ---: | --- |
+| Probe | 84 | 798,192 | 82,460 | 9 verified, 0 rejected |
+| Full corpus | 363 | 2,744,164 | 28,085 | 3 verified, 3 rejected |
+| Second pass, rejections fed back | 363 | 2,744,651 | 78,540 | 4 verified, 0 rejected |
+| Sample corpus, live | 14 | 2,664 | 4,026 | 4 verified, 0 rejected |
+| Final corpus, larger pack | 366 | 3,686,068 | 19,842 | 5 verified, 1 rejected |
+
+After a manual check of every citation, the final register holds 9
+verified findings and 4 rejected. The pattern in the verified set:
+public claims lagged the project's own catalogue layers. The README's
+top uncatalogued survivor, TIC 357911163, is SIMBAD EB* with a Gaia
+ECL classification and an NSS orbit. A Skydex batch described as
+carrying no binary identity in Gaia DR4 contains ECL and NSS-orbit
+members in its own ledger. The register also holds a pre-registered
+confirmation rule the code does not test, an undocumented 20-day cap
+in the period search, and a checkpoint log that denies another
+checkpoint log exists.
+
+The final larger pack held 366 files and 3,686,068 prompt tokens,
+92 percent of the 4M window. It returned five verified findings,
+each checked by hand against the cited lines, including a Skydex
+claim of no vetting-layer flag against a batch member with a SPOC
+TCE entry, and a pipeline SNR gate default of 9.0 against a scale-up
+plan stating 6.0. One finding was rejected on numeric-check form.
+
+Evidence sits in `evidence/`. The findings register, with filters and
+side-by-side citations, sits in `demo/index.html` and works offline.
+
+## Does full context beat retrieval? The ablation
+
+Same corpus, same audit prompt, same verifier, scored against the nine
+curated contradictions. Arm A is the recorded full-context run. Arm B
+retrieved the top BM25 chunks for eight generic contradiction queries
+and audited only those. Arm C kept head lines plus keyword lines per file
+(an extractive summary), then audited the extract. An LLM map-reduce
+summary arm was attempted first. Parallel summary streams stalled,
+one 520k-token chunk returned empty, and sequential chunk times
+varied from 2 to over 10 minutes. The attempt is documented in the
+results file and the extractive arm replaced it. Every request in an arm counts
+toward its totals. Code: `ablation.py`, `ablation_summary.py`.
+Raw results: `evidence/ablation/ablation_results.json`.
+
+| Arm | Prompt tokens | Recall of 9 | Verified / returned | List cost |
+| --- | ---: | ---: | ---: | ---: |
+| A. Full context, one request | 2,744,164 | 2/9 | 2/6 | $0.29 |
+| A repeat, same prompt | 2,744,164 | 2/9 | 11/16 | $0.05 cached |
+| A2. Second pass, rejections fed back | 2,744,651 | 2/9 | 3/4 | $0.31 |
+| B. BM25 retrieval, 301 chunks | 719,399 | 1/9 | 5/6 | $0.08 |
+| B repeat 1, same prompt | 719,399 | 1/9 | 3/5 | $0.08 |
+| B repeat 2, same prompt | 719,399 | 0/9 | 4/7 | $0.01 cached |
+| C. Extractive summary | 1,149,826 | 0/9 | 0/3 | $0.13 |
+
+Repeat runs resent each arm's original saved prompt unchanged and
+were scored with the same code. Completed full-context runs recalled
+2/9 both times. BM25 runs recalled 1/9, 1/9, and 0/9. The ranges do
+not overlap, and the sample is two completed runs against three, so
+read the gap as direction, not proof. One further full-context
+attempt returned an empty stream with no usage and no finish reason;
+it is recorded in `evidence/variance_public.json` as a failure data
+point, and the retry above is the run that completed. Return counts
+also move between runs: full context returned 6 findings once and 16
+once, with 2 and 11 verified. Recall held steady while volume did
+not. Arm A's prompt predates two schema additions (`entity_id`, two
+contradiction types) that arm B's prompt includes; each repeat
+resent its arm's original prompt unchanged, so the A-vs-B comparison
+carries that small prompt-version difference on top of the corpus
+difference.
+
+Read the table with care. One request recalls a slice of the register,
+not all nine. The nine came from probe, full, and second-pass runs
+plus hand curation. Retrieval also returned four verified
+strongest-five binary flags outside the ground-truth set. Keyword-dense
+catalogue flags retrieve well. The contradictions retrieval lost share
+little vocabulary between their two sides: stale shard counts, a code
+threshold against a written rule, a promised README update, a
+checkpoint log denying another log. Those pairs surface when both
+sides sit in one context.
+
+## Planted-contradiction benchmark
+
+`benchmark.py` generates synthetic corpora with 20 planted cross-file
+contradictions at known depths and scores recall with the same
+verifier. Ground truth and scores sit in `benchmark/`.
+
+| Corpus | Prompt tokens | Recall | Early | Middle | Late | Verified / returned |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Planted, explicit statements | 797,107 | 20/20 | 7/7 | 6/6 | 7/7 | 20/20 |
+| Planted, explicit, larger | 2,351,671 | 20/20 | 7/7 | 6/6 | 7/7 | 20/20 |
+| Planted hard, indirect statements | 2,977,537 | 15/20 | 7/7 | 4/6 | 4/7 | 15/19 |
+
+The hard set states each side indirectly: a run roster against a
+disposal certificate, monthly subtotals against a season total, an
+action item against release notes. Recall holds at the front of the
+corpus and drops in the middle and late thirds. That gradient is a
+property of the model at reasoning effort low, recorded here instead
+of hidden. Explicit statements recall perfectly at both sizes, which
+says the ceiling comes from inference load, not from finding text.
+
+## Second corpus: an ordinary product folder
+
+The flagship audit runs on a research corpus. To check the tool on
+the kind of folder most people actually have, the same one-request
+audit ran on an unlaunched consumer product: 79 files covering
+pricing and entitlement docs, a listing pack, a launch checklist,
+promo scripts, prototype screens, and the app code behind them.
+The pack estimated about 294k tokens. The API reported 258,473
+prompt tokens and 18,385 completion tokens, about $0.04 at list
+price and $0 paid inside the free window.
+
+Savant returned 4 findings. The verifier kept 4 and rejected 0.
+Hand-checking each survivor against its cited lines, twice: 2 were
+real disagreements, 2 were disclosed or intentional, 0 were wrong.
+
+- Real, high severity: product docs route checkout through a
+  third-party storefront and membership platform, while the packed
+  privacy page says payments are processed by two named regional
+  payment services (`privacy-page.tsx:25` against
+  `architecture.md:91`). The privacy page names those services
+  twice. It reads as a leftover upstream page against current
+  product docs.
+- Real: a biography record conflicts across files. Birth year 1953
+  against 1954, death age 58 against 59, cause of death stated two
+  ways (`home-page.tsx:874`, `home-page.tsx:911`,
+  `biography-data.ts:23`, `biography-data.ts:77`).
+- Disclosed: a knowledge index advertises 14 x 13 topic pages while
+  the shared content database is empty and detail pages generate 0
+  static routes (`knowledge-page.tsx:46`, `db-analysis.ts:7`). The
+  file header documents the empty database as an open-source
+  placeholder. The index links still lead nowhere in that build.
+- Disclosed: a type comment says a 12-item array is sorted by
+  branch 0-11, while pattern modules document that it starts at
+  branch 2 and must not be indexed positionally (`types.ts:114`,
+  `patterns-module.ts:18`). The module header already warns about
+  the wrong comment by name. The stale comment remains.
+
+The corpus and prompt files stay unpublished because the product is
+unlaunched. Paths above are generic, with no product name or prices.
+The anonymized record, with hand-check labels and notes, sits in
+`evidence/second_corpus_public.json`.
+
+## Architecture
+
+```
+folder ──> packer.py ──> one packed corpus, citation anchors per line
+                              │
+                              v
+                     prompt.py taxonomy + JSON schema
+                              │
+                              v
+              Savant, one streaming request, reasoning low
+                              │
+                              v
+                     findings JSON, two citations each
+                              │
+                              v
+              verifier.py re-checks every citation on disk
+                              │
+                    verified register + rejected list
+```
+
+Applied fixes drafted from the verified register sit in
+`evidence/applied-fixes/`, one diff per public claim, each with the
+exact before text and line references. They are drafts. Publishing
+them is the project owner's call.
+
+
+## Cost
+
+List prices in December 2026: input $0.10 per million tokens, cached
+input $0.01, output $0.50.
+
+- Full VULTUR run: 2,744,164 prompt tokens and 28,085 completion
+  tokens cost about $0.29.
+- The same input served from cache costs about $0.03.
+- Probe plus full run plus second pass together cost under $0.75 at
+  list price. The runs happened inside the free window, so the amount
+  paid was $0.
+
+The report prints the cost for each run from the API usage field.
+
+## Failure modes, recorded from the real runs
+
+- Non-streaming requests die. The first probe sent 798,192 prompt
+  tokens without streaming. The server disconnected after about 4.5
+  minutes and returned nothing. The streamed retry completed. The
+  client streams by default.
+- High reasoning effort ended empty twice. Two streams over the full
+  2.74M-token corpus ran 14 and 30 minutes and closed with no content,
+  no finish reason, and no usage. Reasoning effort low completed the
+  same corpus in about 12 minutes. Low is the default. The client
+  raises a clear error on an empty stream instead of writing an empty
+  report.
+- Token estimates need calibration. The first packer estimated
+  499,979 tokens for the probe corpus. The API counted 798,192 prompt
+  tokens. The estimator under-counted by a factor of 1.597, because
+  numeric CSV ledgers and per-line citation anchors tokenise at about
+  2.25 characters per token. The packer now estimates with
+  `ceil(chars / 2.25)`, and the default budget keeps headroom under
+  the 4M window. A pack sized by the old estimator would have
+  overflowed the window.
+- Identifier fields need exact values. In the first live sample run,
+  the model wrote descriptive phrases into `entity_id`, and the
+  verifier rejected three sound findings because the phrases appeared
+  in no cited line. The prompt now requires an exact identifier copied
+  from a cited line, or null. The rerun returned 4 verified, 0
+  rejected.
+
+## Honest scope
+
+- The flagship corpus is packed evidence: ledgers, catalogue layers,
+  code, reports, and a dated decision log. It holds no raw light
+  curves. Savant cross-references records. Code checks the citations.
+  Neither step measures a transit.
+- Final-shard flags from the completed scan are unvetted. A clean
+  audit would mean the packed records agree with each other. It would
+  not prove any candidate is a planet.
+- The merged flag ledger was truncated to budget, and most per-shard
+  candidate files stayed out. The manifest summary in `evidence/`
+  records the tiers and counts. The full manifest and corpus text stay
+  local, because the decision-log tier holds the project's own
+  checkpoints.
+- A finding can pass the verifier and still be wrong in substance.
+  The verifier checks citations. A person still has to read the claim.
+  The final register was checked by hand, claim by claim.
+
+## Tests
+
+```bash
+python3 -m unittest discover -s tests -v
+```
+
+18 tests cover the packer anchors and budget, truncation marking, the
+secret scan, folder packing, the sample corpus pipeline, entity
+checking, numeric re-reads, and cost math.
+
+Built by Gilang Adam for the SubQ Contextmaxxing Competition.

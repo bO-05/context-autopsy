@@ -1,0 +1,77 @@
+{
+  "findings": [
+    {
+      "claim": "The Skydex entry still reports the scan at 197/200 shards (98.58%) even though README records 200/200 complete; PIPELINE_GAPS explicitly owed a scan-completion update to the entry after shards 197-199 finished, and no later file shows that update landed.",
+      "severity": "high",
+      "contradiction_type": "promised_followup_missing",
+      "tic_id": null,
+      "entity_id": "vultur-tess-candidates",
+      "citations": [
+        {
+          "path": "goals/project-vultur-exoplanet-hunt/files/evidence-pack/docs/PIPELINE_GAPS.md",
+          "line": 74,
+          "quote": "when shards 197\u2013199 finish, vet their flags through the full funnel + every catalogue layer, then update the entry via PR"
+        },
+        {
+          "path": "skydex/findings/vultur-tess-candidates.md",
+          "line": 110,
+          "quote": "the scan stood at 98.58% (1,852,721 stars, 197 of 200 shards) on 2026-12-09, with the final 3 shards still running."
+        },
+        {
+          "path": "goals/project-vultur-exoplanet-hunt/files/evidence-pack/README.md",
+          "line": 9,
+          "quote": "200 of 200 shards complete \u2014 the scan is done"
+        }
+      ]
+    },
+    {
+      "claim": "The Skydex batch says none of the 24 carries an eclipsing-binary, spectroscopic-binary, or variable-star identity in Gaia DR4, but its own Gaia ledger gives TIC 142148228 an NSS two-body orbit, a Gaia DR4 binary solution; the NSS flag is not among the disclosed per-object exceptions.",
+      "severity": "medium",
+      "contradiction_type": "clean_vs_flagged",
+      "tic_id": "142148228",
+      "entity_id": "vultur-tess-candidates",
+      "citations": [
+        {
+          "path": "skydex/findings/vultur-tess-candidates.md",
+          "line": 108,
+          "quote": "none carries an eclipsing-binary, spectroscopic-binary, or variable-star identity in VSX, SIMBAD, ASAS-SN, the Kostov lists, or Gaia DR4."
+        },
+        {
+          "path": "goals/project-vultur-exoplanet-hunt/files/evidence-pack/data/gaia_dr4_crossmatch.csv",
+          "line": 7,
+          "quote": "1.4208,YES,,,,"
+        },
+        {
+          "path": "skydex/findings/vultur-tess-candidates.md",
+          "line": 122,
+          "quote": "TIC 142148228 | periodic"
+        }
+      ]
+    },
+    {
+      "claim": "Skydex calls all 79 carried survivors centroid-clean, but the README reports 57 centroid-clean survivors and the Gaia cross-match doc says the 79 are 40 centroid-clean periodic survivors plus 39 singles survivors; the 39 singles are not centroid-clean by that definition.",
+      "severity": "medium",
+      "contradiction_type": "readme_vs_ledger_drift",
+      "tic_id": null,
+      "entity_id": "vultur-tess-candidates",
+      "citations": [
+        {
+          "path": "skydex/findings/vultur-tess-candidates.md",
+          "line": 63,
+          "quote": "79 centroid-clean survivors carried through every layer (40 periodic + 39 single-transit)"
+        },
+        {
+          "path": "goals/project-vultur-exoplanet-hunt/files/evidence-pack/README.md",
+          "line": 13,
+          "quote": "The 57 centroid-clean survivors, cross-matched"
+        },
+        {
+          "path": "goals/project-vultur-exoplanet-hunt/files/evidence-pack/docs/GAIA_DR4.md",
+          "line": 11,
+          "quote": "79 targets: the 40 uncatalogued periodic survivors (centroid-clean, NOT IN ARCHIVE"
+        }
+      ]
+    }
+  ],
+  "audit_summary": "This audit covers a packed evidence corpus, not raw light curves. The scan flags and catalogue matches are unvetted inputs; a clean result in any layer is not proof that a candidate is a planet. I found three cross-file contradictions: an owed Skydex scan-completion update that has not landed, a Gaia DR4 NSS binary flag for a batch object while the Skydex entry says no Gaia DR4 binary identity is present, and a centroid-clean survivor count that drifts between 57 and 79 across the README, Skydex entry and Gaia note."
+}

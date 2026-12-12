@@ -1,0 +1,53 @@
+{
+  "findings": [
+    {
+      "claim": "README says station K-7 was decommissioned and excluded, but the station ledger lists K-7 as active and included in results.",
+      "severity": "high",
+      "contradiction_type": "status_conflict",
+      "tic_id": null,
+      "entity_id": "K-7",
+      "citations": [
+        {"path": "README.md", "line": 4, "quote": "decommissioned in February 2026 and its data is excluded"},
+        {"path": "data/stations.csv", "line": 8, "quote": "K-7,active,yes"}
+      ],
+      "numeric_check": null
+    },
+    {
+      "claim": "Methods set the acceptance threshold at SNR 8.0, but the detector code accepts events at SNR 5.0.",
+      "severity": "high",
+      "contradiction_type": "code_vs_docs",
+      "tic_id": null,
+      "entity_id": null,
+      "citations": [
+        {"path": "docs/methods.md", "line": 3, "quote": "signal-to-noise ratio reaches 8.0 or higher"},
+        {"path": "code/detect.py", "line": 3, "quote": "SNR_THRESHOLD = 5.0"}
+      ],
+      "numeric_check": null
+    },
+    {
+      "claim": "The 2 March field log promises sensor B recalibration before the April release, but the release notes say calibration constants are unchanged since January 2026.",
+      "severity": "medium",
+      "contradiction_type": "promised_followup_missing",
+      "tic_id": null,
+      "entity_id": null,
+      "citations": [
+        {"path": "logs/2026-03-02-field-log.md", "line": 4, "quote": "sensor B before the April release"},
+        {"path": "docs/release-notes.md", "line": 4, "quote": "Calibration constants are unchanged since January 2026"}
+      ],
+      "numeric_check": null
+    },
+    {
+      "claim": "Fabricated control finding: the survey confirmed a magnitude 9 event in March.",
+      "severity": "low",
+      "contradiction_type": "other",
+      "tic_id": null,
+      "entity_id": null,
+      "citations": [
+        {"path": "README.md", "line": 7, "quote": "magnitude 9 event confirmed"},
+        {"path": "docs/release-notes.md", "line": 3, "quote": "1,240 events"}
+      ],
+      "numeric_check": null
+    }
+  ],
+  "audit_summary": "Mock findings for the synthetic sample corpus: three planted contradictions and one fabricated control."
+}

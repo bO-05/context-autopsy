@@ -1,0 +1,205 @@
+{
+  "audit_summary": "Audited the packed VULTUR evidence corpus (pipeline code, candidate ledgers, catalogue cross-match layers, public claims, decision logs) for cross-file contradictions only. Six findings: four where a survivor is publicly presented as uncatalogued/clean while the project's own catalogue layers or Gaia DR4 flag it as an eclipsing/spectroscopic binary (TIC 305839017, 256162644, 357911163, and the Skydex batch member 456609929), one stale survivor record (TIC 320913313 listed as top-5 while GAIA_DR4.md calls it already killed), and one code-vs-docs mismatch in the pre-registered re-measurement threshold. Honest scope: this is a packed evidence corpus, not raw light curves, and the final-shard flags are unvetted; absence of findings would be a verified-clean result, not proof that any candidate is a planet.",
+  "verified": [
+    {
+      "finding": {
+        "claim": "TIC 357911163 is presented as the top uncatalogued survivor, while SIMBAD classifies the target itself as EB* and Gaia DR4 gives it variability class ECL (0.976) with an NSS two-body orbit.",
+        "severity": "high",
+        "contradiction_type": "clean_vs_flagged",
+        "tic_id": "357911163",
+        "citations": [
+          {
+            "path": "goals/project-vultur-exoplanet-hunt/files/evidence-pack/README.md",
+            "line": 30,
+            "quote": "| 357911163 | 2.39 | 12,448 | 118.3 | 1.32 |"
+          },
+          {
+            "path": "goals/project-vultur-exoplanet-hunt/files/evidence-pack/data/catalog_layers_crossmatch.csv",
+            "line": 48,
+            "quote": "SIMBAD target EB*"
+          },
+          {
+            "path": "goals/project-vultur-exoplanet-hunt/files/evidence-pack/data/gaia_dr4_crossmatch.csv",
+            "line": 48,
+            "quote": "YES,ECL,0.9755071,0.9755071,"
+          }
+        ],
+        "numeric_check": null
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "The Skydex entry states that none of its 24 candidates carries an eclipsing-binary identity in Gaia DR4, but batch member TIC 456609929 has Gaia DR4 variability class ECL (0.952) and RUWE 8.18 - an eclipsing/astrometric-binary flag that is not among the disclosed exceptions.",
+        "severity": "medium",
+        "contradiction_type": "clean_vs_flagged",
+        "tic_id": "456609929",
+        "citations": [
+          {
+            "path": "skydex/findings/vultur-tess-candidates.md",
+            "line": 105,
+            "quote": "none carries an eclipsing-binary, spectroscopic-binary, or variable-star identity in VSX, SIMBAD, ASAS-SN, the Kostov lists, or Gaia DR4."
+          },
+          {
+            "path": "skydex/findings/vultur-tess-candidates.md",
+            "line": 56,
+            "quote": "TIC 456609929"
+          },
+          {
+            "path": "goals/project-vultur-exoplanet-hunt/files/evidence-pack/data/gaia_dr4_crossmatch.csv",
+            "line": 76,
+            "quote": "ECL,0.9522398,0.9522398,"
+          }
+        ],
+        "numeric_check": null
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "The published pre-registered CONFIRMED rule for the single-transit re-measurement requires red-noise SNR >= 5, but the code that assigns the verdict tests snr_fixed >= 5 instead.",
+        "severity": "medium",
+        "contradiction_type": "code_vs_docs",
+        "tic_id": null,
+        "citations": [
+          {
+            "path": "goals/project-vultur-exoplanet-hunt/files/evidence-pack/docs/REMEASUREMENT.md",
+            "line": 18,
+            "quote": "- **CONFIRMED** \u2014 fitted depth \u2265 0.5\u00d7 claimed, red-noise SNR \u2265 5, fixed depth \u2265 0.5\u00d7 claimed"
+          },
+          {
+            "path": "goals/project-vultur-exoplanet-hunt/files/evidence-pack/code/remeasure_singles.py",
+            "line": 360,
+            "quote": "and snr_fixed >= 5"
+          }
+        ],
+        "numeric_check": null
+      },
+      "status": "verified",
+      "reasons": []
+    }
+  ],
+  "rejected": [
+    {
+      "finding": {
+        "claim": "TIC 305839017 is published as one of the five strongest *uncatalogued* centroid-clean survivors, but the project's own catalogue layers identify it as an eclipsing/spectroscopic binary: VSX lists an EA variable with P=3.0088 d (essentially the 3.00956 d transit period) and SIMBAD gives the target otype EB*.",
+        "severity": "high",
+        "contradiction_type": "eb_alias_vs_survivor",
+        "tic_id": "305839017",
+        "citations": [
+          {
+            "path": "goals/project-vultur-exoplanet-hunt/files/evidence-pack/README.md",
+            "line": 34,
+            "quote": "| 305839017 | 3.01 | 13,504 | 90.2 | 1.39 |"
+          },
+          {
+            "path": "goals/project-vultur-exoplanet-hunt/files/evidence-pack/data/catalog_layers_crossmatch.csv",
+            "line": 29,
+            "quote": "VSX target EA P=3.0088; VSX neighbour x1; SIMBAD target EB*"
+          },
+          {
+            "path": "goals/project-vultur-exoplanet-hunt/files/evidence-pack/data/centroid_clean_candidates.csv",
+            "line": 12,
+            "quote": "305839017,263.282044945412,-65.2049175775109,3.009559474268862,13504.1"
+          }
+        ],
+        "numeric_check": {
+          "ledger_path": "data/catalog_layer_vsx.csv",
+          "tic_id": "305839017",
+          "field": "vsx_target_period_d",
+          "expected": "3.0088"
+        }
+      },
+      "status": "rejected",
+      "reasons": [
+        "numeric_check ledger not found: data/catalog_layer_vsx.csv"
+      ]
+    },
+    {
+      "finding": {
+        "claim": "TIC 256162644 is listed among the strongest five uncatalogued survivors, but VSX classifies it as an eclipsing (ED) variable at P=2.706122 d - essentially the 2.70601 d transit period - SIMBAD calls it SB*, and Gaia DR4 gives it variability class ECL (0.997) with an NSS two-body orbit.",
+        "severity": "high",
+        "contradiction_type": "eb_alias_vs_survivor",
+        "tic_id": "256162644",
+        "citations": [
+          {
+            "path": "goals/project-vultur-exoplanet-hunt/files/evidence-pack/README.md",
+            "line": 33,
+            "quote": "| 256162644 | 2.71 | 14,947 | 106.7 | 1.49 |"
+          },
+          {
+            "path": "goals/project-vultur-exoplanet-hunt/files/evidence-pack/data/catalog_layers_crossmatch.csv",
+            "line": 16,
+            "quote": "VSX target ED P=2.706122; SIMBAD target SB*"
+          },
+          {
+            "path": "goals/project-vultur-exoplanet-hunt/files/evidence-pack/data/gaia_dr4_crossmatch.csv",
+            "line": 16,
+            "quote": "YES,ECL,0.99704117,0.99704117,"
+          },
+          {
+            "path": "goals/project-vultur-exoplanet-hunt/files/evidence-pack/data/centroid_clean_candidates.csv",
+            "line": 7,
+            "quote": "256162644,267.129777921507,-79.1822159872424,2.706011338239623,14947.4"
+          }
+        ],
+        "numeric_check": {
+          "ledger_path": "data/catalog_layer_vsx.csv",
+          "tic_id": "256162644",
+          "field": "vsx_target_period_d",
+          "expected": "2.706122"
+        }
+      },
+      "status": "rejected",
+      "reasons": [
+        "numeric_check ledger not found: data/catalog_layer_vsx.csv"
+      ]
+    },
+    {
+      "finding": {
+        "claim": "TIC 320913313 is still listed in the README as the second of the five strongest uncatalogued survivors even though GAIA_DR4.md records it as 'already killed', and the catalogue layers classify it as a VSX EA variable at essentially its measured period plus SIMBAD SB*.",
+        "severity": "medium",
+        "contradiction_type": "duplicate_or_stale_record",
+        "tic_id": "320913313",
+        "citations": [
+          {
+            "path": "goals/project-vultur-exoplanet-hunt/files/evidence-pack/README.md",
+            "line": 31,
+            "quote": "| 320913313 | 2.73 | 3,498 | 112.8 | 1.58 |"
+          },
+          {
+            "path": "goals/project-vultur-exoplanet-hunt/files/evidence-pack/docs/GAIA_DR4.md",
+            "line": 81,
+            "quote": "- **TIC 320913313 (already killed):**"
+          },
+          {
+            "path": "goals/project-vultur-exoplanet-hunt/files/evidence-pack/data/catalog_layers_crossmatch.csv",
+            "line": 35,
+            "quote": "VSX target EA P=2.7342562; SIMBAD target SB*"
+          },
+          {
+            "path": "goals/project-vultur-exoplanet-hunt/files/evidence-pack/data/centroid_clean_candidates.csv",
+            "line": 5,
+            "quote": "320913313,300.280993876554,-55.3117852431075,2.7349473462423126,3498.3"
+          }
+        ],
+        "numeric_check": {
+          "ledger_path": "data/catalog_layer_vsx.csv",
+          "tic_id": "320913313",
+          "field": "vsx_target_period_d",
+          "expected": "2.7342562"
+        }
+      },
+      "status": "rejected",
+      "reasons": [
+        "numeric_check ledger not found: data/catalog_layer_vsx.csv"
+      ]
+    }
+  ],
+  "counts": {
+    "verified": 3,
+    "rejected": 3
+  }
+}

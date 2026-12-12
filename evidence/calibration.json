@@ -1,0 +1,43 @@
+{
+  "probe_est_tokens": 499979,
+  "probe_prompt_tokens": 798192,
+  "probe_completion_tokens": 82460,
+  "probe_reasoning_tokens": 78267,
+  "probe_cached_tokens": 798080,
+  "undercount_ratio": 1.5965,
+  "chars_per_token_ground_truth": 2.259,
+  "estimator_old": "ceil(chars/3.6)",
+  "estimator_new": "ceil(chars/2.25)",
+  "full_budget_calibrated_est_tokens": 3400000,
+  "target": "actual prompt <= ~3.55M, leaving >=300k headroom in 4M window for completion",
+  "probe_duration_min": 20.5,
+  "probe_findings_verified": 9,
+  "probe_findings_rejected": 0,
+  "full_usage": {
+    "prompt_tokens": 2744164,
+    "completion_tokens": 28085,
+    "total_tokens": 2772249,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 25745
+    }
+  },
+  "second_usage": {
+    "prompt_tokens": 2744651,
+    "completion_tokens": 78540,
+    "total_tokens": 2823191,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 77224
+    }
+  },
+  "full_est_tokens": 3046612,
+  "full_files": 363,
+  "full_actual_over_est": 0.9007,
+  "empty_high_reasoning_attempts": 2,
+  "note": "High-reasoning full-corpus streams ended empty twice (14 and 30 min, no finish_reason/usage); reasoning=low completed in ~12 min. Second pass reasoning=low, 78,540 completion tokens."
+}

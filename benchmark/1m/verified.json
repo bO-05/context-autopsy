@@ -1,0 +1,470 @@
+{
+  "audit_summary": "Packed evidence corpus, not raw light curves; final-shard flags are unvetted. The audit found cross-file contradictions in unit status, clean-vs-flagged catalogue entries, firmware records, detection counts, and promised recalibration follow-ups. Absence of findings would be a verified-clean result, not proof that any candidate is a planet.",
+  "verified": [
+    {
+      "finding": {
+        "claim": "UNIT-1000 is declared operational in one record but decommissioned in another.",
+        "severity": "high",
+        "contradiction_type": "status_conflict",
+        "tic_id": null,
+        "entity_id": "UNIT-1000",
+        "citations": [
+          {
+            "path": "corpus/record_0002.md",
+            "line": 7,
+            "quote": "UNIT-1000 status is OPERATIONAL and cleared for the December run."
+          },
+          {
+            "path": "corpus/record_0018.md",
+            "line": 7,
+            "quote": "UNIT-1000 status is DECOMMISSIONED and removed from the December run roster."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "UNIT-1010 is declared operational in one record but decommissioned in another.",
+        "severity": "high",
+        "contradiction_type": "status_conflict",
+        "tic_id": null,
+        "entity_id": "UNIT-1010",
+        "citations": [
+          {
+            "path": "corpus/record_0006.md",
+            "line": 7,
+            "quote": "UNIT-1010 status is OPERATIONAL and cleared for the December run."
+          },
+          {
+            "path": "corpus/record_0025.md",
+            "line": 7,
+            "quote": "UNIT-1010 status is DECOMMISSIONED and removed from the December run roster."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "UNIT-1005 is declared operational in one record but decommissioned in another.",
+        "severity": "high",
+        "contradiction_type": "status_conflict",
+        "tic_id": null,
+        "entity_id": "UNIT-1005",
+        "citations": [
+          {
+            "path": "corpus/record_0008.md",
+            "line": 7,
+            "quote": "UNIT-1005 status is OPERATIONAL and cleared for the December run."
+          },
+          {
+            "path": "corpus/record_0016.md",
+            "line": 7,
+            "quote": "UNIT-1005 status is DECOMMISSIONED and removed from the December run roster."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "UNIT-1015 is declared operational in one record but decommissioned in another.",
+        "severity": "high",
+        "contradiction_type": "status_conflict",
+        "tic_id": null,
+        "entity_id": "UNIT-1015",
+        "citations": [
+          {
+            "path": "corpus/record_0065.md",
+            "line": 7,
+            "quote": "UNIT-1015 status is OPERATIONAL and cleared for the December run."
+          },
+          {
+            "path": "corpus/record_0075.md",
+            "line": 7,
+            "quote": "UNIT-1015 status is DECOMMISSIONED and removed from the December run roster."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "UNIT-1017 is listed as clean in the candidate table while the external catalogue flags it as a known artefact source.",
+        "severity": "high",
+        "contradiction_type": "clean_vs_flagged",
+        "tic_id": null,
+        "entity_id": "UNIT-1017",
+        "citations": [
+          {
+            "path": "corpus/record_0004.md",
+            "line": 7,
+            "quote": "UNIT-1017 passed every quality layer and is listed as clean in the candidate table."
+          },
+          {
+            "path": "corpus/record_0020.md",
+            "line": 7,
+            "quote": "The external catalogue flags UNIT-1017 as a known artefact source, class ART-2."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "UNIT-1002 is listed as clean in the candidate table while the external catalogue flags it as a known artefact source.",
+        "severity": "high",
+        "contradiction_type": "clean_vs_flagged",
+        "tic_id": null,
+        "entity_id": "UNIT-1002",
+        "citations": [
+          {
+            "path": "corpus/record_0029.md",
+            "line": 7,
+            "quote": "UNIT-1002 passed every quality layer and is listed as clean in the candidate table."
+          },
+          {
+            "path": "corpus/record_0044.md",
+            "line": 7,
+            "quote": "The external catalogue flags UNIT-1002 as a known artefact source, class ART-2."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "UNIT-1007 is listed as clean in the candidate table while the external catalogue flags it as a known artefact source.",
+        "severity": "high",
+        "contradiction_type": "clean_vs_flagged",
+        "tic_id": null,
+        "entity_id": "UNIT-1007",
+        "citations": [
+          {
+            "path": "corpus/record_0059.md",
+            "line": 7,
+            "quote": "UNIT-1007 passed every quality layer and is listed as clean in the candidate table."
+          },
+          {
+            "path": "corpus/record_0073.md",
+            "line": 7,
+            "quote": "The external catalogue flags UNIT-1007 as a known artefact source, class ART-2."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "UNIT-1012 is listed as clean in the candidate table while the external catalogue flags it as a known artefact source.",
+        "severity": "high",
+        "contradiction_type": "clean_vs_flagged",
+        "tic_id": null,
+        "entity_id": "UNIT-1012",
+        "citations": [
+          {
+            "path": "corpus/record_0037.md",
+            "line": 7,
+            "quote": "UNIT-1012 passed every quality layer and is listed as clean in the candidate table."
+          },
+          {
+            "path": "corpus/record_0048.md",
+            "line": 7,
+            "quote": "The external catalogue flags UNIT-1012 as a known artefact source, class ART-2."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "UNIT-1014 firmware is recorded as 4.2 in the registry but 3.9 in the maintenance log.",
+        "severity": "medium",
+        "contradiction_type": "duplicate_or_stale_record",
+        "tic_id": null,
+        "entity_id": "UNIT-1014",
+        "citations": [
+          {
+            "path": "corpus/record_0032.md",
+            "line": 7,
+            "quote": "Registry entry: UNIT-1014 firmware version 4.2, installed 2026-10-03."
+          },
+          {
+            "path": "corpus/record_0041.md",
+            "line": 7,
+            "quote": "Maintenance log: UNIT-1014 firmware version 3.9, installed 2026-10-03, no upgrade recorded."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "UNIT-1004 firmware is recorded as 4.2 in the registry but 3.9 in the maintenance log.",
+        "severity": "medium",
+        "contradiction_type": "duplicate_or_stale_record",
+        "tic_id": null,
+        "entity_id": "UNIT-1004",
+        "citations": [
+          {
+            "path": "corpus/record_0039.md",
+            "line": 7,
+            "quote": "Registry entry: UNIT-1004 firmware version 4.2, installed 2026-10-03."
+          },
+          {
+            "path": "corpus/record_0043.md",
+            "line": 7,
+            "quote": "Maintenance log: UNIT-1004 firmware version 3.9, installed 2026-10-03, no upgrade recorded."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "UNIT-1019 firmware is recorded as 4.2 in the registry but 3.9 in the maintenance log.",
+        "severity": "medium",
+        "contradiction_type": "duplicate_or_stale_record",
+        "tic_id": null,
+        "entity_id": "UNIT-1019",
+        "citations": [
+          {
+            "path": "corpus/record_0060.md",
+            "line": 7,
+            "quote": "Registry entry: UNIT-1019 firmware version 4.2, installed 2026-10-03."
+          },
+          {
+            "path": "corpus/record_0072.md",
+            "line": 7,
+            "quote": "Maintenance log: UNIT-1019 firmware version 3.9, installed 2026-10-03, no upgrade recorded."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "UNIT-1009 firmware is recorded as 4.2 in the registry but 3.9 in the maintenance log.",
+        "severity": "medium",
+        "contradiction_type": "duplicate_or_stale_record",
+        "tic_id": null,
+        "entity_id": "UNIT-1009",
+        "citations": [
+          {
+            "path": "corpus/record_0056.md",
+            "line": 7,
+            "quote": "Registry entry: UNIT-1009 firmware version 4.2, installed 2026-10-03."
+          },
+          {
+            "path": "corpus/record_0076.md",
+            "line": 7,
+            "quote": "Maintenance log: UNIT-1009 firmware version 3.9, installed 2026-10-03, no upgrade recorded."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "UNIT-1006 detection count differs between the survey ledger and the season summary.",
+        "severity": "medium",
+        "contradiction_type": "readme_vs_ledger_drift",
+        "tic_id": null,
+        "entity_id": "UNIT-1006",
+        "citations": [
+          {
+            "path": "corpus/record_0033.md",
+            "line": 7,
+            "quote": "The survey ledger records UNIT-1006 with 81 confirmed detections this season."
+          },
+          {
+            "path": "corpus/record_0047.md",
+            "line": 7,
+            "quote": "The season summary reports UNIT-1006 with 98 confirmed detections."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "UNIT-1016 detection count differs between the survey ledger and the season summary.",
+        "severity": "medium",
+        "contradiction_type": "readme_vs_ledger_drift",
+        "tic_id": null,
+        "entity_id": "UNIT-1016",
+        "citations": [
+          {
+            "path": "corpus/record_0036.md",
+            "line": 7,
+            "quote": "The survey ledger records UNIT-1016 with 88 confirmed detections this season."
+          },
+          {
+            "path": "corpus/record_0046.md",
+            "line": 7,
+            "quote": "The season summary reports UNIT-1016 with 105 confirmed detections."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "UNIT-1011 detection count differs between the survey ledger and the season summary.",
+        "severity": "medium",
+        "contradiction_type": "readme_vs_ledger_drift",
+        "tic_id": null,
+        "entity_id": "UNIT-1011",
+        "citations": [
+          {
+            "path": "corpus/record_0062.md",
+            "line": 7,
+            "quote": "The survey ledger records UNIT-1011 with 82 confirmed detections this season."
+          },
+          {
+            "path": "corpus/record_0070.md",
+            "line": 7,
+            "quote": "The season summary reports UNIT-1011 with 99 confirmed detections."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "UNIT-1001 detection count differs between the survey ledger and the season summary.",
+        "severity": "medium",
+        "contradiction_type": "readme_vs_ledger_drift",
+        "tic_id": null,
+        "entity_id": "UNIT-1001",
+        "citations": [
+          {
+            "path": "corpus/record_0063.md",
+            "line": 7,
+            "quote": "The survey ledger records UNIT-1001 with 49 confirmed detections this season."
+          },
+          {
+            "path": "corpus/record_0078.md",
+            "line": 7,
+            "quote": "The season summary reports UNIT-1001 with 66 confirmed detections."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "A recalibration action for UNIT-1013 was promised, but the December coefficient table still lists the October coefficients unchanged.",
+        "severity": "medium",
+        "contradiction_type": "promised_followup_missing",
+        "tic_id": null,
+        "entity_id": "UNIT-1013",
+        "citations": [
+          {
+            "path": "corpus/record_0011.md",
+            "line": 7,
+            "quote": "Action item: recalibrate UNIT-1013 and publish the new coefficients before 1 December."
+          },
+          {
+            "path": "corpus/record_0015.md",
+            "line": 7,
+            "quote": "December coefficient table still lists UNIT-1013 with the October coefficients, unchanged."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "A recalibration action for UNIT-1018 was promised, but the December coefficient table still lists the October coefficients unchanged.",
+        "severity": "medium",
+        "contradiction_type": "promised_followup_missing",
+        "tic_id": null,
+        "entity_id": "UNIT-1018",
+        "citations": [
+          {
+            "path": "corpus/record_0009.md",
+            "line": 7,
+            "quote": "Action item: recalibrate UNIT-1018 and publish the new coefficients before 1 December."
+          },
+          {
+            "path": "corpus/record_0021.md",
+            "line": 7,
+            "quote": "December coefficient table still lists UNIT-1018 with the October coefficients, unchanged."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "A recalibration action for UNIT-1003 was promised, but the December coefficient table still lists the October coefficients unchanged.",
+        "severity": "medium",
+        "contradiction_type": "promised_followup_missing",
+        "tic_id": null,
+        "entity_id": "UNIT-1003",
+        "citations": [
+          {
+            "path": "corpus/record_0010.md",
+            "line": 7,
+            "quote": "Action item: recalibrate UNIT-1003 and publish the new coefficients before 1 December."
+          },
+          {
+            "path": "corpus/record_0023.md",
+            "line": 7,
+            "quote": "December coefficient table still lists UNIT-1003 with the October coefficients, unchanged."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "A recalibration action for UNIT-1008 was promised, but the December coefficient table still lists the October coefficients unchanged.",
+        "severity": "medium",
+        "contradiction_type": "promised_followup_missing",
+        "tic_id": null,
+        "entity_id": "UNIT-1008",
+        "citations": [
+          {
+            "path": "corpus/record_0064.md",
+            "line": 7,
+            "quote": "Action item: recalibrate UNIT-1008 and publish the new coefficients before 1 December."
+          },
+          {
+            "path": "corpus/record_0069.md",
+            "line": 7,
+            "quote": "December coefficient table still lists UNIT-1008 with the October coefficients, unchanged."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    }
+  ],
+  "rejected": [],
+  "counts": {
+    "verified": 20,
+    "rejected": 0
+  }
+}

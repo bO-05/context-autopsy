@@ -1,0 +1,214 @@
+{
+  "method": {
+    "reasoning": "low",
+    "streaming": true,
+    "ground_truth_n": 9,
+    "scoring": "ablation.score unchanged (citation-overlap recall of 9 curated contradictions)",
+    "prompts": "each repeat resent its arm original saved system/user prompts unchanged",
+    "prompt_version_note": "Arm A prompt predates entity_id field and status_conflict/number_drift types present in arm B prompt"
+  },
+  "originals": {
+    "B": {
+      "arm": "B",
+      "tag": "B_original",
+      "status": "ok",
+      "usage": {
+        "prompt_tokens": 719399,
+        "completion_tokens": 12837,
+        "total_tokens": 732236,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 10881
+        }
+      },
+      "findings_total": 6,
+      "verified": 5,
+      "rejected": 1,
+      "precision_verified_over_total": 0.8333333333333334,
+      "recall_hits": 1,
+      "recall_of_9": 0.1111111111111111,
+      "recalled_mask": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "cost_usd_list": 0.0784
+    },
+    "A": {
+      "arm": "A",
+      "tag": "A_original",
+      "status": "ok",
+      "usage": {
+        "prompt_tokens": 2744164,
+        "completion_tokens": 28085,
+        "total_tokens": 2772249,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 25745
+        }
+      },
+      "findings_total": 6,
+      "verified": 2,
+      "rejected": 4,
+      "precision_verified_over_total": 0.3333333333333333,
+      "recall_hits": 2,
+      "recall_of_9": 0.2222222222222222,
+      "recalled_mask": [
+        true,
+        false,
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "cost_usd_list": 0.2885
+    }
+  },
+  "repeats": [
+    {
+      "arm": "B",
+      "tag": "B_repeat1",
+      "status": "ok",
+      "wall_s": 216.3,
+      "model": "subq-savant-1.4",
+      "usage": {
+        "prompt_tokens": 719399,
+        "completion_tokens": 11901,
+        "total_tokens": 731300,
+        "prompt_tokens_details": {
+          "cached_tokens": 0
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 10283
+        }
+      },
+      "finish_reasons": [
+        "stop"
+      ],
+      "content_chars": 5521,
+      "findings_total": 5,
+      "verified": 3,
+      "rejected": 2,
+      "precision_verified_over_total": 0.6,
+      "recall_hits": 1,
+      "recall_of_9": 0.1111111111111111,
+      "recalled_mask": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "cost_usd_list": 0.0779
+    },
+    {
+      "arm": "B",
+      "tag": "B_repeat2",
+      "status": "ok",
+      "wall_s": 258.3,
+      "model": "subq-savant-1.4",
+      "usage": {
+        "prompt_tokens": 719399,
+        "completion_tokens": 15374,
+        "total_tokens": 734773,
+        "prompt_tokens_details": {
+          "cached_tokens": 719360
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 13438
+        }
+      },
+      "finish_reasons": [
+        "stop"
+      ],
+      "content_chars": 6625,
+      "findings_total": 7,
+      "verified": 4,
+      "rejected": 3,
+      "precision_verified_over_total": 0.5714285714285714,
+      "recall_hits": 0,
+      "recall_of_9": 0.0,
+      "recalled_mask": [
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false
+      ],
+      "cost_usd_list": 0.0149
+    },
+    {
+      "arm": "A",
+      "tag": "A_repeat1",
+      "status": "failed",
+      "failure": "empty content (stream ended, usage null, no finish_reason)",
+      "model": "subq-savant-1.4",
+      "usage": null,
+      "finish_reasons": [],
+      "content_chars": 0
+    },
+    {
+      "arm": "A",
+      "tag": "A_repeat2",
+      "status": "ok",
+      "wall_s": 325.3,
+      "model": "subq-savant-1.4",
+      "usage": {
+        "prompt_tokens": 2744164,
+        "completion_tokens": 35356,
+        "total_tokens": 2779520,
+        "prompt_tokens_details": {
+          "cached_tokens": 2744064
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 30519
+        }
+      },
+      "finish_reasons": [
+        "stop"
+      ],
+      "content_chars": 16424,
+      "findings_total": 16,
+      "verified": 11,
+      "rejected": 5,
+      "precision_verified_over_total": 0.6875,
+      "recall_hits": 2,
+      "recall_of_9": 0.2222222222222222,
+      "recalled_mask": [
+        true,
+        false,
+        false,
+        false,
+        false,
+        false,
+        false,
+        true,
+        false
+      ],
+      "cost_usd_list": 0.0451
+    }
+  ],
+  "credit_spend_usd_paid": 0,
+  "note": "List costs use API usage; repeat runs with cached prompt tokens cost less at list price. Runs sat inside the free window through 2026-12-13, so amount paid was $0."
+}

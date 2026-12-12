@@ -1,0 +1,70 @@
+{
+  "corpus": "unlaunched consumer product folder (anonymized): pricing and entitlement docs, listing pack, launch checklist, promo scripts, prototype screens, app code",
+  "files": 79,
+  "est_tokens": 294273,
+  "prompt_tokens": 258473,
+  "completion_tokens": 18385,
+  "cached_tokens": 0,
+  "list_cost_usd": 0.035,
+  "paid_usd": 0,
+  "counts": {
+    "returned": 4,
+    "verified": 4,
+    "rejected": 0
+  },
+  "hand_check": {
+    "real": 2,
+    "disclosed_or_intentional": 2,
+    "false": 0
+  },
+  "findings": [
+    {
+      "label": "real",
+      "severity": "high",
+      "type": "code_vs_docs",
+      "claim": "Product docs route checkout through a third-party storefront and membership platform, while the packed privacy page says payments are processed by two named regional payment services.",
+      "citations": [
+        "privacy-page.tsx:25",
+        "architecture.md:91"
+      ],
+      "hand_check_note": "Both lines read in context twice. Privacy page names the regional services twice (lines 25 and 39); architecture doc names the storefront platform as checkout and membership system. A leftover upstream privacy page against current product docs."
+    },
+    {
+      "label": "disclosed_or_intentional",
+      "severity": "medium",
+      "type": "number_drift",
+      "claim": "Knowledge index advertises 14 x 13 topic pages, while the shared content database is empty and detail pages generate 0 static routes.",
+      "citations": [
+        "knowledge-page.tsx:46",
+        "db-analysis.ts:7"
+      ],
+      "hand_check_note": "The empty database is documented in the file header as an open-source placeholder, with the full content held out of the open release. Disclosed in code, still a dead end for a reader who follows the index links."
+    },
+    {
+      "label": "real",
+      "severity": "medium",
+      "type": "duplicate_or_stale_record",
+      "claim": "A biography record conflicts across files: birth year 1953 vs 1954, death age 58 vs 59, cause of death stated two ways.",
+      "citations": [
+        "home-page.tsx:874",
+        "home-page.tsx:911",
+        "biography-data.ts:23",
+        "biography-data.ts:77"
+      ],
+      "hand_check_note": "Header on the home page says 1953; the same page body and the biography data file say 1954. Death age and cause differ between page body and data file. Read in context twice."
+    },
+    {
+      "label": "disclosed_or_intentional",
+      "severity": "medium",
+      "type": "code_vs_docs",
+      "claim": "A type comment says a 12-item array is sorted by branch 0-11, while pattern modules document it starts at branch 2 and must not be indexed positionally.",
+      "citations": [
+        "types.ts:114",
+        "patterns-module.ts:18",
+        "patterns-module.ts:19"
+      ],
+      "hand_check_note": "The pattern module header already warns about the wrong comment by name. Known trap, documented; the stale comment remains."
+    }
+  ],
+  "privacy": "Corpus and prompt files are not published. Paths above are generic. No product name or prices in this record."
+}

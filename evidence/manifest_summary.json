@@ -1,0 +1,33 @@
+{
+  "budget_tokens": 3050000,
+  "est_tokens_used": 3046612,
+  "files_included": 363,
+  "files_excluded": 213,
+  "tiers": {
+    "evidence-core": {
+      "files": 25,
+      "est_tokens": 106773
+    },
+    "pipeline-code": {
+      "files": 24,
+      "est_tokens": 126776
+    },
+    "reports": {
+      "files": 9,
+      "est_tokens": 28582
+    },
+    "decision-log": {
+      "files": 295,
+      "est_tokens": 1852793
+    },
+    "flag-ledger": {
+      "files": 9,
+      "est_tokens": 833080
+    },
+    "catalogues": {
+      "files": 1,
+      "est_tokens": 98608
+    }
+  },
+  "note": "Summary only. Full manifest and corpus text stay local: the decision-log tier is the project's own checkpoints."
+}

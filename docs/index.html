@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Context Autopsy: one prompt, machine-checked</title>
+<style>
+:root{--paper:#f4ecd9;--ink:#1a1710;--faded:#5c5546;--rule:#c9bc9c;
+--vermillion:#b33a1f;--green:#2e5d3a;--red:#8a3324}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);
+font-family:-apple-system,'Segoe UI',Helvetica,Arial,sans-serif;
+line-height:1.55}
+main{max-width:920px;margin:0 auto;padding:32px 20px 64px}
+header.plate{border:3px double var(--ink);padding:24px 28px;text-align:center}
+header.plate .kicker{letter-spacing:.35em;font-size:12px;color:var(--faded);
+text-transform:uppercase}
+h1{font-family:Georgia,'Times New Roman',serif;font-size:clamp(34px,7vw,56px);
+margin:8px 0 4px;font-weight:600}
+.sub{font-family:Georgia,serif;font-style:italic;color:var(--faded);margin:0}
+h2{font-family:Georgia,serif;font-size:24px;border-bottom:2px solid var(--ink);
+padding-bottom:6px;margin:44px 0 16px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+td,th{padding:7px 8px;border-bottom:1px solid var(--rule);text-align:left;
+vertical-align:top}
+td.num,th.num{text-align:right;font-family:ui-monospace,Menlo,Consolas,monospace}
+.tablewrap{overflow-x:auto}
+.filters{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:end;
+border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);
+padding:14px 2px;margin:18px 0 4px}
+.filters label{display:block;font-size:12px;letter-spacing:.12em;
+text-transform:uppercase;color:var(--faded);margin-bottom:4px}
+select{min-height:44px;font-size:15px;background:var(--paper);color:var(--ink);
+border:1.5px solid var(--ink);padding:6px 10px;border-radius:0}
+select:focus-visible,button:focus-visible{outline:3px solid var(--vermillion);
+outline-offset:2px}
+.shown{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;
+color:var(--faded);margin:0 0 2px}
+.entry{position:relative;border-bottom:1px solid var(--rule);
+padding:20px 4px 16px}
+.entry[hidden]{display:none}
+.entry-meta{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;
+color:var(--faded);text-transform:uppercase;letter-spacing:.08em;margin:0 0 6px;
+padding-right:120px}
+.claim{font-size:17px;margin:0 0 8px;max-width:68ch}
+.tic{color:var(--vermillion);font-weight:700}
+.stamp{position:absolute;top:14px;right:2px;transform:rotate(6deg);
+border:2.5px solid currentColor;padding:2px 10px;font-weight:800;
+letter-spacing:.18em;font-size:13px;opacity:.85;pointer-events:none}
+.stamp.ok{color:var(--green)} .stamp.bad{color:var(--red)}
+button.toggle{min-height:44px;background:none;border:none;padding:8px 2px;
+color:var(--vermillion);font-weight:700;font-size:15px;cursor:pointer;
+text-decoration:underline;text-underline-offset:3px}
+.cites{display:grid;grid-template-columns:1fr 1fr;gap:0 28px;margin:6px 0 4px}
+.cites[hidden]{display:none}
+.cite{border-left:3px solid var(--rule);padding:4px 0 4px 14px;margin:8px 0}
+.cite-side{font-size:11px;letter-spacing:.18em;text-transform:uppercase;
+color:var(--faded);margin:0}
+.cite-path{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;
+word-break:break-all;margin:2px 0}
+blockquote{margin:4px 0;font-family:Georgia,serif;font-style:italic;
+color:#33301f}
+.reasons{color:var(--red)}
+pre{background:#efe4c8;border:1px solid var(--rule);padding:14px 16px;
+overflow-x:auto;font-family:ui-monospace,Menlo,Consolas,monospace;
+font-size:14px;line-height:1.6}
+code{font-family:ui-monospace,Menlo,Consolas,monospace}
+.scope{border:1.5px solid var(--ink);padding:16px 20px;margin-top:36px;
+font-size:15px}
+footer{margin-top:40px;color:var(--faded);font-size:14px;
+border-top:1px solid var(--rule);padding-top:16px}
+@media (max-width:640px){.cites{grid-template-columns:1fr}
+.entry-meta{padding-right:0} .stamp{position:static;display:inline-block;
+margin-bottom:8px}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style></head><body><main>
+<header class="plate">
+<p class="kicker">Forensic audit &middot; one request &middot; no RAG</p>
+<h1>Context Autopsy</h1>
+<p class="sub">An entire exoplanet hunt in one SubQ Savant prompt,
+then every claim machine-checked.</p>
+</header>
+
+<h2>The ledger</h2>
+<div class="tablewrap"><table><tr><td>Stars scanned (VULTUR)</td><td class='num'>1,879,371</td></tr><tr><td>Raw transit-like flags</td><td class='num'>751,095</td></tr><tr><td>Survivors audited</td><td class='num'>79</td></tr><tr><td>Files in one prompt, final run</td><td class='num'>366</td></tr><tr><td>Actual prompt tokens, final run</td><td class='num'>3,686,068</td></tr><tr><td>Earlier full run, files / prompt tokens</td><td class='num'>363 / 2,744,164</td></tr><tr><td>Earlier second pass, prompt tokens</td><td class='num'>2,744,651</td></tr><tr><td>Register findings verified</td><td class='num'>9</td></tr><tr><td>Register findings rejected</td><td class='num'>4</td></tr><tr><td>Earlier full-run cost at list price</td><td class='num'>about $0.29</td></tr><tr><td>Same run, fully cached input</td><td class='num'>about $0.03</td></tr></table></div>
+<p>Final run: 366 files, 3,686,068 prompt tokens in one request, 5 verified / 1 rejected. The 9 verified / 4 rejected register below comes from the earlier passes. Three Savant passes over the packed VULTUR evidence corpus (probe 798,192 prompt tokens; full corpus 2,744,164; second pass 2,744,651), every finding citation-checked by a deterministic verifier and then manually spot-checked. Nine findings survive both gates. The pattern: public claims (README strongest-five table, Skydex 24-candidate entry) lag the project&#x27;s own catalogue layers, which flag several presented survivors as eclipsing/spectroscopic binaries in VSX, SIMBAD, or Gaia DR4. Candidates, not discoveries; packed evidence corpus, not raw light curves; final-shard flags unvetted.</p>
+
+<h2>Runs on record</h2>
+<div class="tablewrap"><table>
+<tr><th>Run</th><th class="num">Files</th><th class="num">Prompt tokens</th>
+<th class="num">Completion</th><th>Verifier result</th></tr>
+<tr><td>Probe</td><td class='num'>84</td><td class='num'>798,192</td><td class='num'>82,460</td><td>9 verified / 0 rejected</td></tr><tr><td>Full corpus</td><td class='num'>363</td><td class='num'>2,744,164</td><td class='num'>28,085</td><td>3 verified / 3 rejected</td></tr><tr><td>Second pass, rejections fed back</td><td class='num'>363</td><td class='num'>2,744,651</td><td class='num'>78,540</td><td>4 verified / 0 rejected</td></tr><tr><td>Final corpus, larger pack</td><td class='num'>366</td><td class='num'>3,686,068</td><td class='num'>19,842</td><td>5 verified / 1 rejected</td></tr><tr><td>Sample corpus, live</td><td class='num'>14</td><td class='num'>2,664</td><td class='num'>4,026</td><td>4 verified / 0 rejected</td></tr></table></div>
+<p>Two high-reasoning streams over the full corpus ended empty, at 14 and
+30 minutes. The completed runs used streaming with reasoning effort low.
+A non-streaming probe request was disconnected after about 4.5 minutes.
+The client defaults record both lessons.</p>
+
+
+<h2>Does full context beat retrieval?</h2>
+<p>Same corpus, same audit prompt, same verifier. Ground truth is the
+nine curated contradictions in the register below. Arm B retrieved the
+top BM25 chunks for eight generic contradiction queries. Arm C kept head lines plus keyword lines per file, then audited the extract. Every
+request in each arm counts toward its token and cost totals.</p>
+<svg viewBox="0 0 760 132" width="100%" role="img" aria-label="Ablation recall of 9 known contradictions" style="max-width:760px;display:block;margin:8px 0"><text x="0" y="27" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">A full context, one request</text><rect x="250" y="12" width="84" height="18" fill="#b33a1f" opacity="0.85"/><text x="342" y="27" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">2/9 recall</text><text x="0" y="61" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">B BM25 retrieval, top chunks</text><rect x="250" y="46" width="42" height="18" fill="#b33a1f" opacity="0.85"/><text x="300" y="61" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">1/9 recall</text><text x="0" y="95" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">C extractive summary</text><rect x="250" y="80" width="0" height="18" fill="#b33a1f" opacity="0.85"/><text x="258" y="95" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">0/9 recall</text></svg>
+<div class="tablewrap"><table>
+<tr><th>Arm</th><th class="num">Prompt tokens</th><th class="num">Recall</th>
+<th class="num">Verified / returned</th><th class="num">List cost</th></tr>
+<tr><td>A full context, one request</td><td class='num'>2,744,164</td><td class='num'>2/9</td><td class='num'>2/6</td><td class='num'>$0.29</td></tr><tr><td>B BM25 retrieval, top chunks</td><td class='num'>719,399</td><td class='num'>1/9</td><td class='num'>5/6</td><td class='num'>$0.08</td></tr><tr><td>C extractive summary</td><td class='num'>1,149,826</td><td class='num'>0/9</td><td class='num'>0/3</td><td class='num'>$0.13</td></tr></table></div>
+<p>Retrieval also returned four verified strongest-five binary flags
+outside the ground-truth set. Keyword-dense catalogue flags retrieve
+well. Contradictions whose two sides share little vocabulary, such as
+stale counts, code thresholds, and promised follow-ups, are where
+retrieval lost them.</p>
+<p>Repeat runs resent each arm's original saved prompt unchanged.
+Completed full-context runs recalled 2/9 both times. BM25 runs
+recalled 1/9, 1/9, and 0/9. The ranges do not overlap, and the
+sample is two completed runs against three, so read the gap as
+direction, not proof. One full-context attempt returned an empty
+stream and is recorded below as a failure. Arm A's prompt predates
+two schema additions (entity_id, two contradiction types) that arm
+B's prompt includes.</p>
+<div class="tablewrap"><table>
+<tr><th>Repeat run</th><th class="num">Prompt tokens</th><th class="num">Recall</th>
+<th class="num">Verified / returned</th><th class="num">List cost</th></tr>
+<tr><td>A full context, original</td><td class='num'>2,744,164</td><td class='num'>2/9</td><td class='num'>2/6</td><td class='num'>$0.29</td></tr><tr><td>B BM25 retrieval, original</td><td class='num'>719,399</td><td class='num'>1/9</td><td class='num'>5/6</td><td class='num'>$0.08</td></tr><tr><td>B BM25 retrieval, repeat 1</td><td class='num'>719,399</td><td class='num'>1/9</td><td class='num'>3/5</td><td class='num'>$0.08</td></tr><tr><td>B BM25 retrieval, repeat 2</td><td class='num'>719,399</td><td class='num'>0/9</td><td class='num'>4/7</td><td class='num'>$0.01</td></tr><tr><td>A full context, repeat 1 (empty stream)</td><td class='num'>no usage</td><td class='num'>failed</td><td class='num'>0/0</td><td class='num'>$0.00</td></tr><tr><td>A full context, repeat 2</td><td class='num'>2,744,164</td><td class='num'>2/9</td><td class='num'>11/16</td><td class='num'>$0.05</td></tr></table></div>
+
+<h2>Second corpus: an ordinary product folder</h2>
+<p>The same one-request audit on an unlaunched consumer product:
+79 files, 258,473
+prompt tokens, about $0.04 at list
+price and $0 paid inside the free window. Savant returned
+4 findings; the verifier kept 4
+and rejected 0. Hand-checking each survivor against
+its cited lines, twice: 2 real,
+2 disclosed or intentional,
+0 wrong. Paths are generic because the product is
+unlaunched; the corpus itself stays unpublished.</p>
+<div class="tablewrap"><table>
+<tr><th>Hand-check label</th><th>Finding</th><th>Citations</th></tr>
+<tr><td>real</td><td>Product docs route checkout through a third-party storefront and membership platform, while the packed privacy page says payments are processed by two named regional payment services.</td><td>privacy-page.tsx:25, architecture.md:91</td></tr><tr><td>disclosed or intentional</td><td>Knowledge index advertises 14 x 13 topic pages, while the shared content database is empty and detail pages generate 0 static routes.</td><td>knowledge-page.tsx:46, db-analysis.ts:7</td></tr><tr><td>real</td><td>A biography record conflicts across files: birth year 1953 vs 1954, death age 58 vs 59, cause of death stated two ways.</td><td>home-page.tsx:874, home-page.tsx:911, biography-data.ts:23, biography-data.ts:77</td></tr><tr><td>disclosed or intentional</td><td>A type comment says a 12-item array is sorted by branch 0-11, while pattern modules document it starts at branch 2 and must not be indexed positionally.</td><td>types.ts:114, patterns-module.ts:18, patterns-module.ts:19</td></tr></table></div>
+
+
+<h2>Planted-contradiction benchmark</h2>
+<p>Twenty contradictions planted at known depths in synthetic corpora,
+scored by the same verifier. The hard set states each side indirectly:
+rosters against disposal certificates, subtotals against totals, action
+items against release notes.</p>
+<svg viewBox="0 0 760 132" width="100%" role="img" aria-label="Planted benchmark recall of 20" style="max-width:760px;display:block;margin:8px 0"><text x="0" y="27" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">Planted, 0.80M tokens</text><rect x="250" y="12" width="380" height="18" fill="#b33a1f" opacity="0.85"/><text x="638" y="27" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">20/20 recalled</text><text x="0" y="61" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">Planted, 2.35M tokens</text><rect x="250" y="46" width="380" height="18" fill="#b33a1f" opacity="0.85"/><text x="638" y="61" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">20/20 recalled</text><text x="0" y="95" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">Planted hard, 2.98M tokens</text><rect x="250" y="80" width="285" height="18" fill="#b33a1f" opacity="0.85"/><text x="543" y="95" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">15/20 recalled</text></svg>
+<div class="tablewrap"><table>
+<tr><th>Corpus</th><th class="num">Prompt tokens</th><th class="num">Recall</th>
+<th>Recall by depth</th><th class="num">Verified / returned</th></tr>
+<tr><td>Planted, 0.80M tokens</td><td class='num'>797,107</td><td class='num'>20/20</td><td>early 7/7 · late 7/7 · middle 6/6</td><td class='num'>20/20</td></tr><tr><td>Planted, 2.35M tokens</td><td class='num'>2,351,671</td><td class='num'>20/20</td><td>early 7/7 · late 7/7 · middle 6/6</td><td class='num'>20/20</td></tr><tr><td>Planted hard, 2.98M tokens</td><td class='num'>2,977,537</td><td class='num'>15/20</td><td>early 7/7 · late 4/7 · middle 4/6</td><td class='num'>15/19</td></tr></table></div>
+
+<h2>Corpus by tier</h2>
+<div class="tablewrap"><table><tr><th>Tier</th><th class="num">Files</th>
+<th class="num">Est. tokens</th></tr><tr><td>evidence-core</td><td class='num'>25</td><td class='num'>106,773</td></tr><tr><td>pipeline-code</td><td class='num'>24</td><td class='num'>126,776</td></tr><tr><td>reports</td><td class='num'>9</td><td class='num'>28,582</td></tr><tr><td>decision-log</td><td class='num'>295</td><td class='num'>1,852,793</td></tr><tr><td>flag-ledger</td><td class='num'>9</td><td class='num'>833,080</td></tr><tr><td>catalogues</td><td class='num'>1</td><td class='num'>98,608</td></tr></table></div>
+
+<h2>Findings register</h2>
+<div class="filters" role="group" aria-label="Filter findings">
+<div><label for="f-status">Status</label>
+<select id="f-status"><option value="">Verified and rejected</option>
+<option value="verified">Verified only</option>
+<option value="rejected">Rejected only</option></select></div>
+<div><label for="f-type">Type</label>
+<select id="f-type"><option value="">All types</option><option value="clean_vs_flagged">clean_vs_flagged</option><option value="code_vs_docs">code_vs_docs</option><option value="duplicate_or_stale_record">duplicate_or_stale_record</option><option value="eb_alias_vs_survivor">eb_alias_vs_survivor</option><option value="promised_followup_missing">promised_followup_missing</option><option value="readme_vs_ledger_drift">readme_vs_ledger_drift</option></select></div>
+<div><label for="f-severity">Severity</label>
+<select id="f-severity"><option value="">All severities</option>
+<option value="high">High</option><option value="medium">Medium</option>
+<option value="low">Low</option></select></div>
+<p class="shown" id="shown" aria-live="polite"></p>
+</div>
+
+<h2>Verified findings (9)</h2>
+
+<article class="entry" data-status="verified"
+  data-type="clean_vs_flagged"
+  data-severity="high">
+  <div class="stamp ok" aria-hidden="true">VERIFIED</div>
+  <p class="entry-meta">No. 1 &middot; clean_vs_flagged
+     &middot; severity high <span class="tic">TIC 357911163</span></p>
+  <p class="claim">TIC 357911163 is presented as the top uncatalogued survivor, while SIMBAD classifies the target itself as EB* and Gaia DR4 gives it variability class ECL (0.976) with an NSS two-body orbit.</p>
+  
+  <button type="button" class="toggle" aria-expanded="false"
+    aria-controls="cites-verified-1">Read both citations</button>
+  <div class="cites" id="cites-verified-1" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path">goals/project-vultur-exoplanet-hunt/files/evidence-pack/README.md:30</p><blockquote>&ldquo;| 357911163 | 2.39 | 12,448 | 118.3 | 1.32 |&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path">goals/project-vultur-exoplanet-hunt/files/evidence-pack/data/catalog_layers_crossmatch.csv:48</p><blockquote>&ldquo;SIMBAD target EB*&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 3</p><p class="cite-path">goals/project-vultur-exoplanet-hunt/files/evidence-pack/data/gaia_dr4_crossmatch.csv:48</p><blockquote>&ldquo;YES,ECL,0.9755071,0.9755071,&rdquo;</blockquote></div></div>
+</article>
+<article class="entry" data-status="verified"
+  data-type="clean_vs_flagged"
+  data-severity="medium">
+  <div class="stamp ok" aria-hidden="true">VERIFIED</div>
+  <p class="entry-meta">No. 2 &middot; clean_vs_flagged
+     &middot; severity medium <span class="tic">TIC 456609929</span></p>
+  <p class="claim">The Skydex entry states that none of its 24 candidates carries an eclipsing-binary identity in Gaia DR4, but batch member TIC 456609929 has Gaia DR4 variability class ECL (0.952) and RUWE 8.18 - an eclipsing/astrometric-binary flag that is not among the disclosed exceptions.</p>
+  
+  <button type="button" class="toggle" aria-expanded="false"
+    aria-controls="cites-verified-2">Read both citations</button>
+  <div class="cites" id="cites-verified-2" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path">skydex/findings/vultur-tess-candidates.md:105</p><blockquote>&ldquo;none carries an eclipsing-binary, spectroscopic-binary, or variable-star identity in VSX, SIMBAD, ASAS-SN, the Kostov lists, or Gaia DR4.&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path">skydex/findings/vultur-tess-candidates.md:56</p><blockquote>&ldquo;TIC 456609929&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 3</p><p class="cite-path">goals/project-vultur-exoplanet-hunt/files/evidence-pack/data/gaia_dr4_crossmatch.csv:76</p><blockquote>&ldquo;ECL,0.9522398,0.9522398,&rdquo;</blockquote></div></div>
+</article>
+<article class="entry" data-status="verified"
+  data-type="code_vs_docs"
+  data-severity="medium">
+  <div class="stamp ok" aria-hidden="true">VERIFIED</div>
+  <p class="entry-meta">No. 3 &middot; code_vs_docs
+     &middot; severity medium </p>
+  <p class="claim">The published pre-registered CONFIRMED rule for the single-transit re-measurement requires red-noise SNR &gt;= 5, but the code that assigns the verdict tests snr_fixed &gt;= 5 instead.</p>
+  
+  <button type="button" class="toggle" aria-expanded="false"
+    aria-controls="cites-verified-3">Read both citations</button>
+  <div class="cites" id="cites-verified-3" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path">goals/project-vultur-exoplanet-hunt/files/evidence-pack/docs/REMEASUREMENT.md:18</p><blockquote>&ldquo;- **CONFIRMED** — fitted depth ≥ 0.5× claimed, red-noise SNR ≥ 5, fixed depth ≥ 0.5× claimed&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path">goals/project-vultur-exoplanet-hunt/files/evidence-pack/code/remeasure_singles.py:360</p><blockquote>&ldquo;and snr_fixed &gt;= 5&rdquo;</blockquote></div></div>
+</article>
+<article class="entry" data-status="verified"
+  data-type="readme_vs_ledger_drift"
+  data-severity="high">
+  <div class="stamp ok" aria-hidden="true">VERIFIED</div>
+  <p class="entry-meta">No. 4 &middot; readme_vs_ledger_drift
+     &middot; severity high <span class="tic">TIC 142148228</span></p>
+  <p class="claim">The Skydex entry&#x27;s known_check result states that none of the 24 batch candidates carries a spectroscopic-binary identity in Gaia DR4, but the attached 79-survivor ledger records gaia_dr4_nss_orbit = YES for batch member TIC 142148228 (and six other batch members: 282090844, 291436895, 307717272, 329538966, 341731802, 447447071).</p>
+  
+  <button type="button" class="toggle" aria-expanded="false"
+    aria-controls="cites-verified-4">Read both citations</button>
+  <div class="cites" id="cites-verified-4" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path">skydex/findings/vultur-tess-candidates.md:105</p><blockquote>&ldquo;none carries an eclipsing-binary, spectroscopic-binary, or variable-star identity in VSX, SIMBAD, ASAS-SN, the Kostov lists, or Gaia DR4&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path">skydex/findings/code/vultur-tess-candidates/catalog.csv:7</p><blockquote>&ldquo;142148228,periodic,100.36868,-74.674063,8.4,0.78058,,3348.0,0.96,74.6,36.0,1,not in archive,,yes,0.78058,CLEAN,,,YES,2.006,6670.0&rdquo;</blockquote></div></div>
+</article>
+<article class="entry" data-status="verified"
+  data-type="code_vs_docs"
+  data-severity="low">
+  <div class="stamp ok" aria-hidden="true">VERIFIED</div>
+  <p class="entry-meta">No. 5 &middot; code_vs_docs
+     &middot; severity low </p>
+  <p class="claim">The singles vetting script&#x27;s docstring says it vets the 732 periodic flags, but the singles shortlist it actually consumes was 3,048 TICs (39 survivors), per the project progress ledger.</p>
+  
+  <button type="button" class="toggle" aria-expanded="false"
+    aria-controls="cites-verified-5">Read both citations</button>
+  <div class="cites" id="cites-verified-5" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path">vultur/vetting_bright_r2_singles.py:6</p><blockquote>&ldquo;Vets the 732 periodic flags in results/bright/vetting_shortlist_r2_singles_clean.csv&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path">goals/project-vultur-exoplanet-hunt/files/evidence-pack/docs/PROGRESS_AND_BUDGET.md:60</p><blockquote>&ldquo;Singles vetting complete: 3,048 → 39 survivors&rdquo;</blockquote></div></div>
+</article>
+<article class="entry" data-status="verified"
+  data-type="duplicate_or_stale_record"
+  data-severity="low">
+  <div class="stamp ok" aria-hidden="true">VERIFIED</div>
+  <p class="entry-meta">No. 6 &middot; duplicate_or_stale_record
+     &middot; severity low </p>
+  <p class="claim">Checkpoint 309 says no checkpoint-308 log file exists, but checkpoint-308-2026-12-07.md is present in the same hidden_files directory.</p>
+  
+  <button type="button" class="toggle" aria-expanded="false"
+    aria-controls="cites-verified-6">Read both citations</button>
+  <div class="cites" id="cites-verified-6" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path">goals/project-vultur-exoplanet-hunt/hidden_files/checkpoint-309-2026-12-07.md:8</p><blockquote>&ldquo;No checkpoint-308 .md log file exists&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path">goals/project-vultur-exoplanet-hunt/hidden_files/checkpoint-308-2026-12-07.md:1</p><blockquote>&ldquo;# VULTUR rotation checkpoint 308&rdquo;</blockquote></div></div>
+</article>
+<article class="entry" data-status="verified"
+  data-type="readme_vs_ledger_drift"
+  data-severity="low">
+  <div class="stamp ok" aria-hidden="true">VERIFIED</div>
+  <p class="entry-meta">No. 7 &middot; readme_vs_ledger_drift
+     &middot; severity low </p>
+  <p class="claim">README says the bright-star scan is complete at 1,879,371 processed stars, 751,095 raw flags and 200/200 shards (10 Dec 2026), but the Skydex entry reports 1,852,721 of 1,879,371 scanned (98.58%, as of 9 Dec 2026) and 740,775 raw flags, says the final 3 scan shards (26,650 stars) are not yet vetted or in the ledger, and the 10 Dec gap register still refers to shards 197–199 finishing.</p>
+  
+  <button type="button" class="toggle" aria-expanded="false"
+    aria-controls="cites-verified-7">Read both citations</button>
+  <div class="cites" id="cites-verified-7" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path">goals/project-vultur-exoplanet-hunt/files/evidence-pack/README.md:9</p><blockquote>&ldquo;1,879,371 processed, 751,095 raw flags, 200 of 200 shards complete — the scan is done&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path">skydex/findings/vultur-tess-candidates.md:61</p><blockquote>&ldquo;1,852,721 of 1,879,371 bright TESS stars (Tmag &lt;= 13.0), 98.58% as of 2026-12-09&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 3</p><p class="cite-path">skydex/findings/vultur-tess-candidates.md:157</p><blockquote>&ldquo;Flags from the final 3 scan shards (26,650 stars) are not yet vetted and are not in the ledger.&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 4</p><p class="cite-path">goals/project-vultur-exoplanet-hunt/files/evidence-pack/docs/PIPELINE_GAPS.md:74</p><blockquote>&ldquo;when shards 197–199 finish, vet their flags through the full funnel + every catalogue layer&rdquo;</blockquote></div></div>
+</article>
+<article class="entry" data-status="verified"
+  data-type="code_vs_docs"
+  data-severity="low">
+  <div class="stamp ok" aria-hidden="true">VERIFIED</div>
+  <p class="entry-meta">No. 8 &middot; code_vs_docs
+     &middot; severity low </p>
+  <p class="claim">The BLS search code caps the maximum period at min(baseline/2, 20 d), while the methods documents describe the search as running from 0.6 d to baseline/2; the 20 d cap is not documented and silently truncates the search for baselines longer than 40 d.</p>
+  
+  <button type="button" class="toggle" aria-expanded="false"
+    aria-controls="cites-verified-8">Read both citations</button>
+  <div class="cites" id="cites-verified-8" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path">goals/project-vultur-exoplanet-hunt/files/evidence-pack/code/vultur_pipeline.py:143</p><blockquote>&ldquo;max_period = min(baseline / 2.0, 20.0)&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path">goals/project-vultur-exoplanet-hunt/files/evidence-pack/docs/PROGRESS_AND_BUDGET.md:8</p><blockquote>&ldquo;periods 0.6 d to baseline/2, durations 0.04–0.33 d&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 3</p><p class="cite-path">vultur/PROTOTYPE_REPORT.md:18</p><blockquote>&ldquo;periods 0.6 d to baseline/2, durations 0.04–0.33 d&rdquo;</blockquote></div></div>
+</article>
+<article class="entry" data-status="verified"
+  data-type="promised_followup_missing"
+  data-severity="low">
+  <div class="stamp ok" aria-hidden="true">VERIFIED</div>
+  <p class="entry-meta">No. 9 &middot; promised_followup_missing
+     &middot; severity low <span class="tic">TIC 469212332</span></p>
+  <p class="claim">A 29 Nov draft says the centroid results were to be pushed to the public evidence README together with the tally, because the README still called centroid vetting the &#x27;next step&#x27; and still showed TIC 469212332&#x27;s two dips as an example; no later file shows that push, the public README still says it, and the tally records the second dip as an OFFSET onto a neighbouring source (0.71 px, 7.5σ).</p>
+  
+  <button type="button" class="toggle" aria-expanded="false"
+    aria-controls="cites-verified-9">Read both citations</button>
+  <div class="cites" id="cites-verified-9" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path">vultur/public-evidence/README-centroid-update-DRAFT.md:5</p><blockquote>&ldquo;to be pushed together with `centroid_singles_tally.md`, so the repo&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path">vultur/public-evidence/README.md:59</p><blockquote>&ldquo;Next step for all 13: centroid vetting&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 3</p><p class="cite-path">goals/project-vultur-exoplanet-hunt/files/evidence-pack/data/centroid_singles_tally.md:22</p><blockquote>&ldquo;| 469212332 | OFFSET | 0.71 px (15 arcsec) | 7.5σ | Second dip is on a neighbouring source |&rdquo;</blockquote></div></div>
+</article>
+
+<h2>Rejected by the verifier (4)</h2>
+<p>These stay on the page. The verifier working is part of the record.</p>
+
+<article class="entry" data-status="rejected"
+  data-type="eb_alias_vs_survivor"
+  data-severity="high">
+  <div class="stamp bad" aria-hidden="true">REJECTED</div>
+  <p class="entry-meta">No. 1 &middot; eb_alias_vs_survivor
+     &middot; severity high <span class="tic">TIC 305839017</span></p>
+  <p class="claim">TIC 305839017 is published as one of the five strongest *uncatalogued* centroid-clean survivors, but the project&#x27;s own catalogue layers identify it as an eclipsing/spectroscopic binary: VSX lists an EA variable with P=3.0088 d (essentially the 3.00956 d transit period) and SIMBAD gives the target otype EB*.</p>
+  <p class="reasons"><strong>Verifier rejection:</strong> numeric_check ledger not found: data/catalog_layer_vsx.csv</p>
+  <button type="button" class="toggle" aria-expanded="false"
+    aria-controls="cites-rejected-1">Read both citations</button>
+  <div class="cites" id="cites-rejected-1" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path">goals/project-vultur-exoplanet-hunt/files/evidence-pack/README.md:34</p><blockquote>&ldquo;| 305839017 | 3.01 | 13,504 | 90.2 | 1.39 |&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path">goals/project-vultur-exoplanet-hunt/files/evidence-pack/data/catalog_layers_crossmatch.csv:29</p><blockquote>&ldquo;VSX target EA P=3.0088; VSX neighbour x1; SIMBAD target EB*&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 3</p><p class="cite-path">goals/project-vultur-exoplanet-hunt/files/evidence-pack/data/centroid_clean_candidates.csv:12</p><blockquote>&ldquo;305839017,263.282044945412,-65.2049175775109,3.009559474268862,13504.1&rdquo;</blockquote></div></div>
+</article>
+<article class="entry" data-status="rejected"
+  data-type="eb_alias_vs_survivor"
+  data-severity="high">
+  <div class="stamp bad" aria-hidden="true">REJECTED</div>
+  <p class="entry-meta">No. 2 &middot; eb_alias_vs_survivor
+     &middot; severity high <span class="tic">TIC 256162644</span></p>
+  <p class="claim">TIC 256162644 is listed among the strongest five uncatalogued survivors, but VSX classifies it as an eclipsing (ED) variable at P=2.706122 d - essentially the 2.70601 d transit period - SIMBAD calls it SB*, and Gaia DR4 gives it variability class ECL (0.997) with an NSS two-body orbit.</p>
+  <p class="reasons"><strong>Verifier rejection:</strong> numeric_check ledger not found: data/catalog_layer_vsx.csv</p>
+  <button type="button" class="toggle" aria-expanded="false"
+    aria-controls="cites-rejected-2">Read both citations</button>
+  <div class="cites" id="cites-rejected-2" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path">goals/project-vultur-exoplanet-hunt/files/evidence-pack/README.md:33</p><blockquote>&ldquo;| 256162644 | 2.71 | 14,947 | 106.7 | 1.49 |&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path">goals/project-vultur-exoplanet-hunt/files/evidence-pack/data/catalog_layers_crossmatch.csv:16</p><blockquote>&ldquo;VSX target ED P=2.706122; SIMBAD target SB*&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 3</p><p class="cite-path">goals/project-vultur-exoplanet-hunt/files/evidence-pack/data/gaia_dr4_crossmatch.csv:16</p><blockquote>&ldquo;YES,ECL,0.99704117,0.99704117,&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 4</p><p class="cite-path">goals/project-vultur-exoplanet-hunt/files/evidence-pack/data/centroid_clean_candidates.csv:7</p><blockquote>&ldquo;256162644,267.129777921507,-79.1822159872424,2.706011338239623,14947.4&rdquo;</blockquote></div></div>
+</article>
+<article class="entry" data-status="rejected"
+  data-type="duplicate_or_stale_record"
+  data-severity="medium">
+  <div class="stamp bad" aria-hidden="true">REJECTED</div>
+  <p class="entry-meta">No. 3 &middot; duplicate_or_stale_record
+     &middot; severity medium <span class="tic">TIC 320913313</span></p>
+  <p class="claim">TIC 320913313 is still listed in the README as the second of the five strongest uncatalogued survivors even though GAIA_DR4.md records it as &#x27;already killed&#x27;, and the catalogue layers classify it as a VSX EA variable at essentially its measured period plus SIMBAD SB*.</p>
+  <p class="reasons"><strong>Verifier rejection:</strong> numeric_check ledger not found: data/catalog_layer_vsx.csv</p>
+  <button type="button" class="toggle" aria-expanded="false"
+    aria-controls="cites-rejected-3">Read both citations</button>
+  <div class="cites" id="cites-rejected-3" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path">goals/project-vultur-exoplanet-hunt/files/evidence-pack/README.md:31</p><blockquote>&ldquo;| 320913313 | 2.73 | 3,498 | 112.8 | 1.58 |&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path">goals/project-vultur-exoplanet-hunt/files/evidence-pack/docs/GAIA_DR4.md:81</p><blockquote>&ldquo;- **TIC 320913313 (already killed):**&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 3</p><p class="cite-path">goals/project-vultur-exoplanet-hunt/files/evidence-pack/data/catalog_layers_crossmatch.csv:35</p><blockquote>&ldquo;VSX target EA P=2.7342562; SIMBAD target SB*&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 4</p><p class="cite-path">goals/project-vultur-exoplanet-hunt/files/evidence-pack/data/centroid_clean_candidates.csv:5</p><blockquote>&ldquo;320913313,300.280993876554,-55.3117852431075,2.7349473462423126,3498.3&rdquo;</blockquote></div></div>
+</article>
+<article class="entry" data-status="rejected"
+  data-type="eb_alias_vs_survivor"
+  data-severity="medium">
+  <div class="stamp bad" aria-hidden="true">REJECTED</div>
+  <p class="entry-meta">No. 4 &middot; eb_alias_vs_survivor
+     &middot; severity medium <span class="tic">TIC 279569707</span></p>
+  <p class="claim">TIC 279569707 is ranked as a SURVIVOR-PC in the round-1 credible core at P=1.994 d, while VSX classifies it as an EA eclipsing binary at 3.97948 d (2x the transit period), the ephemeris matcher finds a 2.0x TCE match and marks it SUSPECT, and the TCE ledger records the SPOC TCE at 3.97943 d (2x).</p>
+  <p class="reasons"><strong>Verifier rejection:</strong> Curated out after manual spot-check: round-1 SURVIVOR-PC status predates the VSX/ephemeris layers that later flagged it; disclosed evolution, not a live contradiction.</p>
+  <button type="button" class="toggle" aria-expanded="false"
+    aria-controls="cites-rejected-4">Read both citations</button>
+  <div class="cites" id="cites-rejected-4" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path">goals/project-vultur-exoplanet-hunt/hidden_files/vetting_732_final_summary.md:34</p><blockquote>&ldquo;279569707 | 1.994 | 8418&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path">goals/project-vultur-exoplanet-hunt/files/evidence-pack/data/catalog_layer_vsx.csv:23</p><blockquote>&ldquo;279569707,ok,HD 54011,EA,3.97948,0.11,0,&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 3</p><p class="cite-path">goals/project-vultur-exoplanet-hunt/files/evidence-pack/data/ephemeris_match.csv:23</p><blockquote>&ldquo;period 3.9867 d at 2.0x&rdquo;</blockquote></div></div>
+</article>
+
+<h2>Run it on your folder</h2>
+<p>One command packs a folder, sends one streaming Savant request, verifies
+every citation, and writes a report. Python 3 standard library only.</p>
+<pre>export SUBQ_API_KEY=...   # your own key, in your shell only
+python3 context_autopsy.py /path/to/your/folder</pre>
+<p>No key yet? The sample corpus holds three planted contradictions in
+14 files. The mock run needs no key and shows one fabricated finding
+being rejected. With a key, the live sample run used 2,664 prompt tokens
+and returned 4 verified findings, 0 rejected.</p>
+<pre>python3 context_autopsy.py examples/sample-corpus \
+    --mock examples/sample_mock_findings.json
+python3 context_autopsy.py examples/sample-corpus   # live, needs a key</pre>
+<p>Cost at list price: input $0.10 per million tokens, cached input
+$0.01, output $0.50. The full VULTUR run, 2,744,164 prompt tokens and
+28,085 completion tokens, costs about $0.29. The same input served from
+cache costs about $0.03.</p>
+
+<div class="scope"><strong>Honest scope.</strong> Candidates, not discoveries.
+This is a packed evidence corpus, not raw light curves. Savant
+cross-references records and a deterministic verifier re-checks every
+citation against the source files. Final-shard flags are unvetted.
+No verified contradictions would mean the packed text agrees with
+itself. It would not prove any candidate is a planet.</div>
+
+<footer>Built by Gilang Adam for the SubQ Contextmaxxing Competition.
+Model subq-savant-1.4, one streaming request per run, no retrieval.</footer>
+</main>
+<script>
+(function () {
+  var entries = Array.prototype.slice.call(
+    document.querySelectorAll('.entry'));
+  var status = document.getElementById('f-status');
+  var type = document.getElementById('f-type');
+  var severity = document.getElementById('f-severity');
+  var shown = document.getElementById('shown');
+  function apply() {
+    var n = 0;
+    entries.forEach(function (e) {
+      var ok = (!status.value || e.dataset.status === status.value)
+        && (!type.value || e.dataset.type === type.value)
+        && (!severity.value || e.dataset.severity === severity.value);
+      e.hidden = !ok;
+      if (ok) n += 1;
+    });
+    shown.textContent = n + ' of ' + entries.length + ' entries shown';
+  }
+  [status, type, severity].forEach(function (s) {
+    s.addEventListener('change', apply);
+  });
+  apply();
+  document.querySelectorAll('button.toggle').forEach(function (b) {
+    b.addEventListener('click', function () {
+      var panel = document.getElementById(b.getAttribute('aria-controls'));
+      var open = panel.hidden;
+      panel.hidden = !open;
+      b.setAttribute('aria-expanded', String(open));
+      b.textContent = open ? 'Hide citations' : 'Read both citations';
+    });
+  });
+})();
+</script>
+</body></html>

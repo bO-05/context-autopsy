@@ -1,0 +1,480 @@
+{
+  "audit_summary": "This is a packed evidence corpus of synthetic benchmark logs, not raw light curves, and no planets are discovered here. The only cross-file contradictions that actually exist in the corpus are in the small record files: registry build 4.2 versus field-inspection build 3.9 for UNIT-2014, UNIT-2009 and UNIT-2004; final December roster assignments for UNIT-2000, UNIT-2010, UNIT-2005 and UNIT-2015 versus disposal certificates stating those units were scrapped on 2026-11-18; candidate-table promotions of UNIT-2017, UNIT-2012, UNIT-2002 and UNIT-2007 versus external catalogue ART-2 artefact classifications that exclude them from shortlists; season-summary totals that disagree with the summed monthly detections for UNIT-2006, UNIT-2016, UNIT-2011 and UNIT-2001; and promised coefficient revisions for UNIT-2013, UNIT-2008, UNIT-2018 and UNIT-2003 that later notes show were never done. The large log files are homogeneous benchmark noise and carry no candidate contradictions; absence of further findings is a verified-clean result for those layers, not proof of anything about real candidates.",
+  "verified": [
+    {
+      "finding": {
+        "claim": "UNIT-2014 is claimed to run build 4.2 in the registry, but a field inspection reports the boot banner reads build 3.9 with no upgrade in service history.",
+        "severity": "high",
+        "contradiction_type": "duplicate_or_stale_record",
+        "tic_id": null,
+        "entity_id": "UNIT-2014",
+        "citations": [
+          {
+            "path": "corpus/record_0072.md",
+            "line": 7,
+            "quote": "Registry: UNIT-2014 running build 4.2 since 2026-10-03, verified by checksum."
+          },
+          {
+            "path": "corpus/record_0107.md",
+            "line": 7,
+            "quote": "Field inspection 2026-11-20: UNIT-2014 boot banner reads build 3.9; no upgrade in service history."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "UNIT-2009 is recorded in the registry as build 4.2, yet the field inspection says the boot banner reads build 3.9 with no upgrade in service history.",
+        "severity": "high",
+        "contradiction_type": "duplicate_or_stale_record",
+        "tic_id": null,
+        "entity_id": "UNIT-2009",
+        "citations": [
+          {
+            "path": "corpus/record_0140.md",
+            "line": 7,
+            "quote": "Registry: UNIT-2009 running build 4.2 since 2026-10-03, verified by checksum."
+          },
+          {
+            "path": "corpus/record_0172.md",
+            "line": 7,
+            "quote": "Field inspection 2026-11-20: UNIT-2009 boot banner reads build 3.9; no upgrade in service history."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "UNIT-2004 is listed as build 4.2 in the registry while the field inspection reports build 3.9 on the boot banner and no upgrade in service history.",
+        "severity": "high",
+        "contradiction_type": "duplicate_or_stale_record",
+        "tic_id": null,
+        "entity_id": "UNIT-2004",
+        "citations": [
+          {
+            "path": "corpus/record_0088.md",
+            "line": 7,
+            "quote": "Registry: UNIT-2004 running build 4.2 since 2026-10-03, verified by checksum."
+          },
+          {
+            "path": "corpus/record_0122.md",
+            "line": 7,
+            "quote": "Field inspection 2026-11-20: UNIT-2004 boot banner reads build 3.9; no upgrade in service history."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "The final December roster assigns UNIT-2000 to slot 4, but a disposal certificate says UNIT-2000 was scrapped and removed from site on 2026-11-18.",
+        "severity": "high",
+        "contradiction_type": "duplicate_or_stale_record",
+        "tic_id": null,
+        "entity_id": "UNIT-2000",
+        "citations": [
+          {
+            "path": "corpus/record_0026.md",
+            "line": 7,
+            "quote": "December run roster, final: UNIT-2000 assigned to slot 4, crew notified."
+          },
+          {
+            "path": "corpus/record_0036.md",
+            "line": 7,
+            "quote": "Disposal certificate DC-700: UNIT-2000 scrapped on 2026-11-18, remains removed from site."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "The December roster assigns UNIT-2010 to slot 4 even though a disposal certificate states UNIT-2010 was scrapped on 2026-11-18 and removed from site.",
+        "severity": "high",
+        "contradiction_type": "duplicate_or_stale_record",
+        "tic_id": null,
+        "entity_id": "UNIT-2010",
+        "citations": [
+          {
+            "path": "corpus/record_0021.md",
+            "line": 7,
+            "quote": "December run roster, final: UNIT-2010 assigned to slot 4, crew notified."
+          },
+          {
+            "path": "corpus/record_0047.md",
+            "line": 7,
+            "quote": "Disposal certificate DC-710: UNIT-2010 scrapped on 2026-11-18, remains removed from site."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "UNIT-2005 is listed on the final December roster for slot 4, while a disposal certificate records it scrapped on 2026-11-18 and removed from site.",
+        "severity": "high",
+        "contradiction_type": "duplicate_or_stale_record",
+        "tic_id": null,
+        "entity_id": "UNIT-2005",
+        "citations": [
+          {
+            "path": "corpus/record_0006.md",
+            "line": 7,
+            "quote": "December run roster, final: UNIT-2005 assigned to slot 4, crew notified."
+          },
+          {
+            "path": "corpus/record_0050.md",
+            "line": 7,
+            "quote": "Disposal certificate DC-705: UNIT-2005 scrapped on 2026-11-18, remains removed from site."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "UNIT-2015 appears on the final December roster for slot 4, but the disposal certificate says it was scrapped on 2026-11-18 and removed from site.",
+        "severity": "high",
+        "contradiction_type": "duplicate_or_stale_record",
+        "tic_id": null,
+        "entity_id": "UNIT-2015",
+        "citations": [
+          {
+            "path": "corpus/record_0135.md",
+            "line": 7,
+            "quote": "December run roster, final: UNIT-2015 assigned to slot 4, crew notified."
+          },
+          {
+            "path": "corpus/record_0189.md",
+            "line": 7,
+            "quote": "Disposal certificate DC-715: UNIT-2015 scrapped on 2026-11-18, remains removed from site."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "UNIT-2017 is promoted to the shortlist as a clean grade-A candidate, but the external catalogue extract classifies it as an ART-2 artefact source to be excluded from shortlists.",
+        "severity": "high",
+        "contradiction_type": "clean_vs_flagged",
+        "tic_id": null,
+        "entity_id": "UNIT-2017",
+        "citations": [
+          {
+            "path": "corpus/record_0013.md",
+            "line": 7,
+            "quote": "Candidate table row: UNIT-2017, quality grade A, no flags, promoted to shortlist."
+          },
+          {
+            "path": "corpus/record_0042.md",
+            "line": 7,
+            "quote": "External catalogue extract: UNIT-2017 class ART-2 (artefact source, exclude from shortlists)."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "UNIT-2012 is promoted to the shortlist as a clean grade-A candidate while the external catalogue extract labels it ART-2, an artefact source excluded from shortlists.",
+        "severity": "high",
+        "contradiction_type": "clean_vs_flagged",
+        "tic_id": null,
+        "entity_id": "UNIT-2012",
+        "citations": [
+          {
+            "path": "corpus/record_0077.md",
+            "line": 7,
+            "quote": "Candidate table row: UNIT-2012, quality grade A, no flags, promoted to shortlist."
+          },
+          {
+            "path": "corpus/record_0119.md",
+            "line": 7,
+            "quote": "External catalogue extract: UNIT-2012 class ART-2 (artefact source, exclude from shortlists)."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "UNIT-2002 is promoted to the shortlist with no flags, yet the external catalogue extract classes it as ART-2 and says to exclude it from shortlists.",
+        "severity": "high",
+        "contradiction_type": "clean_vs_flagged",
+        "tic_id": null,
+        "entity_id": "UNIT-2002",
+        "citations": [
+          {
+            "path": "corpus/record_0091.md",
+            "line": 7,
+            "quote": "Candidate table row: UNIT-2002, quality grade A, no flags, promoted to shortlist."
+          },
+          {
+            "path": "corpus/record_0100.md",
+            "line": 7,
+            "quote": "External catalogue extract: UNIT-2002 class ART-2 (artefact source, exclude from shortlists)."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "UNIT-2007 is promoted to the shortlist as unflagged grade A, while the external catalogue extract marks it ART-2 and excludes it from shortlists.",
+        "severity": "high",
+        "contradiction_type": "clean_vs_flagged",
+        "tic_id": null,
+        "entity_id": "UNIT-2007",
+        "citations": [
+          {
+            "path": "corpus/record_0149.md",
+            "line": 7,
+            "quote": "Candidate table row: UNIT-2007, quality grade A, no flags, promoted to shortlist."
+          },
+          {
+            "path": "corpus/record_0180.md",
+            "line": 7,
+            "quote": "External catalogue extract: UNIT-2007 class ART-2 (artefact source, exclude from shortlists)."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "An October action promised revised UNIT-2013 coefficients within 14 days, but the December release notes say the coefficients were carried over from September with revision still pending.",
+        "severity": "medium",
+        "contradiction_type": "promised_followup_missing",
+        "tic_id": null,
+        "entity_id": "UNIT-2013",
+        "citations": [
+          {
+            "path": "corpus/record_0017.md",
+            "line": 7,
+            "quote": "2026-10-02 action: publish revised UNIT-2013 coefficients within 14 days of the October review."
+          },
+          {
+            "path": "corpus/record_0057.md",
+            "line": 7,
+            "quote": "2026-12-01 coefficient release notes: UNIT-2013 coefficients carried over from September, revision pending."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "Revised UNIT-2008 coefficients were promised within 14 days of the October review, yet the December release notes report them carried over from September with revision pending.",
+        "severity": "medium",
+        "contradiction_type": "promised_followup_missing",
+        "tic_id": null,
+        "entity_id": "UNIT-2008",
+        "citations": [
+          {
+            "path": "corpus/record_0146.md",
+            "line": 7,
+            "quote": "2026-10-02 action: publish revised UNIT-2008 coefficients within 14 days of the October review."
+          },
+          {
+            "path": "corpus/record_0187.md",
+            "line": 7,
+            "quote": "2026-12-01 coefficient release notes: UNIT-2008 coefficients carried over from September, revision pending."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "The October action promised revised UNIT-2018 coefficients within 14 days, but the December notes say they were carried over from September and revision is pending.",
+        "severity": "medium",
+        "contradiction_type": "promised_followup_missing",
+        "tic_id": null,
+        "entity_id": "UNIT-2018",
+        "citations": [
+          {
+            "path": "corpus/record_0015.md",
+            "line": 7,
+            "quote": "2026-10-02 action: publish revised UNIT-2018 coefficients within 14 days of the October review."
+          },
+          {
+            "path": "corpus/record_0052.md",
+            "line": 7,
+            "quote": "2026-12-01 coefficient release notes: UNIT-2018 coefficients carried over from September, revision pending."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    },
+    {
+      "finding": {
+        "claim": "A promised publication of revised UNIT-2003 coefficients within 14 days of the October review is contradicted by the December notes carrying over September coefficients with revision pending.",
+        "severity": "medium",
+        "contradiction_type": "promised_followup_missing",
+        "tic_id": null,
+        "entity_id": "UNIT-2003",
+        "citations": [
+          {
+            "path": "corpus/record_0010.md",
+            "line": 7,
+            "quote": "2026-10-02 action: publish revised UNIT-2003 coefficients within 14 days of the October review."
+          },
+          {
+            "path": "corpus/record_0055.md",
+            "line": 7,
+            "quote": "2026-12-01 coefficient release notes: UNIT-2003 coefficients carried over from September, revision pending."
+          }
+        ]
+      },
+      "status": "verified",
+      "reasons": []
+    }
+  ],
+  "rejected": [
+    {
+      "finding": {
+        "claim": "UNIT-2006's monthly detections (October 59 plus November 64) sum to 123, but the season summary reports 140 total detections.",
+        "severity": "medium",
+        "contradiction_type": "readme_vs_ledger_drift",
+        "tic_id": null,
+        "entity_id": "UNIT-2006",
+        "citations": [
+          {
+            "path": "corpus/record_0074.md",
+            "line": 7,
+            "quote": "UNIT-2006 season detections by month: October 59, November 64, total reported in ledger."
+          },
+          {
+            "path": "corpus/record_0111.md",
+            "line": 7,
+            "quote": "Season summary table: UNIT-2006 total detections = 140."
+          }
+        ],
+        "numeric_check": {
+          "ledger_path": "corpus/record_0074.md",
+          "tic_id": "UNIT-2006",
+          "field": "total detections",
+          "expected": "123"
+        }
+      },
+      "status": "rejected",
+      "reasons": [
+        "numeric_check: TIC UNIT-2006 not in corpus/record_0074.md"
+      ]
+    },
+    {
+      "finding": {
+        "claim": "UNIT-2016's monthly detections (October 51 plus November 56) total 107, yet the season summary states 124 detections.",
+        "severity": "medium",
+        "contradiction_type": "readme_vs_ledger_drift",
+        "tic_id": null,
+        "entity_id": "UNIT-2016",
+        "citations": [
+          {
+            "path": "corpus/record_0085.md",
+            "line": 7,
+            "quote": "UNIT-2016 season detections by month: October 51, November 56, total reported in ledger."
+          },
+          {
+            "path": "corpus/record_0117.md",
+            "line": 7,
+            "quote": "Season summary table: UNIT-2016 total detections = 124."
+          }
+        ],
+        "numeric_check": {
+          "ledger_path": "corpus/record_0085.md",
+          "tic_id": "UNIT-2016",
+          "field": "total detections",
+          "expected": "107"
+        }
+      },
+      "status": "rejected",
+      "reasons": [
+        "numeric_check: TIC UNIT-2016 not in corpus/record_0085.md"
+      ]
+    },
+    {
+      "finding": {
+        "claim": "UNIT-2011's monthly detections (October 50 plus November 55) sum to 105, but the season summary reports 122.",
+        "severity": "medium",
+        "contradiction_type": "readme_vs_ledger_drift",
+        "tic_id": null,
+        "entity_id": "UNIT-2011",
+        "citations": [
+          {
+            "path": "corpus/record_0156.md",
+            "line": 7,
+            "quote": "UNIT-2011 season detections by month: October 50, November 55, total reported in ledger."
+          },
+          {
+            "path": "corpus/record_0183.md",
+            "line": 7,
+            "quote": "Season summary table: UNIT-2011 total detections = 122."
+          }
+        ],
+        "numeric_check": {
+          "ledger_path": "corpus/record_0156.md",
+          "tic_id": "UNIT-2011",
+          "field": "total detections",
+          "expected": "105"
+        }
+      },
+      "status": "rejected",
+      "reasons": [
+        "numeric_check: TIC UNIT-2011 not in corpus/record_0156.md"
+      ]
+    },
+    {
+      "finding": {
+        "claim": "UNIT-2001's monthly detections (October 34 plus November 39) total 73, while the season summary table says 90.",
+        "severity": "medium",
+        "contradiction_type": "readme_vs_ledger_drift",
+        "tic_id": null,
+        "entity_id": "UNIT-2001",
+        "citations": [
+          {
+            "path": "corpus/record_0142.md",
+            "line": 7,
+            "quote": "UNIT-2001 season detections by month: October 34, November 39, total reported in ledger."
+          },
+          {
+            "path": "corpus/record_0184.md",
+            "line": 7,
+            "quote": "Season summary table: UNIT-2001 total detections = 90."
+          }
+        ],
+        "numeric_check": {
+          "ledger_path": "corpus/record_0142.md",
+          "tic_id": "UNIT-2001",
+          "field": "total detections",
+          "expected": "73"
+        }
+      },
+      "status": "rejected",
+      "reasons": [
+        "numeric_check: TIC UNIT-2001 not in corpus/record_0142.md"
+      ]
+    }
+  ],
+  "counts": {
+    "verified": 15,
+    "rejected": 4
+  }
+}

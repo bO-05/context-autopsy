@@ -1,0 +1,146 @@
+{
+  "A_full_recorded": {
+    "findings_total": 6,
+    "verified": 2,
+    "rejected": 4,
+    "precision_verified_over_total": 0.3333333333333333,
+    "recall_hits": 2,
+    "recall_of_9": 0.2222222222222222,
+    "recalled_mask": [
+      true,
+      false,
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "usage": {
+      "prompt_tokens": 2744164,
+      "completion_tokens": 28085,
+      "total_tokens": 2772249,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 25745
+      }
+    },
+    "cost_usd_list": 0.2885,
+    "wall_s": null,
+    "note": "recorded 2026-12-10 run"
+  },
+  "A_second_pass_recorded": {
+    "findings_total": 4,
+    "verified": 3,
+    "rejected": 1,
+    "precision_verified_over_total": 0.75,
+    "recall_hits": 2,
+    "recall_of_9": 0.2222222222222222,
+    "recalled_mask": [
+      false,
+      false,
+      false,
+      false,
+      true,
+      true,
+      false,
+      false,
+      false
+    ],
+    "usage": {
+      "prompt_tokens": 2744651,
+      "completion_tokens": 78540,
+      "total_tokens": 2823191,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 77224
+      }
+    },
+    "cost_usd_list": 0.3137,
+    "wall_s": null,
+    "note": "recorded 2026-12-10 run"
+  },
+  "B_retrieval_bm25": {
+    "findings_total": 6,
+    "verified": 5,
+    "rejected": 1,
+    "precision_verified_over_total": 0.8333333333333334,
+    "recall_hits": 1,
+    "recall_of_9": 0.1111111111111111,
+    "recalled_mask": [
+      true,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "usage": {
+      "prompt_tokens": 719399,
+      "completion_tokens": 12837,
+      "total_tokens": 732236,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 10881
+      }
+    },
+    "cost_usd_list": 0.0784,
+    "wall_s": 236.1,
+    "chunks_retrieved": 301,
+    "queries": [
+      "uncatalogued survivor clean SIMBAD EB Gaia ECL NSS spectroscopic binary flagged",
+      "eclipsing binary alias period VSX EA ED transit period survivor",
+      "README scan complete shards stars flags ledger Skydex candidates",
+      "promised follow-up push update draft README centroid tally missing",
+      "code threshold SNR red noise confirmed rule methods document cap period",
+      "stale record duplicate checkpoint log file exists superseded",
+      "none carries identity Gaia DR4 batch candidates ledger",
+      "docstring shortlist flags TICs vetting script consumes"
+    ]
+  },
+  "adjudication_note": "Strict recall scores against the 9 curated verified contradictions by citation overlap. Arm B also returned 4 verified strongest-five binary-flag findings (TIC 305839017, 256162644, 320913313, 394340319) that sit outside that ground-truth set; the first three were curated earlier as substantively true but rejected on citation path form. Retrieval is strong on keyword-dense catalogue flags and weak on contradictions whose two sides share little vocabulary (stale counts, code thresholds, promised follow-ups, checkpoint log).",
+  "C_extractive_summary": {
+    "findings_total": 3,
+    "verified": 0,
+    "rejected": 3,
+    "precision_verified_over_total": 0.0,
+    "recall_hits": 0,
+    "recall_of_9": 0.0,
+    "recalled_mask": [
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false,
+      false
+    ],
+    "usage": {
+      "prompt_tokens": 1149826,
+      "completion_tokens": 33589,
+      "total_tokens": 1183415,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 32527
+      }
+    },
+    "cost_usd_list": 0.1318,
+    "wall_s": 488.8,
+    "extract_chars": 3282420,
+    "note": "Deterministic extractive summary. LLM map-reduce attempted 2026-12-11: parallel summary streams stalled, one 520k-token chunk returned empty, sequential chunk times varied 2 to 10+ minutes. Arm replaced with the extractive baseline and the attempt documented, not hidden."
+  }
+}
