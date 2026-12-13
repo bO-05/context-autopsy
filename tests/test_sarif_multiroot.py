@@ -186,7 +186,7 @@ class MultiRootAndSarifTests(unittest.TestCase):
         )
         self.assertIsNotNone(m, "missing embedded sim-data JSON in docs/index.html")
         sim = json.loads(m.group(1).replace("<\\/", "</"))
-        for key in ("flask_werkzeug", "celery_passes4", "sec_intc", "sec_ford", "vultur"):
+        for key in ("flask_werkzeug", "celery_passes4", "requests", "sec_intc", "sec_ford", "vultur"):
             self.assertIn(key, sim)
             steps = sim[key]["steps"]
             self.assertEqual(len(steps), 5)
@@ -197,6 +197,37 @@ class MultiRootAndSarifTests(unittest.TestCase):
         # Confirm zero external script/stylesheet CDN dependencies for offline use.
         self.assertNotRegex(docs_html, r'<script[^>]+src=["\']https?://')
         self.assertNotRegex(docs_html, r'<link[^>]+href=["\']https?://')
+
+    def test_human_story_layer_above_ledger_and_clean_prose(self):
+        docs_html = (ROOT / "docs" / "index.html").read_text()
+        story_pos = docs_html.find('class="story-section"')
+        ledger_pos = docs_html.find("<h2>The ledger</h2>")
+        self.assertGreater(story_pos, 0, "missing story-section")
+        self.assertGreater(ledger_pos, story_pos, "story-section must precede The ledger")
+        story_block = docs_html[story_pos:ledger_pos]
+        # All three public proof stories + Copy proof buttons + plain BM25 + caching + 1-min verify present
+        for needle in (
+            "Response.set_data",
+            "TypeError",
+            "well more than a decade",
+            "$13.88",
+            "BM25",
+            "0 verified findings on Intel and 0 on Ford",
+            "99.84%",
+            "5.89x cheaper",
+            "99.06%",
+            "Verify in one minute",
+            'class="copy-proof"',
+            "https://github.com/pallets/werkzeug/blob/",
+            "https://www.sec.gov/Archives/edgar/data/50863/",
+            "https://www.sec.gov/Archives/edgar/data/37996/",
+        ):
+            self.assertIn(needle, story_block)
+        # No em dashes inside the human story layer
+        self.assertNotIn("&mdash;", story_block)
+        self.assertNotIn("\u2014", story_block)
+        # Confirm 19 repro-confirmed across 3 Python ecosystems in ledger
+        self.assertIn("19 repro-confirmed", docs_html)
 
 
 if __name__ == "__main__":

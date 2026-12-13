@@ -312,6 +312,131 @@ class ReproSafetyAndSandboxTests(unittest.TestCase):
             self.assertIn("TypeError", summary["results"][0]["stdout"])
             self.assertIn("bool=False", summary["results"][1]["stdout"])
 
+    def test_behavioral_wsgi_middleware_and_duration_unit_and_tuple_repros(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "wslib"
+            pkg = root / "src" / "wslib"
+            pkg.mkdir(parents=True)
+            (pkg / "__init__.py").write_text("", encoding="utf-8")
+            (pkg / "proxy.py").write_text(
+                "class DemoProxy:\n"
+                "    '''\n"
+                "    - X-Forwarded-Host sets SERVER_NAME and SERVER_PORT.\n"
+                "    '''\n"
+                "    def __init__(self, app, x_host=0, x_for=0, x_proto=0, x_port=0, x_prefix=0):\n"
+                "        self.app = app\n"
+                "    def __call__(self, environ, start_response):\n"
+                "        return self.app(environ, start_response)\n",
+                encoding="utf-8",
+            )
+            (pkg / "heart.py").write_text(
+                "class Heart:\n"
+                "    def __init__(self, interval=None):\n"
+                "        self.interval = float(interval or 2.0)\n",
+                encoding="utf-8",
+            )
+            (pkg / "tpl.py").write_text(
+                "def autoescape(name):\n"
+                "    return name.endswith(('.html', '.htm', '.xml', '.svg'))\n",
+                encoding="utf-8",
+            )
+            (root / "CHANGES.rst").write_text(
+                "- DemoProxy does not modify SERVER_NAME or SERVER_PORT.\n"
+                "Sent every minute, offline after 2 minutes.\n"
+                "Extensions: .html, .htm, .xml trigger autoescape.\n",
+                encoding="utf-8",
+            )
+            report = {
+                "verified": [
+                    {
+                        "finding": {
+                            "claim": "Proxy docstring claims SERVER_NAME/SERVER_PORT modified.",
+                            "severity": "medium",
+                            "contradiction_type": "code_vs_docs",
+                            "citations": [
+                                {"path": "CHANGES.rst", "line": 1, "quote": "DemoProxy does not modify SERVER_NAME or SERVER_PORT."},
+                                {"path": "src/wslib/proxy.py", "line": 3, "quote": "X-Forwarded-Host sets SERVER_NAME and SERVER_PORT."},
+                            ],
+                        }
+                    },
+                    {
+                        "finding": {
+                            "claim": "Heart interval 2.0s vs every minute.",
+                            "severity": "medium",
+                            "contradiction_type": "code_vs_docs",
+                            "citations": [
+                                {"path": "CHANGES.rst", "line": 2, "quote": "Sent every minute, offline after 2 minutes."},
+                                {"path": "src/wslib/heart.py", "line": 3, "quote": "self.interval = float(interval or 2.0)"},
+                            ],
+                        }
+                    },
+                    {
+                        "finding": {
+                            "claim": "Autoescape tuple includes .svg missing from docs.",
+                            "severity": "low",
+                            "contradiction_type": "code_vs_docs",
+                            "citations": [
+                                {"path": "CHANGES.rst", "line": 3, "quote": "Extensions: .html, .htm, .xml trigger autoescape."},
+                                {"path": "src/wslib/tpl.py", "line": 2, "quote": "return name.endswith(('.html', '.htm', '.xml', '.svg'))"},
+                            ],
+                        }
+                    },
+                ]
+            }
+            summary = repro.run_repros_for_report(report, root)
+            self.assertEqual(summary["counts"]["repro-confirmed"], 3)
+            self.assertIn("SERVER_NAME", summary["results"][0]["stdout"])
+            self.assertIn("[60.0, 120.0]", summary["results"][1]["stdout"])
+            self.assertIn("['.svg']", summary["results"][2]["stdout"])
+
+    def test_exception_subclass_and_public_function_count_repros(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp) / "httplib"
+            (root / "src").mkdir(parents=True)
+            (root / "src" / "adapter.py").write_text(
+                "def verify(path):\n    raise OSError('missing cert')\n",
+                encoding="utf-8",
+            )
+            (root / "src" / "api.py").write_text(
+                "def request(): pass\ndef get(): pass\ndef options(): pass\ndef head(): pass\n",
+                encoding="utf-8",
+            )
+            (root / "docs.rst").write_text(
+                "If you specify a wrong path, you get a SSLError.\n"
+                "All functionality is accessed by these 3 methods.\n",
+                encoding="utf-8",
+            )
+            report = {
+                "verified": [
+                    {
+                        "finding": {
+                            "claim": "Docs say SSLError, code raises OSError.",
+                            "severity": "medium",
+                            "contradiction_type": "code_vs_docs",
+                            "citations": [
+                                {"path": "docs.rst", "line": 1, "quote": "If you specify a wrong path, you get a SSLError."},
+                                {"path": "src/adapter.py", "line": 2, "quote": "raise OSError('missing cert')"},
+                            ],
+                        }
+                    },
+                    {
+                        "finding": {
+                            "claim": "Docs say 3 methods, api.py defines 4.",
+                            "severity": "low",
+                            "contradiction_type": "code_vs_docs",
+                            "citations": [
+                                {"path": "docs.rst", "line": 2, "quote": "All functionality is accessed by these 3 methods."},
+                                {"path": "src/api.py", "line": 3, "quote": "def options(): pass"},
+                            ],
+                        }
+                    },
+                ]
+            }
+            summary = repro.run_repros_for_report(report, root)
+            self.assertEqual(summary["counts"]["repro-confirmed"], 2)
+            self.assertIn("issubclass(OSError, SSLError) == False", summary["results"][0]["stdout"])
+            self.assertIn("4 public functions", summary["results"][1]["stdout"])
+
 
 class SECCorpusTests(unittest.TestCase):
     def test_clean_sec_html_strips_hidden_ixbrl_and_preserves_tables(self):

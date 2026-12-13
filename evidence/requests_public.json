@@ -1,0 +1,586 @@
+{
+  "run": "Third public OSS repository audit: psf/requests (--passes 2 --agent --agent-rounds 1 --repro --sarif, zero truncation)",
+  "repo": "psf/requests",
+  "url": "https://github.com/psf/requests/tree/76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+  "commit_sha": "76dfda3dbbe33933fa68700320ad889a3b97aa6a",
+  "date": "2026-12-13",
+  "command": "python3 context_autopsy.py /tmp/oss-candidates/requests --passes 2 --agent --agent-rounds 1 --repro --sarif --budget 2800000 --max-cost 0.15",
+  "model": "subq-savant-1.4",
+  "reasoning": "low",
+  "files_included": 83,
+  "files_truncated": 0,
+  "est_tokens_used": 296908,
+  "budget_tokens": 2800000,
+  "passes_summary": {
+    "passes_requested": 2,
+    "passes_completed": 2,
+    "passes_failed": 0,
+    "max_retries_per_pass": 2,
+    "feed_rejections": false,
+    "dedupe_rule": ">=2 shared normalized (path, line) anchors, OR >=1 shared anchor with matching canonical entity_id/tic_id",
+    "total_usage": {
+      "prompt_tokens": 383522,
+      "completion_tokens": 46301,
+      "total_tokens": 429823,
+      "prompt_tokens_details": {
+        "cached_tokens": 140928
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 43900
+      }
+    },
+    "total_cost_usd_list": 0.048819,
+    "union_counts": {
+      "verified": 7,
+      "rejected": 2
+    },
+    "per_pass": [
+      {
+        "pass": 1,
+        "status": "completed",
+        "attempts": [
+          {
+            "attempt": 1,
+            "status": "ok",
+            "usage": {
+              "prompt_tokens": 191761,
+              "completion_tokens": 27814,
+              "total_tokens": 219575,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 26499
+              }
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 191761,
+          "completion_tokens": 27814,
+          "total_tokens": 219575,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 26499
+          }
+        },
+        "cached_tokens": 0,
+        "cost_usd_list": 0.033083,
+        "counts": {
+          "verified": 6,
+          "rejected": 1
+        },
+        "error": null
+      },
+      {
+        "pass": 2,
+        "status": "completed",
+        "attempts": [
+          {
+            "attempt": 1,
+            "status": "ok",
+            "usage": {
+              "prompt_tokens": 191761,
+              "completion_tokens": 18487,
+              "total_tokens": 210248,
+              "prompt_tokens_details": {
+                "cached_tokens": 140928
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 17401
+              }
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 191761,
+          "completion_tokens": 18487,
+          "total_tokens": 210248,
+          "prompt_tokens_details": {
+            "cached_tokens": 140928
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 17401
+          }
+        },
+        "cached_tokens": 140928,
+        "cost_usd_list": 0.015736,
+        "counts": {
+          "verified": 4,
+          "rejected": 1
+        },
+        "error": null
+      }
+    ]
+  },
+  "agent_summary": {
+    "max_rounds": 1,
+    "rounds_completed": 1,
+    "stop_reason": "max_rounds_reached",
+    "initial_verified": 7,
+    "final_verified": 11,
+    "agent_new_verified": 4,
+    "agent_usage": {
+      "prompt_tokens": 193556,
+      "completion_tokens": 23866,
+      "total_tokens": 217422,
+      "prompt_tokens_details": {
+        "cached_tokens": 191744
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 23210
+      }
+    },
+    "agent_cost_usd_list": 0.014032,
+    "combined_usage": {
+      "prompt_tokens": 577078,
+      "completion_tokens": 70167,
+      "total_tokens": 647245,
+      "prompt_tokens_details": {
+        "cached_tokens": 332672
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 67110
+      }
+    },
+    "combined_cost_usd_list": 0.062851,
+    "rounds": [
+      {
+        "round": 1,
+        "status": "completed",
+        "attempts": [
+          {
+            "attempt": 1,
+            "status": "ok",
+            "usage": {
+              "prompt_tokens": 193556,
+              "completion_tokens": 23866,
+              "total_tokens": 217422,
+              "prompt_tokens_details": {
+                "cached_tokens": 191744
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 23210
+              }
+            }
+          }
+        ],
+        "questions": [
+          "Following up on the verified code_vs_docs across docs/user/advanced.rst, src/requests/adapters.py (Documentation says proxy URLs must include a scheme, but HTTPAdapter prepends http:// when the scheme is missing.): check whether other docs, changelogs, migration guides, tests, or sibling modules still rely on the superseded behaviour, deprecated symbol, or stale default.",
+          "Following up on the verified code_vs_docs across docs/user/advanced.rst, src/requests/adapters.py, tests/test_requests.py (Advanced usage says a wrong certificate path raises SSLError, but HTTPAdapter.cert_verify raises OSError for a missing certificate file, and): check whether other docs, changelogs, migration guides, tests, or sibling modules still rely on the superseded behaviour, deprecated symbol, or stale default.",
+          "Following up on the verified numeric drift across pyproject.toml, src/requests/__init__.py (Runtime compatibility checking only requires urllib3 1.21 or newer, while package metadata declares urllib3>=1.26,<3.): check whether related tables, thresholds, targets, or summary claims elsewhere in the corpus repeat either conflicting figure or contradict adjacent quantities.",
+          "Following up on the verified status_conflict across AUTHORS.rst, docs/dev/contributing.rst (AUTHORS lists Seth M. Larson under Previous Maintainers, while the contributor guide calls Seth Michael Larson a primary maintainer.): check whether other docs, changelogs, migration guides, tests, or sibling modules still rely on the superseded behaviour, deprecated symbol, or stale default."
+        ],
+        "usage": {
+          "prompt_tokens": 193556,
+          "completion_tokens": 23866,
+          "total_tokens": 217422,
+          "prompt_tokens_details": {
+            "cached_tokens": 191744
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 23210
+          }
+        },
+        "cached_tokens": 191744,
+        "cost_usd_list": 0.014032,
+        "verified_returned": 4,
+        "new_verified": 4,
+        "rejected": 0,
+        "error": null
+      }
+    ]
+  },
+  "round_1_cache_hit_pct": 99.06,
+  "round_1_corpus_prefix_cache_pct": 99.99,
+  "repro_isolation_mode": "restricted-subprocess",
+  "repro_counts": {
+    "repro-confirmed": 3,
+    "repro-failed": 3,
+    "not-runnable": 5
+  },
+  "sarif_results_count": 11,
+  "autopsy_kb": {
+    "notes_count": 11,
+    "files": [
+      "2026-12-13-01-documentation-says-proxy-urls-must-include-a.md",
+      "2026-12-13-02-advanced-usage-says-a-wrong-certificate-path.md",
+      "2026-12-13-03-runtime-compatibility-checking-only-requires.md",
+      "2026-12-13-04-authors-lists-seth-m-larson-under-previous-m.md",
+      "2026-12-13-05-the-feature-request-issue-template-says-requ.md",
+      "2026-12-13-06-the-api-reference-says-requests-exposes-7-ma.md",
+      "2026-12-13-07-proxy-url-scheme-handling-is-still-documente.md",
+      "2026-12-13-08-the-advanced-usage-guide-says-a-response-hoo.md",
+      "2026-12-13-09-the-2-32-5-changelog-says-the-sslcontext-cac.md",
+      "2026-12-13-10-development-requirements-constrain-pytest-to.md",
+      "2026-12-13-11-seth-m-larson-sethmlarson-is-listed-under-pr.md",
+      "INDEX.md",
+      "LEDGER.md"
+    ]
+  },
+  "hand_check": {
+    "real": 10,
+    "disclosed_or_intentional": 1,
+    "false": 0
+  },
+  "findings": [
+    {
+      "label": "real",
+      "discovered_in": "initial",
+      "found_in_passes": [
+        1
+      ],
+      "severity": "medium",
+      "type": "code_vs_docs",
+      "repro_status": "repro-failed",
+      "repro_summary": "exit code 1",
+      "claim": "Documentation says proxy URLs must include a scheme, but HTTPAdapter prepends http:// when the scheme is missing.",
+      "citations": [
+        {
+          "path": "docs/user/advanced.rst",
+          "line": 651,
+          "quote": "Note that proxy URLs must include the scheme.",
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/docs/user/advanced.rst#L651"
+        },
+        {
+          "path": "src/requests/adapters.py",
+          "line": 493,
+          "quote": "proxy = prepend_scheme_if_needed(proxy, \"http\")",
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/adapters.py#L493"
+        }
+      ],
+      "hand_check_note": "docs/user/advanced.rst:651 asserts proxy URLs must include the scheme, while src/requests/adapters.py:493 calls prepend_scheme_if_needed(proxy, 'http') (reverted in HISTORY.md:1316)."
+    },
+    {
+      "label": "real",
+      "discovered_in": "initial",
+      "found_in_passes": [
+        1,
+        2
+      ],
+      "severity": "medium",
+      "type": "code_vs_docs",
+      "repro_status": "repro-confirmed",
+      "repro_summary": "REPRO_CONFIRMED: src/requests/adapters.py:356 raises OSError, which is not a subclass of documented SSLError",
+      "claim": "Advanced usage says a wrong certificate path raises SSLError, but HTTPAdapter.cert_verify raises OSError for a missing certificate file, and a test expects IOError.",
+      "citations": [
+        {
+          "path": "docs/user/advanced.rst",
+          "line": 269,
+          "quote": "If you specify a wrong path or an invalid cert, you'll get a SSLError::",
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/docs/user/advanced.rst#L269"
+        },
+        {
+          "path": "src/requests/adapters.py",
+          "line": 356,
+          "quote": "raise OSError(",
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/adapters.py#L356"
+        },
+        {
+          "path": "tests/test_requests.py",
+          "line": 980,
+          "quote": "with pytest.raises(IOError) as e:",
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/tests/test_requests.py#L980"
+        }
+      ],
+      "hand_check_note": "docs/user/advanced.rst:269 states a wrong cert path raises SSLError, while src/requests/adapters.py:356 raises OSError (not a subclass of ssl.SSLError) and tests/test_requests.py:980 asserts IOError."
+    },
+    {
+      "label": "real",
+      "discovered_in": "initial",
+      "found_in_passes": [
+        1
+      ],
+      "severity": "medium",
+      "type": "number_drift",
+      "repro_status": "repro-confirmed",
+      "repro_summary": "REPRO_CONFIRMED: Python AST numeric values [21.0] at src/requests/__init__.py:78 conflict with [1.26, 3.0] at pyproject.toml:21",
+      "claim": "Runtime compatibility checking only requires urllib3 1.21 or newer, while package metadata declares urllib3>=1.26,<3.",
+      "citations": [
+        {
+          "path": "src/requests/__init__.py",
+          "line": 78,
+          "quote": "assert minor >= 21",
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/__init__.py#L78"
+        },
+        {
+          "path": "pyproject.toml",
+          "line": 21,
+          "quote": "\"urllib3>=1.26,<3\",",
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L21"
+        }
+      ],
+      "hand_check_note": "src/requests/__init__.py:78 runtime check asserts urllib3 minor >= 21 (1.21+), lagging pyproject.toml:21 ('urllib3>=1.26,<3')."
+    },
+    {
+      "label": "real",
+      "discovered_in": "initial",
+      "found_in_passes": [
+        1
+      ],
+      "severity": "medium",
+      "type": "status_conflict",
+      "repro_status": "not-runnable",
+      "repro_summary": "no Python source file cited (prose/document-only finding)",
+      "claim": "AUTHORS lists Seth M. Larson under Previous Maintainers, while the contributor guide calls Seth Michael Larson a primary maintainer.",
+      "citations": [
+        {
+          "path": "AUTHORS.rst",
+          "line": 14,
+          "quote": "Seth M. Larson",
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/AUTHORS.rst#L14"
+        },
+        {
+          "path": "docs/dev/contributing.rst",
+          "line": 15,
+          "quote": "or `Seth Michael Larson`_, the primary maintainers.",
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/docs/dev/contributing.rst#L15"
+        }
+      ],
+      "hand_check_note": "AUTHORS.rst:14 lists Seth M. Larson under Previous Maintainers while docs/dev/contributing.rst:15 still lists him as a primary maintainer."
+    },
+    {
+      "label": "real",
+      "discovered_in": "initial",
+      "found_in_passes": [
+        1,
+        2
+      ],
+      "severity": "medium",
+      "type": "status_conflict",
+      "repro_status": "not-runnable",
+      "repro_summary": "no Python source file cited (prose/document-only finding)",
+      "claim": "The feature-request issue template says Requests is not accepting feature requests, but the contributor guide invites users to raise one.",
+      "citations": [
+        {
+          "path": ".github/ISSUE_TEMPLATE/Feature_request.md",
+          "line": 10,
+          "quote": "Requests is not accepting feature requests at this time.",
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/.github/ISSUE_TEMPLATE/Feature_request.md#L10"
+        },
+        {
+          "path": "docs/dev/contributing.rst",
+          "line": 163,
+          "quote": "If you believe there is a feature missing, feel free to raise a feature",
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/docs/dev/contributing.rst#L163"
+        }
+      ],
+      "hand_check_note": ".github/ISSUE_TEMPLATE/Feature_request.md:10 states Requests is not accepting feature requests while docs/dev/contributing.rst:163 invites users to raise feature requests."
+    },
+    {
+      "label": "real",
+      "discovered_in": "initial",
+      "found_in_passes": [
+        1,
+        2
+      ],
+      "severity": "low",
+      "type": "code_vs_docs",
+      "repro_status": "repro-confirmed",
+      "repro_summary": "REPRO_CONFIRMED: src/requests/api.py defines 8 public functions (['request', 'get', 'options', 'head', 'post', 'put', 'patch', 'delete']), conflicting with documented count 7",
+      "claim": "The API reference says Requests exposes 7 main methods and omits options, but api.py defines options as a public request method.",
+      "citations": [
+        {
+          "path": "docs/api.rst",
+          "line": 16,
+          "quote": "All of Requests' functionality can be accessed by these 7 methods.",
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/docs/api.rst#L16"
+        },
+        {
+          "path": "src/requests/api.py",
+          "line": 90,
+          "quote": "def options(url: _t.UriType, **kwargs: Unpack[_t.RequestKwargs]) -> Response:",
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/api.py#L90"
+        }
+      ],
+      "hand_check_note": "docs/api.rst:16 states Requests functionality is accessed by 'these 7 methods', while src/requests/api.py defines 8 public functions (including options at line 90)."
+    },
+    {
+      "label": "real",
+      "discovered_in": "initial",
+      "found_in_passes": [
+        2
+      ],
+      "severity": "medium",
+      "type": "code_vs_docs",
+      "repro_status": "not-runnable",
+      "repro_summary": "no Python source file cited (prose/document-only finding)",
+      "claim": "Proxy URL scheme handling is still documented as mandatory, although HISTORY records that the 2.x requirement was reverted and proxy schemes now default to http://.",
+      "citations": [
+        {
+          "path": "docs/user/advanced.rst",
+          "line": 651,
+          "quote": "Note that proxy URLs must include the scheme.",
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/docs/user/advanced.rst#L651"
+        },
+        {
+          "path": "HISTORY.md",
+          "line": 1316,
+          "quote": "reverted. Proxy schemes now default to `http://`.",
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/HISTORY.md#L1316"
+        },
+        {
+          "path": "docs/api.rst",
+          "line": 246,
+          "quote": "this raises requests.exceptions.MissingSchema",
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/docs/api.rst#L246"
+        }
+      ],
+      "hand_check_note": "docs/api.rst:246 and advanced.rst:651 still state missing proxy scheme raises MissingSchema, while HISTORY.md:1316 documents the 2.0.0 mandate was reverted to default http://."
+    },
+    {
+      "label": "disclosed_or_intentional",
+      "discovered_in": "agent_round_1",
+      "found_in_passes": null,
+      "severity": "low",
+      "type": "code_vs_docs",
+      "repro_status": "repro-failed",
+      "repro_summary": "exit code 1",
+      "claim": "The Advanced Usage guide says a response-hook callback receives a chunk of data as its first argument, but dispatch_hook passes the Response object as hook_data.",
+      "citations": [
+        {
+          "path": "docs/user/advanced.rst",
+          "line": 441,
+          "quote": "That ``callback_function`` will receive a chunk of data as its first",
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/docs/user/advanced.rst#L441"
+        },
+        {
+          "path": "src/requests/hooks.py",
+          "line": 35,
+          "quote": "    hook_data: Response,",
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/hooks.py#L35"
+        },
+        {
+          "path": "src/requests/hooks.py",
+          "line": 45,
+          "quote": "            _hook_data = hook(hook_data, **kwargs)",
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/hooks.py#L45"
+        }
+      ],
+      "hand_check_note": "docs/user/advanced.rst:441 uses 'a chunk of data' as loose prose for the Response object passed to hooks in src/requests/hooks.py:35; mild wording imprecision rather than a functional bug."
+    },
+    {
+      "label": "real",
+      "discovered_in": "agent_round_1",
+      "found_in_passes": null,
+      "severity": "medium",
+      "type": "duplicate_or_stale_record",
+      "repro_status": "repro-failed",
+      "repro_summary": "exit code 1",
+      "claim": "The 2.32.5 changelog says the SSLContext caching feature was reverted, but HTTPAdapter's pool-key documentation still says verify=True sets the default Requests SSL Context.",
+      "citations": [
+        {
+          "path": "HISTORY.md",
+          "line": 106,
+          "quote": "The Requests team has decided to revert this feature as long term",
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/HISTORY.md#L106"
+        },
+        {
+          "path": "src/requests/adapters.py",
+          "line": 416,
+          "quote": "* If ``verify`` is ``True``, ``\"ssl_context\"`` will be set and will be the",
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/adapters.py#L416"
+        }
+      ],
+      "hand_check_note": "HISTORY.md:106 (2.32.5) records that the SSLContext caching feature was reverted, while src/requests/adapters.py:416 docstring still documents verify=True setting the default Requests SSL Context."
+    },
+    {
+      "label": "real",
+      "discovered_in": "agent_round_1",
+      "found_in_passes": null,
+      "severity": "low",
+      "type": "number_drift",
+      "repro_status": "not-runnable",
+      "repro_summary": "no Python source file cited (prose/document-only finding)",
+      "claim": "Development requirements constrain pytest to >=2.8.0,<10, while the project's test dependency group declares pytest>=3 with no upper bound.",
+      "citations": [
+        {
+          "path": "requirements-dev.txt",
+          "line": 2,
+          "quote": "pytest>=2.8.0,<10",
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/requirements-dev.txt#L2"
+        },
+        {
+          "path": "pyproject.toml",
+          "line": 66,
+          "quote": "\"pytest>=3\",",
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/pyproject.toml#L66"
+        }
+      ],
+      "hand_check_note": "requirements-dev.txt:2 pins pytest>=2.8.0,<10 while pyproject.toml:66 declares pytest>=3 with no upper bound."
+    },
+    {
+      "label": "real",
+      "discovered_in": "agent_round_1",
+      "found_in_passes": null,
+      "severity": "medium",
+      "type": "status_conflict",
+      "repro_status": "not-runnable",
+      "repro_summary": "no Python source file cited (prose/document-only finding)",
+      "claim": "Seth M. Larson (@sethmlarson) is listed under Previous Maintainers in AUTHORS.rst, but docs/community/support.rst still lists @sethmlarson among the maintainers to contact.",
+      "citations": [
+        {
+          "path": "AUTHORS.rst",
+          "line": 14,
+          "quote": "- Seth M. Larson `@sethmlarson <https://github.com/sethmlarson>`_.",
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/AUTHORS.rst#L14"
+        },
+        {
+          "path": "docs/community/support.rst",
+          "line": 30,
+          "quote": "`@sethmlarson <https://twitter.com/sethmlarson>`_, or",
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/docs/community/support.rst#L30"
+        }
+      ],
+      "hand_check_note": "AUTHORS.rst:14 lists Seth M. Larson under Previous Maintainers while docs/community/support.rst:30 still lists @sethmlarson as an active maintainer to contact."
+    }
+  ],
+  "rejected": [
+    {
+      "claim": "Advanced usage says a response hook callback receives a chunk of data as its first argument, but hooks.py dispatches the Response object.",
+      "reasons": [
+        "entity_id response does not appear in any cited line"
+      ],
+      "discovered_in": "initial",
+      "citations": [
+        {
+          "path": "docs/user/advanced.rst",
+          "line": 441,
+          "quote": "That ``callback_function`` will receive a chunk of data as its first",
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/docs/user/advanced.rst#L441"
+        },
+        {
+          "path": "src/requests/hooks.py",
+          "line": 35,
+          "quote": "hook_data: Response,",
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/src/requests/hooks.py#L35"
+        }
+      ]
+    },
+    {
+      "claim": "Seth Larson is listed under Previous Maintainers in AUTHORS, but the contributor guide calls him one of the primary maintainers.",
+      "reasons": [
+        "entity_id Seth M. Larson appears in cited lines of only 1 distinct file and is not named in the claim; needs >=2 distinct cited files or the documented single-file exception"
+      ],
+      "discovered_in": "initial",
+      "citations": [
+        {
+          "path": "AUTHORS.rst",
+          "line": 14,
+          "quote": "- Seth M. Larson `@sethmlarson <https://github.com/sethmlarson>`_.",
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/AUTHORS.rst#L14"
+        },
+        {
+          "path": "docs/dev/contributing.rst",
+          "line": 15,
+          "quote": "or `Seth Michael Larson`_, the primary maintainers.",
+          "url": "https://github.com/psf/requests/blob/76dfda3dbbe33933fa68700320ad889a3b97aa6a/docs/dev/contributing.rst#L15"
+        }
+      ]
+    }
+  ],
+  "paid_usd": 0.0,
+  "paid_note": "Inside SubQ free window through 2026-12-13; list cost computed from API usage."
+}

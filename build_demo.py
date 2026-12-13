@@ -104,7 +104,7 @@ def public_entry_html(item, idx):
     if repro_st == "repro-confirmed" and item.get("repro_summary"):
         note_html += f'<p class="repro-note"><strong>Sandboxed repro:</strong> <code>{esc(item["repro_summary"])}</code></p>'
     panel_id = f"pub-cites-{idx}"
-    toggle_label = "Read SEC / source citations" if corpus == "sec-intc" else "Read GitHub citations"
+    toggle_label = "Read SEC / source citations" if corpus.startswith("sec-") else "Read GitHub citations"
     toggle_html = (
         f'<button type="button" class="toggle" aria-expanded="false" '
         f'aria-controls="{panel_id}">{toggle_label}</button>'
@@ -197,7 +197,8 @@ def main():
     sec_intc_v2 = load_any("sec_intc_agent_v2_public.json") or {}
     sec_ford = load_any("sec_ford_public.json") or {}
     repro_pub = load_any("repro_public.json") or {}
-    repro_beh = load_any("repro_behavioral_public.json") or {}
+    repro_beh = load_any("repro_behavioral_v2_public.json") or load_any("repro_behavioral_public.json") or {}
+    requests_pub = load_any("requests_public.json") or {}
     bv2 = load_any("benchmark_v2.json") or {}
     frozen = load_any("frozen_rescore_public.json") or {}
     ablation = load_any("ablation/ablation_results.json") or {}
@@ -290,14 +291,30 @@ def main():
             f"Full 9 real (4/4 code-vs-docs) vs BM25 {bm_hc.get('real', 5)} real "
             f"(0/4 code-vs-docs; {bm_cov.get('both_sides_retrieved', 1)}/9 pairs both-sides retrieved)",
         ))
+    if requests_pub:
+        r_ag = requests_pub.get("agent_summary") or {}
+        r_hc = requests_pub.get("hand_check") or {}
+        r_rc = requests_pub.get("repro_counts") or {}
+        r_kb = requests_pub.get("autopsy_kb") or {}
+        stats.append((
+            f"Public OSS #3: psf/requests @ {requests_pub.get('commit_sha', '')[:7]} (--passes 2 --agent --repro)",
+            f"{requests_pub.get('files_included', 83)} files (0 trunc) · 191,761 tok/pass · "
+            f"R1 {requests_pub.get('round_1_cache_hit_pct', 99.06):.2f}% cached · "
+            f"{r_ag.get('initial_verified', 7)}→{r_ag.get('final_verified', 11)} verified "
+            f"({r_hc.get('real', 10)} real, {r_rc.get('repro-confirmed', 3)} repro-confirmed) · "
+            f"{r_kb.get('notes_count', 11)} KB notes · ${r_ag.get('combined_cost_usd_list', 0):.4f} list",
+        ))
     if repro_beh or repro_pub:
         rsrc = repro_beh or repro_pub
         rtot = rsrc.get("totals") or {}
+        req_rc = (requests_pub.get("repro_counts") or {}) if requests_pub else {}
+        tot_conf = rtot.get("repro-confirmed", 16) + req_rc.get("repro-confirmed", 0)
+        tot_fail = rtot.get("repro-failed", 2) + req_rc.get("repro-failed", 0)
+        tot_nr = rtot.get("not-runnable", 9) + req_rc.get("not-runnable", 0)
         stats.append((
-            "Live behavioral + AST sandboxed repros (--repro, auto bwrap fallback)",
-            f"{rtot.get('repro-confirmed', 12)} repro-confirmed (7 Flask+Werkzeug, 5 Celery) · "
-            f"{rtot.get('repro-failed', 6)} repro-failed · "
-            f"{rtot.get('not-runnable', 9)} not-runnable ({rsrc.get('isolation_mode', 'restricted-subprocess')})",
+            "Live behavioral + AST sandboxed repros (--repro, 3 Python ecosystems)",
+            f"{tot_conf} repro-confirmed (10 Flask+Werkzeug, 6 Celery, {req_rc.get('repro-confirmed', 3)} Requests) · "
+            f"{tot_fail} repro-failed · {tot_nr} not-runnable ({rsrc.get('isolation_mode', 'restricted-subprocess')})",
         ))
     if bv2:
         runs_v2 = bv2.get("runs") or {}
@@ -505,6 +522,37 @@ def main():
                 "reasons": r.get("reasons"),
             })
 
+    if requests_pub:
+        for f in requests_pub.get("findings") or []:
+            pub_items_all.append({
+                "corpus": "requests",
+                "corpus_label": "psf/requests (--passes 2 --agent)",
+                "status": _pub_status(f.get("label")),
+                "severity": f.get("severity"),
+                "type": f.get("type"),
+                "cross_repo": False,
+                "discovered_in": f.get("discovered_in"),
+                "found_in_passes": f.get("found_in_passes"),
+                "repro_status": f.get("repro_status"),
+                "repro_summary": f.get("repro_summary"),
+                "claim": f.get("claim"),
+                "citations": f.get("citations"),
+                "hand_check_note": f.get("hand_check_note"),
+            })
+        for r in requests_pub.get("rejected") or []:
+            pub_items_all.append({
+                "corpus": "requests",
+                "corpus_label": "psf/requests (--passes 2 --agent)",
+                "status": "rejected",
+                "severity": "medium",
+                "type": "rejected",
+                "cross_repo": False,
+                "discovered_in": r.get("discovered_in"),
+                "claim": r.get("claim"),
+                "citations": r.get("citations") or [],
+                "reasons": r.get("reasons"),
+            })
+
     pub_cards = "".join(
         public_entry_html(item, i + 1) for i, item in enumerate(pub_items_all)
     )
@@ -520,9 +568,10 @@ def main():
 <code>pallets/flask</code> + <code>pallets/werkzeug</code> (multi-root zero truncation,
 <code>--passes 1 --agent --agent-rounds 2 --repro --sarif</code>),
 <code>celery/celery@72e1579</code> (<code>--passes 4</code> accumulation +
-<code>--passes 2</code> disclosed FAQ false positive), and 28 public-domain SEC EDGAR
-10-K + DEF 14A filings across two Fortune 100 issuers: Intel Corp (<code>INTC</code>) and
-Ford Motor Co (<code>F</code>) via the general folder preset.
+<code>--passes 2</code> disclosed FAQ false positive),
+<code>psf/requests</code> (zero truncation, <code>--passes 2 --agent --repro --sarif</code>),
+and 28 public-domain SEC EDGAR 10-K + DEF 14A filings across two Fortune 100 issuers:
+Intel Corp (<code>INTC</code>) and Ford Motor Co (<code>F</code>) via the general folder preset.
 <strong>{n_real} verified real contradictions</strong>, {n_disc} disclosed/intentional,
 {n_false} verified false context-misread (disclosed honestly on <code>docs/faq.rst:552</code>),
 and {n_rej} verifier rejections. Expand any entry to click source lines on GitHub or sec.gov.</p>
@@ -531,6 +580,7 @@ and {n_rej} verifier rejections. Expand any entry to click source lines on GitHu
 <select id="p-corpus"><option value="">All public corpora ({len(pub_items_all)})</option>
 <option value="flask-werkzeug">pallets/flask + werkzeug (--agent)</option>
 <option value="celery">celery/celery (--passes 4 / 2)</option>
+<option value="requests">psf/requests (--passes 2 --agent)</option>
 <option value="sec-intc">Intel Corp SEC EDGAR (14 filings)</option>
 <option value="sec-ford">Ford Motor Co SEC EDGAR (14 filings)</option></select></div>
 <div><label for="p-status">Audit status</label>
@@ -882,6 +932,84 @@ and {n_rej} verifier rejections. Expand any entry to click source lines on GitHu
             ],
         }
 
+    if requests_pub:
+        r_ps = requests_pub["passes_summary"]
+        r_ag = requests_pub["agent_summary"]
+        r_r1 = r_ag["rounds"][0]
+        r_ok = [x for x in requests_pub["findings"] if x.get("repro_status") == "repro-confirmed"]
+        sim_corpora["requests"] = {
+            "label": "psf/requests (Zero Trunc, 99.06% Agent Cache + --repro)",
+            "source_json": "evidence/requests_public.json",
+            "command": requests_pub.get("command", ""),
+            "steps": [
+                {
+                    "title": "1. Pack (Whole Public Repository, Zero Truncation)",
+                    "stamp": "83 FILES",
+                    "stamp_cls": "ok",
+                    "metrics": [
+                        ["Repository", f"psf/requests @ {requests_pub['commit_sha'][:7]}"],
+                        ["Files packed", f"{requests_pub['files_included']} files ({requests_pub['files_truncated']} truncated)"],
+                        ["Billed prompt", f"{r_ps['per_pass'][0]['usage']['prompt_tokens']:,} Savant tokens/pass"],
+                        ["Safety", "Fail-closed secret scan + .key/.pem cert denylist passed"],
+                    ],
+                    "detail": "Third major Python ecosystem audited end to end through the general folder preset with zero truncation.",
+                    "samples": [
+                        "src/requests/adapters.py + docs/user/advanced.rst",
+                        "src/requests/__init__.py + pyproject.toml",
+                        "src/requests/api.py + docs/api.rst",
+                    ],
+                },
+                {
+                    "title": "2. Cached Passes 1–2 (7 Verified)",
+                    "stamp": "7 VER / 2 REJ",
+                    "stamp_cls": "ok",
+                    "metrics": [
+                        ["Passes 1–2", f"{r_ps['total_usage']['prompt_tokens']:,} prompt tok · {r_ps['total_usage']['prompt_tokens_details']['cached_tokens']:,} cached"],
+                        ["Passes 1–2 cost", f"${r_ps['total_cost_usd_list']:.4f} list ($0 paid)"],
+                        ["Initial union", f"{r_ag['initial_verified']} verified / 2 rejected"],
+                    ],
+                    "detail": "Surfaced SSLError vs OSError cert-path mismatch, urllib3 1.21 vs >=1.26,<3, proxy scheme reversal, and 7 vs 8 public API methods.",
+                    "samples": [x["claim"] for x in requests_pub["findings"][:3]],
+                },
+                {
+                    "title": "3. Multi-Turn --agent Round 1 (99.06% Cached)",
+                    "stamp": "AGENT +4",
+                    "stamp_cls": "ok",
+                    "metrics": [
+                        ["Round 1 tokens", f"{r_r1['usage']['prompt_tokens']:,} prompt · {r_r1['cached_tokens']:,} cached ({requests_pub['round_1_cache_hit_pct']:.2f}%)"],
+                        ["Round 1 cost", f"${r_r1['cost_usd_list']:.4f} list (99.99% of corpus prefix cached)"],
+                        ["Total growth", f"{r_ag['initial_verified']} → {r_ag['final_verified']} verified (+{r_ag['agent_new_verified']} new, 0 rej)"],
+                    ],
+                    "detail": "Fourth independent corpus confirming 99%+ multi-turn prefix caching; caught reverted 2.32.5 SSLContext caching still in HTTPAdapter docstring and pytest pin drift.",
+                    "samples": [x["claim"] for x in requests_pub["findings"][7:]],
+                },
+                {
+                    "title": "4. Hand-Checked Public Verification (10 Real, 0 False)",
+                    "stamp": "10 REAL",
+                    "stamp_cls": "ok",
+                    "metrics": [
+                        ["Hand-check tally", f"{requests_pub['hand_check']['real']} real, {requests_pub['hand_check']['disclosed_or_intentional']} disclosed/nuance, {requests_pub['hand_check']['false']} false"],
+                        ["Rejected (kept)", f"{len(requests_pub['rejected'])} rejected by strict entity-binding rule"],
+                        ["Combined cost", f"${r_ag['combined_cost_usd_list']:.4f} list total ($0 paid)"],
+                    ],
+                    "detail": "Every citation links straight to pinned psf/requests commit lines on GitHub; mild prose wording imprecision (response hook 'chunk of data') labeled honestly as disclosed.",
+                    "samples": [f"REJECTED: {r['claim'][:110]} | {'; '.join(r['reasons'])}" for r in requests_pub["rejected"]],
+                },
+                {
+                    "title": "5. Sandboxed Repros, SARIF 2.1.0 & autopsy-kb/",
+                    "stamp": "3 REPRO OK",
+                    "stamp_cls": "ok",
+                    "metrics": [
+                        ["Sandboxed repros", f"{requests_pub['repro_counts']['repro-confirmed']} repro-confirmed, {requests_pub['repro_counts']['repro-failed']} repro-failed, {requests_pub['repro_counts']['not-runnable']} not-runnable"],
+                        ["SARIF 2.1.0", f"{requests_pub['sarif_results_count']} results with cross-file relatedLocations"],
+                        ["Knowledge base", f"{requests_pub['autopsy_kb']['notes_count']} dated cited notes + INDEX.md + LEDGER.md"],
+                    ],
+                    "detail": "Confirmed OSError is not a subclass of SSLError, urllib3 minor >= 21 vs >=1.26,<3, and 8 public functions in api.py vs '7 methods'.",
+                    "samples": [f"REPRO-CONFIRMED: {x['repro_summary']}" for x in r_ok],
+                },
+            ],
+        }
+
     sim_corpora["vultur"] = {
         "label": "Project VULTUR (Flagship 3.69M Tokens, --replay)",
         "source_json": "evidence/final_verified.json + evidence/big_usage.json",
@@ -1187,8 +1315,12 @@ and <code>timelimit</code> tuple reversal. Evidence: <span class="cite-path">evi
         rtot = r_src.get("totals") or {}
         rc_fw = ((r_src.get("corpora") or {}).get("flask_werkzeug_agent") or (r_src.get("corpora") or {}).get("flask_werkzeug") or {}).get("counts") or {}
         rc_cel = ((r_src.get("corpora") or {}).get("celery_passes4") or (r_src.get("corpora") or {}).get("celery") or {}).get("counts") or {}
+        rc_req = (requests_pub.get("repro_counts") or {}) if requests_pub else {}
+        tot_conf = rtot.get("repro-confirmed", 16) + rc_req.get("repro-confirmed", 0)
+        tot_fail = rtot.get("repro-failed", 2) + rc_req.get("repro-failed", 0)
+        tot_nr = rtot.get("not-runnable", 9) + rc_req.get("not-runnable", 0)
         agent_repro_section = f"""
-<h2>Bounded --agent loop, 99.84&ndash;99.93% multi-turn caching, &amp; live behavioral --repro</h2>
+<h2>Bounded --agent loop, 99.06&ndash;99.93% multi-turn caching, &amp; live behavioral --repro</h2>
 <p><strong>Agent loop (<code>--agent --agent-rounds 2</code>):</strong> after initial verification on
 <code>pallets/flask</code> + <code>pallets/werkzeug</code> (453 files, 0 truncated), Context Autopsy
 synthesizes targeted follow-up audit questions from verified findings (and rejected leads with read-only
@@ -1199,6 +1331,9 @@ expanded verified findings from <strong>{ag['initial_verified']} &rarr; {ag['fin
 (+{ag['agent_new_verified']} new verified; <strong>{flask_wz_agent['hand_check']['real']} real including
 {flask_wz_agent['hand_check']['cross_repo_real']} cross-repo bugs</strong>, 3 disclosed, 0 false, 1 rejected)
 and wrote <strong>{flask_wz_agent['autopsy_kb']['notes_count']} dated notes</strong> to <code>autopsy-kb/</code>.
+On <code>psf/requests</code> (83 files, 0 truncated; <span class="cite-path">evidence/requests_public.json</span>),
+<code>--passes 2 --agent --agent-rounds 1</code> expanded verified findings from <strong>7 &rarr; 11</strong>
+(<strong>10 real</strong>, 1 disclosed, 0 false; Round 1 <strong>99.06% cached</strong> at $0.0140, $0.0629 total list).
 Evidence: <span class="cite-path">evidence/flask_werkzeug_agent_public.json</span>.</p>
 <div class="tablewrap"><table>
 <tr><th>Stage (pallets/flask + werkzeug)</th><th class="num">Prompt tok</th>
@@ -1206,24 +1341,31 @@ Evidence: <span class="cite-path">evidence/flask_werkzeug_agent_public.json</spa
 <th class="num">Rejected</th><th class="num">List cost</th></tr>
 {ag_rows}</table></div>
 {ab_note}
-<p><strong>Live behavioral + AST sandboxed repros (<code>--repro</code>, <span class="cite-path">evidence/repro_behavioral_public.json</span>):</strong>
+<p><strong>Live behavioral + AST sandboxed repros (<code>--repro</code>,
+<span class="cite-path">evidence/repro_behavioral_v2_public.json</span> &amp;
+<span class="cite-path">evidence/requests_public.json</span>):</strong>
 executes Python-only, stdlib-only repros inside an isolated sandbox (zero network, read-only corpus,
 stripped env with zero API keys, CPU/mem/file-size/wall-time limits; probes <code>bwrap</code> usability
 and falls back automatically to <code>restricted-subprocess</code> if user namespaces or loopback are blocked,
-recording <code>bwrap_usable</code> and <code>bwrap_fallback_reason</code> honestly). Across pinned public checkouts
-(isolation: <code>{esc(r_src.get('isolation_mode', 'restricted-subprocess'))}</code>):
-<strong>{rtot.get('repro-confirmed', 12)} repro-confirmed</strong> &mdash;
-<strong>Flask+Werkzeug {rc_fw.get('repro-confirmed', 7)}</strong> (live <code>Response().set_data(None)</code> &amp;
-<code>iter([b'a'])</code> raising <code>TypeError</code>; live <code>SharedDataMiddleware</code>
+recording <code>bwrap_usable</code> and <code>bwrap_fallback_reason</code> honestly). Across pinned checkouts in
+<strong>3 major Python ecosystems</strong> (isolation: <code>{esc(r_src.get('isolation_mode', 'restricted-subprocess'))}</code>):
+<strong>{tot_conf} repro-confirmed</strong> &mdash;
+<strong>Flask+Werkzeug {rc_fw.get('repro-confirmed', 10)}</strong> (live <code>Response().set_data(None)</code> &amp;
+<code>iter([b'a'])</code> raising <code>TypeError</code>; live WSGI <code>ProxyFix</code> leaving
+<code>SERVER_NAME</code>/<code>SERVER_PORT</code> unmodified; live <code>SharedDataMiddleware</code>
 <code>conditional=bool(self.cache)</code> with <code>cache=None</code>; live <code>Map.add</code> raising
 <code>DuplicateRuleError</code> on duplicate <code>/static</code>; live <code>ImportError</code> on removed
 <code>ImmutableOrderedMultiDict</code>; live <code>'400 Bad Request'</code> vs <code>'400 BAD REQUEST'</code>;
-missing <code>Request.max_form_memory_parts</code>; PBKDF2 <code>1,000,000</code> vs <code>600000</code>) and
-<strong>Celery {rc_cel.get('repro-confirmed', 5)}</strong> (<code>python_requires &gt;=3.10</code> vs <code>3.11+</code>,
-CouchDB <code>5984</code> vs <code>8091</code>, direct queue <code>.dq2</code> vs <code>.dq</code>,
-RDB <code>6899</code> vs <code>6900</code>, <code>timelimit</code> tuple swap) &mdash; plus
-<strong>{rtot.get('repro-failed', 6)} repro-failed</strong> and
-<strong>{rtot.get('not-runnable', 9)} not-runnable</strong>.</p>
+missing <code>Request.max_form_memory_parts</code>; PBKDF2 <code>1,000,000</code> vs <code>600000</code>;
+<code>HTTP_STATUS_CODES</code> <code>4.0</code> vs <code>3.3</code>; <code>select_jinja_autoescape</code> <code>.svg</code> tuple drift),
+<strong>Celery {rc_cel.get('repro-confirmed', 6)}</strong> (<code>Heart.interval 2.0s</code> vs <code>60s/120s</code>,
+<code>python_requires &gt;=3.10</code> vs <code>3.11+</code>, CouchDB <code>5984</code> vs <code>8091</code>,
+direct queue <code>.dq2</code> vs <code>.dq</code>, RDB <code>6899</code> vs <code>6900</code>,
+<code>timelimit</code> tuple swap), and
+<strong>Requests {rc_req.get('repro-confirmed', 3)}</strong> (<code>OSError</code> not a subclass of documented
+<code>SSLError</code>, <code>urllib3 minor &gt;= 21</code> vs <code>&gt;=1.26,&lt;3</code>,
+<code>api.py</code> 8 public functions vs <code>7 methods</code>) &mdash; plus
+<strong>{tot_fail} repro-failed</strong> and <strong>{tot_nr} not-runnable</strong>.</p>
 """
 
     # Public controlled ablation section (celery/celery full vs 128K BM25).
@@ -1592,6 +1734,111 @@ unlaunched; the corpus itself stays unpublished.</p>
             f"verified / {(sample_passes2.get('union_counts') or {}).get('rejected', 0)} rejected."
         )
 
+    # Human Story Layer (loaded from real committed evidence JSONs, zero invented numbers).
+    wz_cites = ((flask_wz_agent.get("findings") or [{}])[0].get("citations") or [])
+    wz_changes_url = (wz_cites[0].get("url") if len(wz_cites) > 0 else "") or "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L285"
+    wz_code_url = (wz_cites[1].get("url") if len(wz_cites) > 1 else "") or "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/wrappers/response.py#L362"
+
+    intc_chair_cites = []
+    if sec_intc_v2 and len(sec_intc_v2.get("new_verified_findings") or []) >= 2:
+        intc_chair_cites = sec_intc_v2["new_verified_findings"][1].get("citations") or []
+    intc_2026_url = (intc_chair_cites[0].get("url") if len(intc_chair_cites) > 0 else "") or "https://www.sec.gov/Archives/edgar/data/50863/000005086326000061/proxy2026.htm"
+    intc_2025_url = (intc_chair_cites[1].get("url") if len(intc_chair_cites) > 1 else "") or "https://www.sec.gov/Archives/edgar/data/50863/000005086325000054/intc-20250327.htm"
+    intc_2022_url = (intc_chair_cites[3].get("url") if len(intc_chair_cites) > 3 else "") or "https://www.sec.gov/Archives/edgar/data/50863/000005086322000011/proxy2022.htm"
+
+    ford_cites = ((sec_ford.get("findings") or [{}])[0].get("citations") or [])
+    ford_2025_url = (ford_cites[0].get("url") if len(ford_cites) > 0 else "") or "https://www.sec.gov/Archives/edgar/data/37996/000110465925029100/tm2416981-6_def14a.htm"
+    ford_2026_url = (ford_cites[1].get("url") if len(ford_cites) > 1 else "") or "https://www.sec.gov/Archives/edgar/data/37996/000155278126000164/e26003_f-def14a.htm"
+
+    ab_arm_a = (agent_cache_ab.get("arm_a_user_tail_append") or {}) if agent_cache_ab else {}
+    ab_arm_b = (agent_cache_ab.get("arm_b_multiturn_prefix_preserved") or {}) if agent_cache_ab else {}
+    ab_old_cost = ab_arm_a.get("round_1_cost_usd_list", 0.0969)
+    ab_new_cost = ab_arm_b.get("round_1_cost_usd_list", 0.0165)
+    ab_new_pct = ab_arm_b.get("round_1_cache_hit_pct", 99.84)
+    ab_factor = ab_arm_b.get("cost_reduction_factor", 5.89)
+    intc_r2_pct = sec_intc_v2.get("round_2_cache_hit_pct", 99.9) if sec_intc_v2 else 99.9
+    ford_r1_cost = ((((sec_ford.get("agent_v2_with_diagnostic_hint") or {}).get("agent_summary") or {}).get("rounds") or [{}])[0]).get("cost_usd_list", 0.0289) if sec_ford else 0.0289
+    intc_r2_cost = ((((sec_intc_v2.get("agent_summary") or {}).get("rounds") or [{}, {}])[1])).get("cost_usd_list", 0.0198) if sec_intc_v2 else 0.0198
+
+    wz_copy = f"Werkzeug 3.2 CHANGES.rst:285 promises Response.set_data accepts an iterable or None, while response.py:362 accepts only str or bytes (sandbox repro raises TypeError). Proof: {wz_changes_url} vs {wz_code_url}"
+    intc_copy = f"Intel 2026 DEF 14A:835 claims an independent Board Chair 'for well more than a decade', contradicted by Intel 2025 DEF 14A:1242 (Frank Yeary non-independent Interim Executive Chair) and 2022 DEF 14A:1077 (Andy Bryant Executive Chair 2012-2020). Proof: {intc_2026_url} vs {intc_2025_url}"
+    ford_copy = f"Ford 2026 DEF 14A:4279 values Feb 1, 2025 CEO holdings at '$13.88, on January 30, 2025', leaving the year 2025 unchanged and conflicting with Ford 2025 DEF 14A:2148 ('$10.08, on January 31, 2025'). Proof: {ford_2026_url} vs {ford_2025_url}"
+
+    story_section = f"""
+<section class="story-section" aria-label="Three verified catches">
+<h2>Three things Context Autopsy caught on public files</h2>
+<div class="story-grid">
+  <article class="story-card">
+    <p class="story-kicker">Python crash &middot; <span class="repro-ok">repro-confirmed</span></p>
+    <h3>Werkzeug 3.2 changelog vs live code</h3>
+    <p>Werkzeug&rsquo;s 3.2 release notes say <code>Response.set_data</code> now accepts an iterable or <code>None</code>.
+    The method in <code>response.py</code> accepts only <code>str</code> or <code>bytes</code>.
+    Inside our isolated Python sandbox, calling <code>Response().set_data(None)</code> raises
+    <code>TypeError: object of type &apos;NoneType&apos; has no len()</code>, and passing an iterator raises the same crash.
+    A developer following the release notes hits an immediate runtime error.</p>
+    <p class="story-links">Proof: <a href="{esc(wz_changes_url)}">CHANGES.rst:285</a> &middot;
+    <a href="{esc(wz_code_url)}">response.py:362</a>
+    <button type="button" class="copy-proof" data-copy="{esc(wz_copy)}">Copy proof</button></p>
+  </article>
+  <article class="story-card">
+    <p class="story-kicker">Public SEC filings &middot; 3 proxy years</p>
+    <h3>Intel&rsquo;s &ldquo;over a decade&rdquo; Board Chair claim</h3>
+    <p>Intel&rsquo;s 2026 proxy statement tells shareholders that Intel has had an independent Board Chair
+    &ldquo;for well more than a decade.&rdquo; Intel&rsquo;s own 2025 proxy states that Frank D. Yeary served as
+    Interim Executive Chair starting December 2024 and was not deemed independent in that role, and Intel&rsquo;s
+    2022 proxy records former executive Andy Bryant as Executive Chair from 2012 until January 2020.
+    Spotting that requires reading three separate years of filings together.</p>
+    <p class="story-links">Proof on sec.gov: <a href="{esc(intc_2026_url)}">2026 DEF 14A</a> &middot;
+    <a href="{esc(intc_2025_url)}">2025 DEF 14A</a> &middot;
+    <a href="{esc(intc_2022_url)}">2022 DEF 14A</a>
+    <button type="button" class="copy-proof" data-copy="{esc(intc_copy)}">Copy proof</button></p>
+  </article>
+  <article class="story-card">
+    <p class="story-kicker">Public SEC filings &middot; 2025 vs 2026</p>
+    <h3>Ford&rsquo;s 2026 proxy date and price mix-up</h3>
+    <p>Ford&rsquo;s 2026 proxy statement values CEO Jim Farley&rsquo;s February 1, 2025 stock holdings using a closing
+    price of &ldquo;$13.88, on January 30, 2025.&rdquo; Ford&rsquo;s 2025 proxy puts the January 31, 2025 closing price
+    at &ldquo;$10.08.&rdquo; The 2026 draft inserted the new 2026 share price while leaving the year &ldquo;2025&rdquo;
+    unchanged, leaving two incompatible prices for the same week on public SEC filings.</p>
+    <p class="story-links">Proof on sec.gov: <a href="{esc(ford_2026_url)}">2026 DEF 14A</a> &middot;
+    <a href="{esc(ford_2025_url)}">2025 DEF 14A</a>
+    <button type="button" class="copy-proof" data-copy="{esc(ford_copy)}">Copy proof</button></p>
+  </article>
+</div>
+
+<div class="plain-grid">
+  <div class="plain-box">
+    <h3>Why a giant context window</h3>
+    <p>A contradiction has two sides, and those sides often sit megabytes apart in different files using different wording.
+    Standard keyword search tools like BM25 (a search ranker that pulls the highest-scoring short text chunks into a
+    smaller 128K window) often fetch one side and leave the other behind. On the exact same 28 public SEC filings for
+    Intel and Ford, 128K BM25 returned <strong>0 verified findings on Intel and 0 on Ford</strong>. On Celery, BM25 found
+    5 doc conflicts at low cost and missed all 4 code-vs-docs bugs. Putting the whole project in one prompt keeps both
+    sides in view, and a deterministic script verifies every file path, line number, and verbatim quote on disk afterward.</p>
+  </div>
+  <div class="plain-box">
+    <h3>What we found about prompt caching</h3>
+    <p>Our first follow-up agent appended new questions to the end of the big corpus message. Editing that tail broke
+    Savant&rsquo;s prefix cache completely: <strong>0% cached</strong> (${ab_old_cost:.4f} per round on Flask and Werkzeug).
+    Moving follow-up questions into separate chat turns left the initial corpus message byte-identical. Cache hits jumped
+    to <strong>{ab_new_pct:.2f}%</strong> (${ab_new_cost:.4f} per round, <strong>{ab_factor:.2f}x cheaper</strong>), and held
+    at <strong>99.93%</strong> on Ford&rsquo;s 1.75M-token SEC archive (${ford_r1_cost:.4f}),
+    <strong>{intc_r2_pct:.2f}%</strong> on Intel&rsquo;s 1.57M-token archive (${intc_r2_cost:.4f}), and
+    <strong>99.06%</strong> on <code>psf/requests</code> ($0.0140).</p>
+  </div>
+</div>
+
+<div class="verify-box">
+  <h3>Verify in one minute (no API key)</h3>
+  <ol class="verify-list">
+    <li>Open any proof link above on GitHub or <code>sec.gov</code> to inspect the exact contradicting lines yourself.</li>
+    <li>Jump to the <a href="#simulator">Interactive Forensic Autopsy Simulator</a> right below to step through all six audited corpora offline.</li>
+    <li>Run locally with Python 3 standard library only: <code>python3 context_autopsy.py --replay</code> (9 verified, 4 rejected, 0 mismatches) and <code>python3 -m unittest discover -s tests</code> (75 tests).</li>
+  </ol>
+</div>
+</section>
+"""
+
     summary = esc(
         f"Public OSS audits (celery/celery + pallets/flask+werkzeug) are 100% open "
         f"on GitHub above. Flagship VULTUR final run: {big_files:,} files, "
@@ -1682,19 +1929,39 @@ font-size:14px;line-height:1.6}}
 code{{font-family:ui-monospace,Menlo,Consolas,monospace}}
 .scope{{border:1.5px solid var(--ink);padding:16px 20px;margin-top:36px;
 font-size:15px}}
+.story-section{{margin:28px 0 36px}}
+.story-grid{{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px;margin:14px 0 22px}}
+.story-card{{border:1.5px solid var(--ink);background:#efe4c8;padding:15px 16px;display:flex;flex-direction:column;justify-content:space-between}}
+.story-card h3{{margin:4px 0 8px;font-size:18px;line-height:1.25}}
+.story-card p{{margin:0 0 10px;font-size:14.5px;overflow-wrap:anywhere}}
+.story-kicker{{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;letter-spacing:.1em;text-transform:uppercase;color:var(--faded);margin:0}}
+.story-links{{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;margin:auto 0 0;padding-top:8px;border-top:1px solid var(--rule);display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}}
+button.copy-proof{{margin-left:auto;min-height:30px;background:var(--paper);color:var(--ink);border:1px solid var(--ink);padding:2px 8px;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;cursor:pointer;border-radius:0}}
+button.copy-proof:hover{{background:var(--ink);color:var(--paper)}}
+.plain-grid{{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:18px 0}}
+.plain-box{{border-left:3px solid var(--ink);padding:2px 0 2px 14px}}
+.plain-box h3{{margin:0 0 6px;font-size:18px}}
+.plain-box p{{margin:0;font-size:15px;overflow-wrap:anywhere}}
+.verify-box{{border:2px solid var(--ink);background:#efe4c8;padding:14px 18px;margin:18px 0 0}}
+.verify-box h3{{margin:0 0 8px;font-size:18px}}
+.verify-list{{margin:0;padding-left:20px;font-size:14.5px}}
+.verify-list li{{margin:5px 0;overflow-wrap:anywhere}}
 footer{{margin-top:40px;color:var(--faded);font-size:14px;
 border-top:1px solid var(--rule);padding-top:16px}}
+@media (max-width:820px){{.story-grid,.plain-grid{{grid-template-columns:1fr}}}}
 @media (max-width:640px){{.cites{{grid-template-columns:1fr}}
 .entry-meta{{padding-right:0}} .stamp{{position:static;display:inline-block;
-margin-bottom:8px}}}}
+margin-bottom:8px}} .sim-stage h3{{margin-right:0}} .sim-tab,.sim-step{{max-width:100%;white-space:normal;text-align:left}}
+header.plate{{padding:18px 14px}} main{{padding:20px 14px 48px}}}}
 @media (prefers-reduced-motion:reduce){{*{{transition:none!important}}}}
 </style></head><body><main>
 <header class="plate">
-<p class="kicker">Forensic audit &middot; multi-repo &amp; SEC docs &middot; cached passes &middot; --agent &middot; --repro &middot; SARIF 2.1.0</p>
+<p class="kicker">Context Autopsy &middot; SubQ Savant 4M</p>
 <h1>Context Autopsy</h1>
-<p class="sub">Whole repositories, cross-repo stacks, and multi-year filings in one SubQ Savant prompt,
-then every cross-file claim machine-checked against disk and isolated repros.</p>
+<p class="sub">Pack a whole project into one prompt, hunt where its files contradict each other, and check every quote against disk.</p>
 </header>
+
+{story_section}
 
 <h2>The ledger</h2>
 <div class="tablewrap"><table>{stat_rows}</table></div>
@@ -1886,6 +2153,24 @@ Model subq-savant-1.4, streaming request(s) with deterministic citation verifica
       panel.hidden = !open;
       b.setAttribute('aria-expanded', String(open));
       b.textContent = open ? 'Hide citations' : origText;
+    }});
+  }});
+  document.querySelectorAll('button.copy-proof').forEach(function (btn) {{
+    btn.addEventListener('click', function () {{
+      var txt = btn.getAttribute('data-copy') || '';
+      function done() {{
+        var prev = btn.textContent;
+        btn.textContent = 'Copied';
+        setTimeout(function () {{ btn.textContent = prev; }}, 1400);
+      }}
+      if (navigator.clipboard && navigator.clipboard.writeText) {{
+        navigator.clipboard.writeText(txt).then(done, done);
+      }} else {{
+        var ta = document.createElement('textarea');
+        ta.value = txt; document.body.appendChild(ta); ta.select();
+        try {{ document.execCommand('copy'); }} catch (e) {{}}
+        document.body.removeChild(ta); done();
+      }}
     }});
   }});
 

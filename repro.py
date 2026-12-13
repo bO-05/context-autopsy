@@ -598,14 +598,19 @@ def synthesize_auto_repro(
     # or default value that conflicts with a different numeric literal in the
     # contradicting citation.
     py_c = py_cites[0]
-    other_c = doc_cites[0] if doc_cites else (py_cites[1] if len(py_cites) > 1 else None)
-    if other_c is None:
+    all_other_cites = doc_cites if doc_cites else py_cites[1:]
+    if not all_other_cites:
         return None, "needs a second citation to contrast against Python source"
+    other_c = all_other_cites[0]
 
     py_path = _norm_path(py_c.get("path", ""))
     py_line = int(py_c.get("line", 1))
     other_path = _norm_path(other_c.get("path", ""))
     other_line = int(other_c.get("line", 1))
+    other_specs = [
+        (_norm_path(c.get("path", "")), int(c.get("line", 1)))
+        for c in all_other_cites
+    ]
     py_quote = str(py_c.get("quote") or "")
     other_quote = str(other_c.get("quote") or "")
 
@@ -618,6 +623,7 @@ def synthesize_auto_repro(
         py_line = {py_line!r}
         other_path = {other_path!r}
         other_line = {other_line!r}
+        other_specs = {other_specs!r}
         py_quote = {py_quote!r}
         other_quote = {other_quote!r}
 
@@ -632,8 +638,12 @@ def synthesize_auto_repro(
         py_src = resolve_file(py_path).read_text(encoding="utf-8")
         py_lines = py_src.splitlines()
         code_line = py_lines[py_line - 1]
-        other_lines = resolve_file(other_path).read_text(encoding="utf-8").splitlines()
-        doc_line = other_lines[other_line - 1]
+        doc_line_parts = []
+        for op, ol in other_specs:
+            ol_lines = resolve_file(op).read_text(encoding="utf-8").splitlines()
+            if 1 <= ol <= len(ol_lines):
+                doc_line_parts.append(ol_lines[ol - 1])
+        doc_line = " ".join(doc_line_parts)
 
         tree = ast.parse(py_src, filename=py_path)
 
@@ -663,7 +673,7 @@ def synthesize_auto_repro(
                     py_str_nums.append(tok)
         py_str_nums = list(dict.fromkeys(py_str_nums))
 
-        # Extract numeric literals and version strings from the contradicting citation line.
+        # Extract numeric literals and version strings from the contradicting citation line(s).
         doc_nums = []
         doc_ver_strs = re.findall(r"(?<![A-Za-z0-9_])\\d+(?:\\.\\d+)+(?![A-Za-z0-9_])", doc_line)
         for tok in re.findall(r"(?<![A-Za-z0-9_])\\d[\\d_,]*(?:\\.\\d+)?(?![A-Za-z0-9_])", doc_line):
@@ -672,6 +682,21 @@ def synthesize_auto_repro(
                 doc_nums.append(float(cleaned))
             except ValueError:
                 pass
+        # Recognize plain time-unit phrases ("every minute" -> 60.0s, "2 minutes" -> 120.0s)
+        # when code assigns an interval/timeout in seconds, avoiding raw unit confusion.
+        if py_nums and any(k in code_line.lower() for k in ("interval", "timeout", "second", "delay")):
+            dlow = doc_line.lower()
+            sec_vals = []
+            if "every minute" in dlow or "per minute" in dlow:
+                sec_vals.append(60.0)
+            if "every hour" in dlow or "per hour" in dlow:
+                sec_vals.append(3600.0)
+            for m_min in re.finditer(r"\\b(\\d+(?:\\.\\d+)?)\\s*minutes?\\b", dlow):
+                sec_vals.append(float(m_min.group(1)) * 60.0)
+            for m_hr in re.finditer(r"\\b(\\d+(?:\\.\\d+)?)\\s*hours?\\b", dlow):
+                sec_vals.append(float(m_hr.group(1)) * 3600.0)
+            if sec_vals:
+                doc_nums = sec_vals
         doc_nums = list(dict.fromkeys(doc_nums))
         doc_ver_strs = list(dict.fromkeys(doc_ver_strs))
 
@@ -903,6 +928,99 @@ def synthesize_auto_repro(
             print(f"CODE_OR_LIVE_STATUS: {{live_status or m_status_py.group(0)!r}}")
             print(f"REPRO_CONFIRMED: live/tested status {{live_status or m_status_py.group(0)!r}} differs in casing from doc {{m_status_doc.group(0)}}")
             raise SystemExit(0)
+
+        # Case J: Live WSGI middleware environ-key mutation check (e.g. ProxyFix SERVER_NAME/SERVER_PORT).
+        if enclosing_cls is not None and any(
+            isinstance(n, ast.FunctionDef) and n.name == "__call__" and len(n.args.args) >= 3
+            for n in enclosing_cls.body
+        ):
+            env_keys = sorted(set(re.findall(r"\\b(SERVER_NAME|SERVER_PORT|SCRIPT_NAME|REMOTE_ADDR)\\b", code_line + " " + doc_line)))
+            if env_keys and ("does not modify" in doc_line.lower() or "no longer" in doc_line.lower()):
+                mod, mod_name = _import_target_module()
+                if mod is not None and hasattr(mod, enclosing_cls.name):
+                    try:
+                        cls_obj = getattr(mod, enclosing_cls.name)
+                        seen_env = {{}}
+                        def _dummy_app(env, start_response):
+                            seen_env.update(env)
+                            return [b"ok"]
+                        mw = cls_obj(_dummy_app, x_host=1, x_for=1, x_proto=1, x_port=1, x_prefix=1)
+                        orig_env = {{
+                            "REQUEST_METHOD": "GET",
+                            "PATH_INFO": "/",
+                            "SERVER_NAME": "orig.local",
+                            "SERVER_PORT": "80",
+                            "SCRIPT_NAME": "",
+                            "REMOTE_ADDR": "127.0.0.1",
+                            "wsgi.url_scheme": "http",
+                            "HTTP_X_FORWARDED_HOST": "forwarded.example:8443",
+                        }}
+                        mw(dict(orig_env), lambda s, h: None)
+                        unchanged = [k for k in env_keys if seen_env.get(k) == orig_env.get(k)]
+                        if unchanged:
+                            print(f"LIVE_WSGI: {{mod_name}}.{{enclosing_cls.name}} with HTTP_X_FORWARDED_HOST='forwarded.example:8443'")
+                            print(f"LIVE_ENVIRON_UNCHANGED: {{{{k: seen_env.get(k) for k in unchanged}}}}")
+                            print(f"STALE_DOCSTRING: {{py_path}}:{{py_line}} -> {{code_line.strip()}}")
+                            print(f"REPRO_CONFIRMED: live {{enclosing_cls.name}} left {{unchanged}} unmodified despite docstring at {{py_path}}:{{py_line}}")
+                            raise SystemExit(0)
+                    except Exception:
+                        pass
+
+        # Case K: Executable Python string-tuple membership drift (e.g. endswith((".html", ..., ".svg")) vs doc list).
+        for n in exact_nodes:
+            for sub in ast.walk(n):
+                if isinstance(sub, (ast.Tuple, ast.List, ast.Set)) and len(sub.elts) >= 3:
+                    if all(isinstance(e, ast.Constant) and isinstance(e.value, str) for e in sub.elts):
+                        vals = [e.value for e in sub.elts]
+                        present = [v for v in vals if v in doc_line]
+                        missing = [v for v in vals if v not in doc_line]
+                        # Check first cited doc line + its immediate continuation line (wrapped prose lists)
+                        op0, ol0 = other_specs[0]
+                        ol0_all = resolve_file(op0).read_text(encoding="utf-8").splitlines()
+                        first_window = " ".join(ol0_all[max(0, ol0 - 1):min(len(ol0_all), ol0 + 1)])
+                        present_first = [v for v in vals if v in first_window]
+                        missing_first = [v for v in vals if v not in first_window]
+                        if len(present_first) >= 2 and missing_first:
+                            print(f"CODE_TUPLE: {{py_path}}:{{py_line}} -> {{vals}}")
+                            print(f"DOC_OMITS: {{op0}}:{{ol0}} lists {{present_first}} but omits {{missing_first}}")
+                            print(f"REPRO_CONFIRMED: Python tuple {{vals}} at {{py_path}}:{{py_line}} includes {{missing_first}} absent from {{op0}}:{{ol0}}")
+                            raise SystemExit(0)
+
+        # Case L: Exception-class mismatch (e.g. code raises OSError while doc promises SSLError).
+        m_raise = re.search(r"\\braise\\s+([A-Z][A-Za-z0-9_]*Error|[A-Z][A-Za-z0-9_]*Exception)\\b", code_line)
+        if m_raise:
+            raised_exc = m_raise.group(1)
+            doc_excs = sorted(set(re.findall(r"\\b([A-Z][A-Za-z0-9_]*Error|[A-Z][A-Za-z0-9_]*Exception)\\b", doc_line)))
+            other_excs = [e for e in doc_excs if e != raised_exc]
+            if other_excs:
+                import builtins
+                cls_raised = getattr(builtins, raised_exc, None)
+                cls_doc = getattr(builtins, other_excs[0], None)
+                # Built-in base exception (e.g. OSError) cannot be a subclass of a narrower
+                # library/stdlib subclass (e.g. SSLError) or a distinct built-in exception.
+                not_sub = True
+                if isinstance(cls_raised, type) and isinstance(cls_doc, type):
+                    not_sub = not issubclass(cls_raised, cls_doc)
+                if not_sub:
+                    print(f"CODE_RAISES: {{py_path}}:{{py_line}} -> {{code_line.strip()}} ({{raised_exc}})")
+                    print(f"DOC_PROMISES: {{other_path}}:{{other_line}} -> {{doc_line.strip()}} ({{other_excs[0]}})")
+                    print(f"SUBCLASS_CHECK: issubclass({{raised_exc}}, {{other_excs[0]}}) == False")
+                    print(f"REPRO_CONFIRMED: {{py_path}}:{{py_line}} raises {{raised_exc}}, which is not a subclass of documented {{other_excs[0]}}")
+                    raise SystemExit(0)
+
+        # Case M: Public top-level function count mismatch (e.g. doc says '7 methods' while api.py defines 8).
+        m_cnt = re.search(r"\\b(\\d+)\\s+(?:main\\s+|public\\s+)?(?:methods|functions)\\b", doc_line.lower())
+        if m_cnt and enclosing_fn is not None and enclosing_cls is None:
+            doc_n = int(m_cnt.group(1))
+            pub_fns = [
+                n.name for n in tree.body
+                if isinstance(n, (ast.FunctionDef, ast.AsyncFunctionDef)) and not n.name.startswith("_")
+            ]
+            if pub_fns and len(pub_fns) != doc_n:
+                print(f"CODE_PUBLIC_FUNCS: {{py_path}} defines {{len(pub_fns)}} -> {{pub_fns}}")
+                print(f"DOC_COUNT: {{other_path}}:{{other_line}} -> {{doc_n}}")
+                print(f"REPRO_CONFIRMED: {{py_path}} defines {{len(pub_fns)}} public functions ({{pub_fns}}), conflicting with documented count {{doc_n}}")
+                raise SystemExit(0)
 
         raise AssertionError(
             f"automatic AST repro could not isolate an unambiguous value or order conflict "

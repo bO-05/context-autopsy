@@ -1,12 +1,87 @@
 # Context Autopsy
 
-Context Autopsy packs one or more whole project folders or repositories
-into one SubQ Savant request and asks the model to find contradictions
-between files (or across repository boundaries). Every finding must cite
-two different files by path, line number, and verbatim quote. A
-deterministic verifier then re-checks each citation against the files on
-disk. Findings that fail stay in the report, marked rejected, with the
-reason.
+Pack a whole project into one SubQ Savant prompt, hunt where its files
+contradict each other, and check every quote against the files on disk.
+
+**Live demo and offline simulator:** https://bo-05.github.io/context-autopsy/
+(GitHub Pages copy of [`docs/index.html`](docs/index.html), identical to
+`demo/index.html`, zero API key)
+
+## Three things it caught on public files
+
+1. **Werkzeug 3.2 changelog vs live crash (`repro-confirmed`).**
+   Werkzeug's 3.2 release notes promise that `Response.set_data` accepts an
+   iterable or `None`
+   ([CHANGES.rst:285](https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L285)).
+   The method in
+   [response.py:362](https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/wrappers/response.py#L362)
+   accepts only `str` or `bytes`. Calling `Response().set_data(None)` inside
+   our isolated Python sandbox raises
+   `TypeError: object of type 'NoneType' has no len()`, and passing an iterator
+   raises the same crash. Anyone updating code from the release notes hits a
+   live runtime error (`evidence/repro_behavioral_public.json`).
+2. **Intel's "over a decade" Board Chair claim (live on `sec.gov`).**
+   Intel's
+   [2026 proxy statement](https://www.sec.gov/Archives/edgar/data/50863/000005086326000061/proxy2026.htm)
+   (line 835) tells shareholders that Intel has had an independent Board Chair
+   "for well more than a decade." Intel's own
+   [2025 proxy](https://www.sec.gov/Archives/edgar/data/50863/000005086325000054/intc-20250327.htm)
+   (line 1242) records that Frank D. Yeary served as Interim Executive Chair
+   starting December 2024 and was not deemed independent in that role, and
+   Intel's
+   [2022 proxy](https://www.sec.gov/Archives/edgar/data/50863/000005086322000011/proxy2022.htm)
+   (line 1077) records former executive Andy Bryant as Executive Chair from
+   2012 until January 2020. Spotting that requires reading three separate years
+   of filings together (`evidence/sec_intc_agent_v2_public.json`).
+3. **Ford's 2026 proxy date and price mix-up (live on `sec.gov`).**
+   Ford's
+   [2026 proxy statement](https://www.sec.gov/Archives/edgar/data/37996/000155278126000164/e26003_f-def14a.htm)
+   (line 4279) values CEO Jim Farley's February 1, 2025 stock holdings using a
+   closing price of "$13.88, on January 30, 2025." Ford's
+   [2025 proxy](https://www.sec.gov/Archives/edgar/data/37996/000110465925029100/tm2416981-6_def14a.htm)
+   (line 2148) puts the January 31, 2025 closing price at "$10.08." Whoever
+   drafted the 2026 proxy inserted the 2026 share price while leaving the year
+   "2025" untouched, putting two incompatible prices for the same week on
+   public SEC filings (`evidence/sec_ford_public.json`).
+
+## Why a giant context window, and what we learned about caching
+
+- **Why giant context:** A contradiction has two sides, and those sides often
+  sit megabytes apart in different files using different wording. Standard
+  keyword search tools like BM25 (a ranker that pulls the highest-scoring short
+  text chunks into a smaller 128K window) often retrieve one side and leave the
+  other behind. On the exact same 28 public SEC filings for Intel and Ford
+  (7 Form 10-Ks and 7 DEF 14A proxies each, zero truncation, general folder
+  preset), 128K BM25 returned **0 verified findings on Intel and 0 on Ford**.
+  On `celery/celery`, BM25 found 5 doc conflicts at low cost and missed all 4
+  code-vs-docs bugs. Reading the whole project in one prompt keeps both sides
+  in view at once, and a deterministic script verifies every cited path, line
+  number, and verbatim quote on disk afterward. Findings that fail verification
+  stay in the report, marked rejected, with the exact reason.
+- **Prompt caching discovery:** Our first follow-up agent appended new
+  questions to the end of the big corpus message. Changing that tail broke
+  Savant's prefix cache completely (`0%` cached, `$0.0969` a round on Flask and
+  Werkzeug). Moving follow-up questions into separate chat turns kept the
+  initial corpus message byte-identical. Cache hits jumped to **99.84%**
+  (`$0.0165` a round, **5.89x cheaper**, `evidence/agent_multiturn_cache_ab.json`),
+  and held at **99.93%** on Ford's 1.75M-token archive (`$0.0289`),
+  **99.90%** on Intel's 1.57M-token archive (`$0.0198`), and **99.06%** on
+  `psf/requests` (`$0.0140`).
+
+## Verify in one minute (zero API key)
+
+1. Click any proof link above on GitHub or `sec.gov` to read the exact lines.
+2. Open the [live demo](https://bo-05.github.io/context-autopsy/) (or
+   `demo/index.html` locally) and step through the 6-corpus Forensic Autopsy
+   Simulator.
+3. Run offline with Python 3 standard library only:
+
+```bash
+python3 context_autopsy.py --replay             # 9 verified, 4 rejected, 0 mismatches
+python3 -m unittest discover -s tests           # 75 offline tests
+```
+
+## Full verified evidence at a glance
 
 The flagship run audited Project VULTUR, a solo scan of NASA's public
 TESS archive: 1,879,371 stars, 751,095 raw transit-like flags, 200 of
@@ -14,14 +89,6 @@ TESS archive: 1,879,371 stars, 751,095 raw transit-like flags, 200 of
 Archive, TOI, SPOC TCEs, SIMBAD, VSX, Kostov, ASAS-SN, Gaia DR4, and
 ephemeris layers. The candidates are candidates. The audit checks
 whether the project's records agree with each other.
-
-**Live interactive demo & offline simulator:** https://bo-05.github.io/context-autopsy/ (GitHub
-Pages, served from [`docs/index.html`](docs/index.html), identical to
-`demo/index.html`, zero API key — includes an interactive 5-step Forensic
-Autopsy Simulator across five audited corpora including Intel & Ford SEC EDGAR) ·
-offline flagship replay: `python3 context_autopsy.py --replay`
-
-**Strongest verified evidence at a glance (judge 30-second summary):**
 
 - **Public cross-repo stack + multi-turn cached `--agent` + live behavioral
   `--repro` + SARIF 2.1.0 (`pallets/flask` + `pallets/werkzeug`, zero
@@ -36,22 +103,38 @@ offline flagship replay: `python3 context_autopsy.py --replay`
   messages jumped agent Round 1 prefix caching from **0% ($0.0969) → 99.84%
   (875,264 cached tokens, $0.0165/round, 5.89x cheaper)** with +4 new
   verified / 0 rejected (`evidence/agent_multiturn_cache_ab.json`).
+- **Third public OSS repository (`psf/requests` @ `76dfda3`, zero truncation):**
+  packed all **83 files** (0 truncated, 191,761 prompt tokens/pass) with
+  `--passes 2 --agent --agent-rounds 1 --repro --sarif`. Passes 1–2 ($0.0488)
+  plus multi-turn `--agent` Round 1 (**99.06% cached**, $0.0140, **+4 new
+  verified**) yielded **11 verified (10 real, 1 disclosed, 0 false; 2 rejected
+  kept)**, **11 dated `autopsy-kb/` notes**, 11 SARIF results, and **3
+  `repro-confirmed`** code-vs-docs bugs (`adapters.py:356` raising `OSError`
+  instead of documented `SSLError`, `urllib3 >= 1.21` vs `pyproject.toml
+  >=1.26,<3`, and `api.py` defining 8 public functions vs `docs/api.rst:16`
+  "these 7 methods") for **$0.0629 total list** ($0 paid;
+  `evidence/requests_public.json`).
 - **Live behavioral + AST sandboxed repro execution (`--repro`, stdlib-only
   isolated sandbox with automatic `bwrap` probe/fallback):** executes
   isolated Python checks (no network, read-only corpus, stripped env, CPU/
   mem/wall limits; probes `bwrap` usability and falls back automatically to
   `restricted-subprocess` if user namespaces/loopback are blocked). Across
-  pinned Flask+Werkzeug (`--agent`) and Celery (`--passes 4`) checkouts:
-  **12 `repro-confirmed`** (**7 Flask+Werkzeug** — live `Response().set_data(None)`
-  & `iter([b'a'])` raising `TypeError`, live `SharedDataMiddleware`
-  `conditional=bool(None)==False`, live `Map.add` raising
-  `DuplicateRuleError`, live `ImportError` on removed
-  `ImmutableOrderedMultiDict`, `'400 Bad Request'` vs `'400 BAD REQUEST'`,
-  missing `Request.max_form_memory_parts`, PBKDF2 `1M vs 600K` — plus **5
-  Celery** — `python_requires >=3.10`, CouchDB `5984 vs 8091`, `.dq2 vs .dq`,
-  RDB `6899 vs 6900`, `timelimit` tuple swap), 6 `repro-failed`, 9
-  `not-runnable` (`evidence/repro_behavioral_public.json`; earlier AST baseline
-  preserved at `evidence/repro_public.json`).
+  pinned checkouts in **3 major Python ecosystems** (Flask+Werkzeug `--agent`,
+  Celery `--passes 4`, and `psf/requests`): **19 `repro-confirmed`** (**10
+  Flask+Werkzeug** including live `Response().set_data(None)` & `iter([b'a'])`
+  `TypeError`, live WSGI `ProxyFix` leaving `SERVER_NAME`/`SERVER_PORT`
+  unmodified, live `SharedDataMiddleware` `bool(None)==False`, live `Map.add`
+  `DuplicateRuleError`, live `ImportError` on `ImmutableOrderedMultiDict`,
+  live `'400 Bad Request'` vs `'400 BAD REQUEST'`, missing
+  `Request.max_form_memory_parts`, PBKDF2 `1M vs 600K`, `HTTP_STATUS_CODES`
+  `4.0 vs 3.3`, `select_jinja_autoescape` `.svg` tuple drift; **6 Celery**
+  including `Heart.interval 2.0s vs 60s/120s`, `python_requires >=3.10`,
+  CouchDB `5984 vs 8091`, `.dq2 vs .dq`, RDB `6899 vs 6900`, `timelimit`
+  swap; **3 Requests** — `OSError` vs `SSLError`, `urllib3 1.21 vs >=1.26`,
+  8 vs 7 public functions), 5 `repro-failed`, 14 `not-runnable`
+  (`evidence/repro_behavioral_v2_public.json`, `evidence/requests_public.json`;
+  earlier baselines preserved at `evidence/repro_public.json` and
+  `evidence/repro_behavioral_public.json`).
 - **Public-domain Document Intelligence across TWO Fortune 100 SEC EDGAR
   issuers (28 filings, 0 truncated, general folder preset + 128K BM25
   ablation on BOTH):** 14 consecutive filings each (7 Form 10-Ks + 7 DEF 14A
@@ -755,6 +838,7 @@ read-only verifier line-context diagnostic hints jumped prefix caching across
 | **Flask + Werkzeug (multi-turn)** | 876,670 | **875,264** | **99.84%** | **$0.0165** | **5.89x cheaper**, +4 new verified / 0 rejected (`agent_multiturn_cache_ab.json`) |
 | **Ford SEC (14 filings, multi-turn R1)** | 1,751,190 | **1,749,888** | **99.93%** | **$0.0289** | Recovered verified 2026 DEF 14A date/price error (`sec_ford_public.json`) |
 | **Intel SEC (14 filings, multi-turn R2)** | 1,575,876 | **1,574,272** | **99.90%** | **$0.0198** | Recovered verified 3-proxy Board Chair contradiction (`sec_intc_agent_v2_public.json`) |
+| **psf/requests (83 files, multi-turn R1)** | 193,556 | **191,744** | **99.06%** | **$0.0140** | +4 new verified / 0 rejected, 11 KB notes (`requests_public.json`) |
 
 **Live behavioral + AST sandboxed repro execution (`--repro`, `repro.py`):**
 executes Python-only, standard-library-only repro scripts inside an isolated
@@ -932,7 +1016,7 @@ The report prints the cost for each run from the API usage field.
 python3 -m unittest discover -s tests -v
 ```
 
-72 tests cover the packer anchors, multi-root cross-repo packing and
+75 tests cover the packer anchors, multi-root cross-repo packing and
 verification, directory-tree `--out` exclusion, truncation marking, secret
 scan, sample corpus pipeline, verifier semantic binding (CSV and Markdown
 pipe-table typed numeric checks, quote specificity, entity binding,
