@@ -237,7 +237,7 @@ details.raw-ledger[open] summary{margin-bottom:10px;border-bottom:1px solid var(
   <ol class="verify-list">
     <li>Open any proof link above on GitHub or <code>sec.gov</code> to inspect the exact contradicting lines yourself.</li>
     <li>Jump to the <a href="#simulator">Interactive Forensic Autopsy Simulator</a> right below to step through all six audited corpora offline.</li>
-    <li>Run locally with Python 3 standard library only: <code>python3 context_autopsy.py --replay</code> (9 verified, 4 rejected, 0 mismatches) and <code>python3 -m unittest discover -s tests</code> (79 tests).</li>
+    <li>Run locally with Python 3 standard library only: <code>python3 context_autopsy.py --replay</code> (9 verified, 4 rejected, 0 mismatches) and <code>python3 -m unittest discover -s tests</code> (83 tests).</li>
   </ol>
 </div>
 </section>
@@ -657,6 +657,35 @@ details.raw-ledger[open] summary{margin-bottom:10px;border-bottom:1px solid var(
   }
 })();
 </script>
+
+
+
+<section class="use-section" id="who-uses-this" aria-label="Who uses this, for what job">
+  <h2>Who uses this, for what job</h2>
+  <div class="plain-grid">
+    <div class="plain-box">
+      <h3>Maintainers before a release (docs and code drift)</h3>
+      <p><strong>Job:</strong> Catch stale changelogs, wrong defaults, broken examples, and cross-repo API breaks before tagging a release.</p>
+      <p><strong>Input:</strong> One repository or coupled repositories together (such as <code>flask</code> and <code>werkzeug</code>).</p>
+      <p><strong>Output:</strong> <code>report.md</code> with disk-verified quotes, <code>repro_results.json</code> with isolated Python crash proofs (<code>--repro</code>), <code>sarif.json</code> for GitHub Code Scanning, and optional verified patches in <code>applied_fixes/*.diff</code> (<code>--harness</code>).</p>
+      <p><strong>Next action:</strong> Fix confirmed drift, save <code>verified.json</code> as <code>autopsy-baseline.json</code>, and copy <code>examples/github-action/context-autopsy.yml</code> so CI fails on new contradictions.</p>
+    </div>
+    <div class="plain-box">
+      <h3>Teams signing long documents (filings, contracts, protocols)</h3>
+      <p><strong>Job:</strong> Catch stale dates, mismatched share prices, or incompatible claims split across multi-year filings, contracts, policies, or research bundles.</p>
+      <p><strong>Input:</strong> Any folder of UTF-8 text files (extracted SEC filings, Markdown, contracts, manuals, protocols).</p>
+      <p><strong>Output:</strong> <code>report.md</code> and <code>verified.json</code>, listing every contradiction with exact file paths, line numbers, and verbatim quotes re-checked against disk.</p>
+      <p><strong>Next action:</strong> Open the paired file and line citations and correct the draft before signing, filing, or publishing.</p>
+    </div>
+  </div>
+  <div class="verify-box">
+    <h3>One-command quickstart and honest limits</h3>
+    <p style="margin:0 0 8px;font-size:14.5px"><code>git clone https://github.com/bO-05/context-autopsy.git &amp;&amp; cd context-autopsy</code><br>
+    <code>export SUBQ_API_KEY="your-subq-key"</code><br>
+    <code>python3 context_autopsy.py /path/to/your/folder --passes 2 --repro --sarif --max-cost 0.50 --out autopsy-out</code></p>
+    <p style="margin:0;font-size:14.5px"><strong>Honest limits:</strong> Audits any UTF-8 text corpus. Automated <code>--repro</code> sandbox checks and <code>--harness</code> patch verification support Python projects today. No hosted version is included: it runs locally or in your own GitHub Actions runner using your own <code>SUBQ_API_KEY</code>.</p>
+  </div>
+</section>
 
 
 <h2>The ledger</h2>

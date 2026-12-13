@@ -7,6 +7,53 @@ contradict each other, and check every quote against the files on disk.
 (GitHub Pages copy of [`docs/index.html`](docs/index.html), identical to
 `demo/index.html`, zero API key)
 
+## Quickstart (one command on your folder)
+
+Python 3 standard library only, no `pip install`:
+
+```bash
+git clone https://github.com/bO-05/context-autopsy.git && cd context-autopsy
+export SUBQ_API_KEY="your-subq-key"
+python3 context_autopsy.py /path/to/your/folder --passes 2 --repro --sarif --max-cost 0.50 --out autopsy-out
+```
+
+What you get in `autopsy-out/`: `report.md` (verified findings plus any
+rejected citations with reasons), `verified.json` (machine register for
+`--baseline` CI diffs), `repro_results.json` (isolated Python sandbox results
+when `--repro` is set), and `sarif.json` (GitHub Code Scanning alerts). Want it
+in CI on every PR or release? Copy
+[`examples/github-action/context-autopsy.yml`](examples/github-action/context-autopsy.yml)
+([setup guide](examples/github-action/README.md)).
+
+## Who uses this, for what job
+
+- **Maintainers before a release (docs and code drift).**
+  - *Job:* Find stale release notes, wrong defaults, broken examples, and
+    cross-repo API breaks before tagging a release.
+  - *Input:* One repository or multiple coupled repositories together (for
+    example `flask` and `werkzeug`).
+  - *Output:* `report.md` with disk-verified quotes, `repro_results.json` with
+    sandboxed Python crash proofs (`--repro`), `sarif.json` for PR alerts, and
+    optional verified patches in `applied_fixes/*.diff` (`--harness`, zero
+    mutation of your repo).
+  - *Next action:* Fix the confirmed drift, save `verified.json` as
+    `autopsy-baseline.json`, and run the [GitHub Action](examples/github-action/README.md)
+    so CI fails on new contradictions.
+- **Teams signing long documents (filings, contracts, protocols).**
+  - *Job:* Catch stale dates, conflicting numbers, or incompatible claims split
+    across multi-year filings, redlines, policies, or research archives.
+  - *Input:* A folder of UTF-8 text files (extracted SEC filings, Markdown,
+    contracts, manuals, protocols).
+  - *Output:* `report.md` and `verified.json`, listing each contradiction with
+    exact file paths, line numbers, and verbatim quotes re-checked against disk.
+  - *Next action:* Inspect the paired file/line citations and correct the draft
+    before filing, signing, or publishing.
+
+**Honest limits:** Context Autopsy audits any UTF-8 text corpus. Automated
+`--repro` sandbox execution and `--harness` patch verification support Python
+projects today. No hosted service is included: it runs locally on your machine
+or in your own CI runner with your own `SUBQ_API_KEY`.
+
 ## Three things it caught on public files
 
 1. **Werkzeug 3.2 changelog vs live crash (`repro-confirmed`).**
@@ -78,7 +125,7 @@ contradict each other, and check every quote against the files on disk.
 
 ```bash
 python3 context_autopsy.py --replay             # 9 verified, 4 rejected, 0 mismatches
-python3 -m unittest discover -s tests           # 79 offline tests
+python3 -m unittest discover -s tests           # 83 offline tests
 ```
 
 ## Full verified evidence at a glance
@@ -1045,7 +1092,7 @@ The report prints the cost for each run from the API usage field.
 python3 -m unittest discover -s tests -v
 ```
 
-79 tests cover the packer anchors, multi-root cross-repo packing and
+83 tests cover the packer anchors, multi-root cross-repo packing and
 verification, directory-tree `--out` exclusion, truncation marking, secret
 scan, sample corpus pipeline, verifier semantic binding (CSV and Markdown
 pipe-table typed numeric checks, quote specificity, entity binding,
