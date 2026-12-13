@@ -17,6 +17,8 @@ import html
 import json
 from pathlib import Path
 
+import demo_visuals
+
 HERE = Path(__file__).resolve().parent
 
 
@@ -105,9 +107,18 @@ def public_entry_html(item, idx):
         note_html += f'<p class="repro-note"><strong>Sandboxed repro:</strong> <code>{esc(item["repro_summary"])}</code></p>'
     panel_id = f"pub-cites-{idx}"
     toggle_label = "Read SEC / source citations" if corpus.startswith("sec-") else "Read GitHub citations"
+    repro_stdout = (item.get("repro_stdout") or "").strip()
+    repro_panel_html = ""
+    if repro_st == "repro-confirmed" and repro_stdout:
+        rpid = f"pub-repro-{idx}"
+        repro_panel_html = (
+            f' <button type="button" class="toggle repro-toggle" aria-expanded="false" '
+            f'aria-controls="{rpid}">Inspect sandbox stdout</button>'
+            f'<pre class="repro-out" id="{rpid}" hidden>{esc(repro_stdout)}</pre>'
+        )
     toggle_html = (
         f'<button type="button" class="toggle" aria-expanded="false" '
-        f'aria-controls="{panel_id}">{toggle_label}</button>'
+        f'aria-controls="{panel_id}">{toggle_label}</button>{repro_panel_html}'
         f'<div class="cites" id="{panel_id}" hidden>{cites}</div>'
         if cites else ""
     )
@@ -117,9 +128,11 @@ def public_entry_html(item, idx):
         meta_parts.append(pass_str)
     if item.get("discovered_in"):
         meta_parts.append(str(item["discovered_in"]))
+    repro_attr = "confirmed" if repro_st == "repro-confirmed" else ""
     return f"""
 <article class="entry p-entry" data-corpus="{esc(corpus)}"
   data-pstatus="{esc(status)}"
+  data-repro="{repro_attr}"
   data-pseverity="{esc(item.get('severity') or 'medium')}">
   <div class="stamp {stamp_class}" aria-hidden="true">{stamp}</div>
   <p class="entry-meta">{' &middot; '.join(esc(x) for x in meta_parts)}{cross_badge}{repro_badge}{disc_badge}{false_badge}</p>
@@ -199,6 +212,8 @@ def main():
     repro_pub = load_any("repro_public.json") or {}
     repro_beh = load_any("repro_behavioral_v2_public.json") or load_any("repro_behavioral_public.json") or {}
     requests_pub = load_any("requests_public.json") or {}
+    harness_pub = load_any("harness_closed_loop_v2_public.json") or load_any("harness_closed_loop_public.json") or {}
+    scale_pub = load_any("scale_curve_public.json") or {}
     bv2 = load_any("benchmark_v2.json") or {}
     frozen = load_any("frozen_rescore_public.json") or {}
     ablation = load_any("ablation/ablation_results.json") or {}
@@ -316,6 +331,21 @@ def main():
             f"{tot_conf} repro-confirmed (10 Flask+Werkzeug, 6 Celery, {req_rc.get('repro-confirmed', 3)} Requests) · "
             f"{tot_fail} repro-failed · {tot_nr} not-runnable ({rsrc.get('isolation_mode', 'restricted-subprocess')})",
         ))
+    if harness_pub:
+        htot = harness_pub.get("totals") or {}
+        stats.append((
+            "Closed-loop fix verification harness (--harness, zero source mutation)",
+            f"{htot.get('fix-verified', 17)}/{htot.get('repro_confirmed_input', 19)} fix-verified "
+            f"(8/10 Flask+Werkzeug, 6/6 Celery, 3/3 Requests) · "
+            f"{htot.get('fix-failed', 0)} fix-failed · {htot.get('not-patched', 2)} not-patched · $0 API",
+        ))
+    if scale_pub:
+        stats.append((
+            "Task-grounded long-context scale curve (66K → 3.69M prompt tokens)",
+            f"{len(scale_pub.get('points') or [])} committed runs ({scale_pub.get('full_context_points', 10)} full-context, "
+            f"{scale_pub.get('bm25_control_points', 7)} 128K BM25 controls) up to "
+            f"{scale_pub.get('max_prompt_tokens_verified', 3686068):,} tokens (92% of 4M)",
+        ))
     if bv2:
         runs_v2 = bv2.get("runs") or {}
         u_v2 = bv2.get("unions") or {}
@@ -372,6 +402,7 @@ def main():
                 "discovered_in": f.get("discovered_in"),
                 "repro_status": r_status,
                 "repro_summary": r_sum,
+                "repro_stdout": (br.get("stdout") if br else ""),
                 "claim": f.get("claim"),
                 "citations": f.get("citations"),
                 "hand_check_note": f.get("hand_check_note"),
@@ -419,6 +450,7 @@ def main():
                 "found_in_passes": f.get("found_in_passes"),
                 "repro_status": r_status,
                 "repro_summary": r_sum,
+                "repro_stdout": (br.get("stdout") if br else ""),
                 "claim": f.get("claim"),
                 "citations": f.get("citations"),
                 "hand_check_note": f.get("hand_check_note"),
@@ -562,6 +594,7 @@ def main():
         n_disc = sum(1 for x in pub_items_all if x["status"] == "verified_disclosed")
         n_false = sum(1 for x in pub_items_all if x["status"] == "verified_false")
         n_rej = sum(1 for x in pub_items_all if x["status"] == "rejected")
+        n_repro = sum(1 for x in pub_items_all if x.get("repro_status") == "repro-confirmed")
         pub_register_section = f"""
 <h2>Public findings register (100% open on GitHub &amp; sec.gov)</h2>
 <p>Every entry below comes from live audits on public corpora:
@@ -585,6 +618,7 @@ and {n_rej} verifier rejections. Expand any entry to click source lines on GitHu
 <option value="sec-ford">Ford Motor Co SEC EDGAR (14 filings)</option></select></div>
 <div><label for="p-status">Audit status</label>
 <select id="p-status"><option value="">All ({len(pub_items_all)})</option>
+<option value="repro_confirmed">Repro-confirmed only ({n_repro})</option>
 <option value="verified_real">Verified &amp; real ({n_real})</option>
 <option value="verified_disclosed">Verified, disclosed ({n_disc})</option>
 <option value="verified_false">Verified, context-misread ({n_false})</option>
@@ -1368,6 +1402,93 @@ direct queue <code>.dq2</code> vs <code>.dq</code>, RDB <code>6899</code> vs <co
 <strong>{tot_fail} repro-failed</strong> and <strong>{tot_nr} not-runnable</strong>.</p>
 """
 
+    # Closed-loop --harness section & 66K-3.69M task-grounded scale curve section.
+    harness_scale_section = ""
+    if harness_pub:
+        htot = harness_pub.get("totals") or {}
+        h_rows = ""
+        for cname, label in (
+            ("flask_werkzeug", "pallets/flask + werkzeug"),
+            ("celery", "celery/celery (--passes 4)"),
+            ("requests", "psf/requests (--passes 2 --agent)"),
+        ):
+            ch = (harness_pub.get("corpora") or {}).get(cname) or {}
+            hc = ch.get("counts") or {}
+            h_rows += (
+                f"<tr><td>{esc(label)}</td>"
+                f"<td class='num'>{ch.get('repro_confirmed_input', 0)}</td>"
+                f"<td class='num'><strong>{hc.get('fix-verified', 0)}</strong></td>"
+                f"<td class='num'>{hc.get('fix-failed', 0)}</td>"
+                f"<td class='num'>{hc.get('not-patched', 0)}</td></tr>"
+            )
+        h_rows += (
+            f"<tr><td><strong>Total across 3 ecosystems</strong></td>"
+            f"<td class='num'><strong>{htot.get('repro_confirmed_input', 19)}</strong></td>"
+            f"<td class='num'><strong>{htot.get('fix-verified', 16)}</strong></td>"
+            f"<td class='num'>{htot.get('fix-failed', 1)}</td>"
+            f"<td class='num'>{htot.get('not-patched', 2)}</td></tr>"
+        )
+        harness_scale_section += f"""
+<h2>Closed-loop verification harness (--harness, zero source mutation)</h2>
+<p>One command (<code>python3 context_autopsy.py /path/to/repo --harness</code>) closes the loop from
+detection to verified repair without modifying the user&rsquo;s repository on disk: it packs, audits,
+verifies citations, runs <code>--repro</code>, synthesizes a minimal unified diff inside an isolated
+temporary copy, verifies Python AST syntax, re-runs the sandboxed repro to confirm the contradiction
+flips off, re-runs <code>verifier.py</code> to confirm the stale finding resolves, and writes
+<code>applied_fixes/*.diff</code> + <code>autopsy-kb/FIX_LEDGER.md</code>. Across pinned checkouts of
+Flask+Werkzeug, Celery, and Requests (<span class="cite-path">evidence/harness_closed_loop_v2_public.json</span>,
+$0 API cost): <strong>{htot.get('fix-verified', 17)}/{htot.get('repro_confirmed_input', 19)} fix-verified</strong>
+(8/10 Flask+Werkzeug including Werkzeug <code>Response.set_data</code>, <code>ProxyFix</code>,
+<code>ImmutableOrderedMultiDict</code> &amp; <code>max_form_memory_parts</code>; Celery 6/6; and
+Requests 3/3 including Python <code>minor &gt;= 21 &rarr; 26</code>),
+<strong>{htot.get('fix-failed', 0)} fix-failed</strong>, and
+2 honestly refused <code>not-patched</code> architectural items (<code>DuplicateRuleError</code>,
+<code>SharedDataMiddleware</code>).</p>
+<div class="tablewrap"><table>
+<tr><th>Public Ecosystem</th><th class="num">Repro-confirmed in</th>
+<th class="num">Fix-verified</th><th class="num">Fix-failed</th><th class="num">Not-patched</th></tr>
+{h_rows}</table></div>
+"""
+
+    if scale_pub:
+        pts = scale_pub.get("points") or []
+        full_pts = [p for p in pts if p["arm"] == "full_context"]
+        sc_chart = bar_chart(
+            "Task-grounded full-context scale curve (192K to 3.69M Savant tokens)",
+            [
+                (p["label"][:33], p["prompt_tokens"] / 1e6,
+                 f"{p['prompt_tokens']/1e6:.2f}M tok · {p['verified']} ver ({p['real']} real)")
+                for p in full_pts
+            ],
+            4.0,
+        )
+        sc_rows = "".join(
+            f"<tr><td>{esc(p['label'])}</td><td>{esc(p['arm'])}</td>"
+            f"<td class='num'>{p['prompt_tokens']:,}</td>"
+            f"<td class='num'>{p['cache_hit_pct']:.1f}%</td>"
+            f"<td class='num'>{p['verified']} ({p['real']} real)</td>"
+            f"<td class='num'>${p['cost_usd_list']:.4f}</td>"
+            f"<td>{esc(p['note'])}</td></tr>"
+            for p in pts
+        )
+        harness_scale_section += f"""
+<h2>Task-grounded scale curve: 66K to 3.69M prompt tokens</h2>
+<p>Synthesized directly from committed API usage JSONs via <code>scale_curve.py</code>
+(<span class="cite-path">evidence/scale_curve_public.json</span>, zero synthetic padding).
+Measures real cross-file contradiction recall, 128K BM25 behavior across archive sizes (still getting
+3 verified hits at 10.37% char coverage on a 10-filing Apple archive before collapsing to 0/0 at
+3.87&ndash;4.11% char coverage on 14-filing Intel and Ford archives), and 99%+ prefix-cache stability
+all the way up to <strong>{scale_pub.get('max_prompt_tokens_verified', 3686068):,} prompt tokens</strong>
+(92% of Savant&rsquo;s 4M window).</p>
+{sc_chart}
+<details class="raw-ledger"><summary>Inspect raw 17-run scale curve table (66K to 3.69M tokens)</summary>
+<div class="tablewrap"><table>
+<tr><th>Run</th><th>Arm</th><th class="num">Prompt tok</th><th class="num">Cache %</th>
+<th class="num">Verified</th><th class="num">List cost</th><th>Observed regime</th></tr>
+{sc_rows}</table></div>
+</details>
+"""
+
     # Public controlled ablation section (celery/celery full vs 128K BM25).
     pub_ablation_section = ""
     if celery_bm25:
@@ -1833,11 +1954,26 @@ unlaunched; the corpus itself stays unpublished.</p>
   <ol class="verify-list">
     <li>Open any proof link above on GitHub or <code>sec.gov</code> to inspect the exact contradicting lines yourself.</li>
     <li>Jump to the <a href="#simulator">Interactive Forensic Autopsy Simulator</a> right below to step through all six audited corpora offline.</li>
-    <li>Run locally with Python 3 standard library only: <code>python3 context_autopsy.py --replay</code> (9 verified, 4 rejected, 0 mismatches) and <code>python3 -m unittest discover -s tests</code> (75 tests).</li>
+    <li>Run locally with Python 3 standard library only: <code>python3 context_autopsy.py --replay</code> (9 verified, 4 rejected, 0 mismatches) and <code>python3 -m unittest discover -s tests</code> (79 tests).</li>
   </ol>
 </div>
 </section>
 """
+
+    playgrounds_css = demo_visuals.build_playgrounds_css()
+    playgrounds_html = demo_visuals.build_playgrounds_html(
+        sec_intc=sec_intc,
+        sec_intc_v2=sec_intc_v2,
+        sec_ford=sec_ford,
+        celery_passes4=celery_passes4,
+        celery_bm25=celery_bm25,
+        flask_wz_agent=flask_wz_agent,
+        repro_beh=repro_beh,
+        harness_pub=harness_pub,
+        scale_pub=scale_pub,
+        agent_cache_ab=agent_cache_ab,
+        requests_pub=requests_pub,
+    )
 
     summary = esc(
         f"Public OSS audits (celery/celery + pallets/flask+werkzeug) are 100% open "
@@ -1954,6 +2090,7 @@ border-top:1px solid var(--rule);padding-top:16px}}
 margin-bottom:8px}} .sim-stage h3{{margin-right:0}} .sim-tab,.sim-step{{max-width:100%;white-space:normal;text-align:left}}
 header.plate{{padding:18px 14px}} main{{padding:20px 14px 48px}}}}
 @media (prefers-reduced-motion:reduce){{*{{transition:none!important}}}}
+{playgrounds_css}
 </style></head><body><main>
 <header class="plate">
 <p class="kicker">Context Autopsy &middot; SubQ Savant 4M</p>
@@ -1963,6 +2100,8 @@ header.plate{{padding:18px 14px}} main{{padding:20px 14px 48px}}}}
 
 {story_section}
 
+{playgrounds_html}
+
 <h2>The ledger</h2>
 <div class="tablewrap"><table>{stat_rows}</table></div>
 <p>{summary}</p>
@@ -1971,6 +2110,7 @@ header.plate{{padding:18px 14px}} main{{padding:20px 14px 48px}}}}
 {sec_section}
 {cel4_section}
 {agent_repro_section}
+{harness_scale_section}
 {pub_ablation_section}
 {fw_section}
 {bv2_section}
@@ -2124,8 +2264,10 @@ Model subq-savant-1.4, streaming request(s) with deterministic citation verifica
   var pSev = document.getElementById('p-severity');
   var pShown = document.getElementById('p-shown');
   var applyPub = wireFilter('.p-entry', function (e) {{
+    var statusOk = !pStatus.value
+      || (pStatus.value === 'repro_confirmed' ? e.dataset.repro === 'confirmed' : e.dataset.pstatus === pStatus.value);
     return (!pCorpus.value || e.dataset.corpus === pCorpus.value)
-      && (!pStatus.value || e.dataset.pstatus === pStatus.value)
+      && statusOk
       && (!pSev.value || e.dataset.pseverity === pSev.value);
   }}, pShown);
   if (applyPub) {{

@@ -226,8 +226,26 @@ class MultiRootAndSarifTests(unittest.TestCase):
         # No em dashes inside the human story layer
         self.assertNotIn("&mdash;", story_block)
         self.assertNotIn("\u2014", story_block)
-        # Confirm 19 repro-confirmed across 3 Python ecosystems in ledger
+        # Confirm 19 repro-confirmed across 3 Python ecosystems, closed-loop harness (17/19), playgrounds, and scale curve
         self.assertIn("19 repro-confirmed", docs_html)
+        self.assertIn("17/19 fix-verified", docs_html)
+        self.assertIn('value="repro_confirmed"', docs_html)
+        self.assertIn("Inspect sandbox stdout", docs_html)
+        self.assertIn("Task-grounded scale curve: 66K to 3.69M prompt tokens", docs_html)
+        for pid in ("lens-playground", "harness-playground", "viz-playground", "lens-data", "harness-data", "viz-data"):
+            self.assertIn(f'id="{pid}"', docs_html)
+        m_lens = re.search(r'<script id="lens-data" type="application/json">(.*?)</script>', docs_html, re.S)
+        m_har = re.search(r'<script id="harness-data" type="application/json">(.*?)</script>', docs_html, re.S)
+        m_viz = re.search(r'<script id="viz-data" type="application/json">(.*?)</script>', docs_html, re.S)
+        self.assertTrue(m_lens and m_har and m_viz)
+        lens_obj = json.loads(m_lens.group(1))
+        har_obj = json.loads(m_har.group(1))
+        viz_obj = json.loads(m_viz.group(1))
+        self.assertEqual(set(lens_obj.keys()), {"intel", "ford", "celery", "flask_wz"})
+        self.assertGreaterEqual(len(har_obj), 7)
+        self.assertTrue(all(h["harness_status"] == "fix-verified" and h["diff"] for h in har_obj))
+        self.assertGreaterEqual(len(viz_obj["scale_points"]), 15)
+        self.assertEqual(len(viz_obj["cache_bars"]), 5)
 
 
 if __name__ == "__main__":

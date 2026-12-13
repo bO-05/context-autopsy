@@ -1,0 +1,313 @@
+{
+  "description": "Closed-loop minimal verification harness (--harness) run live against pinned public checkouts (pallets/flask@49943b5 + pallets/werkzeug@0f43c6e, celery/celery@72e1579, psf/requests@76dfda3). For each repro-confirmed finding, synthesizes a minimal unified diff inside an isolated temporary copy (never mutating the source repo), verifies Python AST syntax, re-runs the sandboxed repro to confirm repro-confirmed flips off, and re-runs verifier.py to confirm the stale contradiction resolves.",
+  "date": "2026-12-13",
+  "source_corpus_mutated": false,
+  "savant_cost_usd": 0.0,
+  "totals": {
+    "repro_confirmed_input": 19,
+    "fix-verified": 16,
+    "fix-failed": 1,
+    "not-patched": 2
+  },
+  "corpora": {
+    "flask_werkzeug": {
+      "repro_confirmed_input": 10,
+      "counts": {
+        "fix-verified": 7,
+        "fix-failed": 1,
+        "not-patched": 2
+      },
+      "source_corpus_mutated": false,
+      "isolation_mode": "restricted-subprocess",
+      "results": [
+        {
+          "finding_index": 0,
+          "claim": "The 3.2 changelog says Response.set_data accepts an iterable or None, but the implementation only accepts str or bytes.",
+          "initial_repro_status": "repro-confirmed",
+          "status": "fix-verified",
+          "target_file": "werkzeug/CHANGES.rst",
+          "strategy": "align changelog claim with live str|bytes contract at werkzeug/CHANGES.rst:285",
+          "diff": "--- a/werkzeug/CHANGES.rst\n+++ b/werkzeug/CHANGES.rst\n@@ -284,3 +284,3 @@\n     ``fallback_mimetype`` parameters are deprecated. :issue:`3291`\n--   ``Response.set_data`` can be passed an iterable or ``None``, not only a\n+-   ``Response.set_data`` accepts ``str`` or ``bytes`` values, matching the\n     string or bytes. ``Content-Length`` will be cleared for arbitrary iterables.\n",
+          "ast_ok": true,
+          "post_patch_repro_status": "repro-failed",
+          "original_finding_resolved": true,
+          "reason": "repro flipped (repro-confirmed -> resolved), AST valid, stale contradiction eliminated",
+          "diff_file": "fix_00.diff"
+        },
+        {
+          "finding_index": 1,
+          "claim": "The security module docstring says PBKDF2 defaults to 600,000 iterations, while the test matching the implemented default expects 1,000,000.",
+          "initial_repro_status": "repro-confirmed",
+          "status": "fix-verified",
+          "target_file": "werkzeug/src/werkzeug/security.py",
+          "strategy": "sync docstring constant DEFAULT_PBKDF2_ITERATIONS 600000 -> 1000000 at werkzeug/src/werkzeug/security.py:90",
+          "diff": "--- a/werkzeug/src/werkzeug/security.py\n+++ b/werkzeug/src/werkzeug/security.py\n@@ -89,3 +89,3 @@\n     -   ``pbkdf2``, less secure. The parameters are ``hash_method`` and ``iterations``,\n-        the default is ``pbkdf2:sha256:600000``. See :func:`hashlib.pbkdf2_hmac`.\n+        the default is ``pbkdf2:sha256:1000000``. See :func:`hashlib.pbkdf2_hmac`.\n \n",
+          "ast_ok": true,
+          "post_patch_repro_status": "repro-failed",
+          "original_finding_resolved": true,
+          "reason": "repro flipped (repro-confirmed -> resolved), AST valid, stale contradiction eliminated",
+          "diff_file": "fix_01.diff"
+        },
+        {
+          "finding_index": 2,
+          "claim": "The HTTP utility docs say HTTP_STATUS_CODES will be removed in Werkzeug 3.3, but the deprecation warning in the implementation says 4.0.",
+          "initial_repro_status": "repro-confirmed",
+          "status": "fix-verified",
+          "target_file": "werkzeug/docs/http.rst",
+          "strategy": "sync doc version 3.3 -> 4.0 at werkzeug/docs/http.rst:121",
+          "diff": "--- a/werkzeug/docs/http.rst\n+++ b/werkzeug/docs/http.rst\n@@ -120,3 +120,3 @@\n     .. deprecated:: 3.2\n-        Will be removed in Werkzeug 3.3. Use :class:`http.HTTPStatus` instead.\n+        Will be removed in Werkzeug 4.0. Use :class:`http.HTTPStatus` instead.\n \n",
+          "ast_ok": true,
+          "post_patch_repro_status": "repro-failed",
+          "original_finding_resolved": true,
+          "reason": "repro flipped (repro-confirmed -> resolved), AST valid, stale contradiction eliminated",
+          "diff_file": "fix_02.diff"
+        },
+        {
+          "finding_index": 3,
+          "claim": "The 3.2 changelog says ProxyFix no longer modifies SERVER_NAME or SERVER_PORT, but the class docstring still says X-Forwarded-Host sets both.",
+          "initial_repro_status": "repro-confirmed",
+          "status": "fix-failed",
+          "target_file": "werkzeug/src/werkzeug/middleware/proxy_fix.py",
+          "strategy": "align middleware docstring with live WSGI behavior at werkzeug/src/werkzeug/middleware/proxy_fix.py:45",
+          "diff": "--- a/werkzeug/src/werkzeug/middleware/proxy_fix.py\n+++ b/werkzeug/src/werkzeug/middleware/proxy_fix.py\n@@ -44,3 +44,3 @@\n     -   ``X-Forwarded-Proto`` sets ``wsgi.url_scheme``.\n-    -   ``X-Forwarded-Host`` sets ``HTTP_HOST``, ``SERVER_NAME``, and\n+    -   ``X-Forwarded-Host`` sets ``HTTP_HOST``.\n         ``SERVER_PORT``.\n",
+          "ast_ok": true,
+          "post_patch_repro_status": "repro-confirmed",
+          "original_finding_resolved": true,
+          "reason": "ast_ok=True, post_repro=repro-confirmed, resolved=True"
+        },
+        {
+          "finding_index": 7,
+          "claim": "The subclassing guide still imports ImmutableOrderedMultiDict and sets parameter_storage_class, but Werkzeug 3.2 removed ImmutableOrderedMultiDict and deprecated parameter_storage_class, which is always ImmutableMultiDict now.",
+          "initial_repro_status": "repro-confirmed",
+          "status": "fix-verified",
+          "target_file": "flask/docs/patterns/subclassing.rst",
+          "strategy": "replace removed import ImmutableOrderedMultiDict -> ImmutableMultiDict at flask/docs/patterns/subclassing.rst:9",
+          "diff": "--- a/flask/docs/patterns/subclassing.rst\n+++ b/flask/docs/patterns/subclassing.rst\n@@ -8,3 +8,3 @@\n     from flask import Flask, Request\n-    from werkzeug.datastructures import ImmutableOrderedMultiDict\n+    from werkzeug.datastructures import ImmutableMultiDict\n     class MyRequest(Request):\n",
+          "ast_ok": true,
+          "post_patch_repro_status": "repro-failed",
+          "original_finding_resolved": true,
+          "reason": "repro flipped (repro-confirmed -> resolved), AST valid, stale contradiction eliminated",
+          "diff_file": "fix_07.diff"
+        },
+        {
+          "finding_index": 8,
+          "claim": "The Werkzeug quickstart shows the 400 status phrase as '400 BAD REQUEST', but 3.2 uses HTTPStatus title-case phrases and the tests expect '400 Bad Request'.",
+          "initial_repro_status": "repro-confirmed",
+          "status": "fix-verified",
+          "target_file": "werkzeug/docs/quickstart.rst",
+          "strategy": "sync doc HTTP status '400 BAD REQUEST' -> '400 Bad Request' at werkzeug/docs/quickstart.rst:231",
+          "diff": "--- a/werkzeug/docs/quickstart.rst\n+++ b/werkzeug/docs/quickstart.rst\n@@ -230,3 +230,3 @@\n >>> response.status\n-'400 BAD REQUEST'\n+'400 Bad Request'\n \n",
+          "ast_ok": true,
+          "post_patch_repro_status": "repro-failed",
+          "original_finding_resolved": true,
+          "reason": "repro flipped (repro-confirmed -> resolved), AST valid, stale contradiction eliminated",
+          "diff_file": "fix_08.diff"
+        },
+        {
+          "finding_index": 9,
+          "claim": "The Flask config docs tell users to set Request.max_form_memory_parts per request, but the implemented attribute is max_form_memory_size; max_form_memory_parts does not exist.",
+          "initial_repro_status": "repro-confirmed",
+          "status": "fix-verified",
+          "target_file": "flask/docs/config.rst",
+          "strategy": "fix missing attr Request.max_form_memory_parts -> Request.max_form_parts at flask/docs/config.rst:346",
+          "diff": "--- a/flask/docs/config.rst\n+++ b/flask/docs/config.rst\n@@ -345,3 +345,3 @@\n     Each request defaults to this config. It can be set on a specific\n-    :attr:`.Request.max_form_memory_parts` to apply the limit to that specific\n+    :attr:`.Request.max_form_parts` to apply the limit to that specific\n     view. This should be set appropriately based on an application's or view's\n",
+          "ast_ok": true,
+          "post_patch_repro_status": "repro-failed",
+          "original_finding_resolved": true,
+          "reason": "repro flipped (repro-confirmed -> resolved), AST valid, stale contradiction eliminated",
+          "diff_file": "fix_09.diff"
+        },
+        {
+          "finding_index": 11,
+          "claim": "The Blueprint docs say a blueprint's static files are merely shadowed by the application's /static route when the blueprint has no url_prefix. But Werkzeug 3.2 now rejects identical rules, so registering such a blueprint raises DuplicateRuleError instead of exposing a shadowed route.",
+          "initial_repro_status": "repro-confirmed",
+          "status": "not-patched",
+          "target_file": null,
+          "strategy": "",
+          "diff": "",
+          "ast_ok": true,
+          "post_patch_repro_status": null,
+          "original_finding_resolved": false,
+          "reason": "no unambiguous deterministic minimal fix strategy matched"
+        },
+        {
+          "finding_index": 12,
+          "claim": "The Werkzeug 3.2 changelog says SharedDataMiddleware enables conditional caching by default because cache_timeout is unset. The implementation passes conditional=bool(self.cache), and cache defaults to None, so conditional and range handling are actually disabled by default.",
+          "initial_repro_status": "repro-confirmed",
+          "status": "not-patched",
+          "target_file": null,
+          "strategy": "",
+          "diff": "",
+          "ast_ok": true,
+          "post_patch_repro_status": null,
+          "original_finding_resolved": false,
+          "reason": "no unambiguous deterministic minimal fix strategy matched"
+        },
+        {
+          "finding_index": 14,
+          "claim": "The quickstart's old autoescape note lists only .html, .htm, .xml, and .xhtml as triggering autoescaping. The templating docs and select_jinja_autoescape also include .svg.",
+          "initial_repro_status": "repro-confirmed",
+          "status": "fix-verified",
+          "target_file": "flask/docs/quickstart.rst",
+          "strategy": "add missing .svg to doc extension list at flask/docs/quickstart.rst:440",
+          "diff": "--- a/flask/docs/quickstart.rst\n+++ b/flask/docs/quickstart.rst\n@@ -439,3 +439,3 @@\n    Autoescaping is no longer enabled for all templates.  The following\n-   extensions for templates trigger autoescaping: ``.html``, ``.htm``,\n+   extensions for templates trigger autoescaping: ``.html``, ``.htm``, ``.svg``,\n    ``.xml``, ``.xhtml``.  Templates loaded from a string will have\n",
+          "ast_ok": true,
+          "post_patch_repro_status": "repro-failed",
+          "original_finding_resolved": true,
+          "reason": "repro flipped (repro-confirmed -> resolved), AST valid, stale contradiction eliminated",
+          "diff_file": "fix_14.diff"
+        }
+      ]
+    },
+    "celery": {
+      "repro_confirmed_input": 6,
+      "counts": {
+        "fix-verified": 6,
+        "fix-failed": 0,
+        "not-patched": 0
+      },
+      "source_corpus_mutated": false,
+      "isolation_mode": "restricted-subprocess",
+      "results": [
+        {
+          "finding_index": 0,
+          "claim": "The minimum supported Python version is stated three different ways: README says Celery 5.7.x runs on Python 3.11+, setup.py declares python_requires='>=3.10', and requirements/README.rst still says the default requirements are for Python 3.8+.",
+          "initial_repro_status": "repro-confirmed",
+          "status": "fix-verified",
+          "target_file": "README.rst",
+          "strategy": "sync doc version 3.11 -> 3.10 at README.rst:125",
+          "diff": "--- a/README.rst\n+++ b/README.rst\n@@ -124,3 +124,3 @@\n \n-- Python (3.11+)\n+- Python (3.10+)\n - PyPy3.11+ (v8+)\n",
+          "ast_ok": true,
+          "post_patch_repro_status": "repro-failed",
+          "original_finding_resolved": true,
+          "reason": "repro flipped (repro-confirmed -> resolved), AST valid, stale contradiction eliminated",
+          "diff_file": "fix_00.diff"
+        },
+        {
+          "finding_index": 2,
+          "claim": "The worker-heartbeat interval disagrees between docs and code: the monitoring guide says a heartbeat is sent every minute and a worker is offline after 2 minutes, but the Heart implementation defaults to one heartbeat every 2.0 seconds.",
+          "initial_repro_status": "repro-confirmed",
+          "status": "fix-verified",
+          "target_file": "docs/userguide/monitoring.rst",
+          "strategy": "sync doc numeric value at docs/userguide/monitoring.rst:836 -> 2",
+          "diff": "--- a/docs/userguide/monitoring.rst\n+++ b/docs/userguide/monitoring.rst\n@@ -835,3 +835,3 @@\n \n-Sent every minute, if the worker hasn't sent a heartbeat in 2 minutes,\n+Sent every 2.0 seconds, if the worker hasn't sent a heartbeat in 4.0 seconds,\n it is considered to be offline.\n",
+          "ast_ok": true,
+          "post_patch_repro_status": "repro-failed",
+          "original_finding_resolved": true,
+          "reason": "repro flipped (repro-confirmed -> resolved), AST valid, stale contradiction eliminated",
+          "diff_file": "fix_02.diff"
+        },
+        {
+          "finding_index": 4,
+          "claim": "The documented default CouchDB port is 8091, but the CouchDB backend code defaults to 5984.",
+          "initial_repro_status": "repro-confirmed",
+          "status": "fix-verified",
+          "target_file": "docs/userguide/configuration.rst",
+          "strategy": "sync doc numeric value at docs/userguide/configuration.rst:2908 -> 5984",
+          "diff": "--- a/docs/userguide/configuration.rst\n+++ b/docs/userguide/configuration.rst\n@@ -2907,3 +2907,3 @@\n \n-    The port the CouchDB server is listening to. Defaults to ``8091``.\n+    The port the CouchDB server is listening to. Defaults to ``5984``.\n \n",
+          "ast_ok": true,
+          "post_patch_repro_status": "repro-failed",
+          "original_finding_resolved": true,
+          "reason": "repro flipped (repro-confirmed -> resolved), AST valid, stale contradiction eliminated",
+          "diff_file": "fix_04.diff"
+        },
+        {
+          "finding_index": 5,
+          "claim": "The worker direct queue suffix is documented as .dq but the code builds worker direct queue names with .dq2.",
+          "initial_repro_status": "repro-confirmed",
+          "status": "fix-verified",
+          "target_file": "docs/userguide/configuration.rst",
+          "strategy": "sync doc queue format suffix -> .dq2 at docs/userguide/configuration.rst:3189",
+          "diff": "--- a/docs/userguide/configuration.rst\n+++ b/docs/userguide/configuration.rst\n@@ -3188,3 +3188,3 @@\n \n-    w1@example.com.dq\n+    w1@example.com.dq2\n \n",
+          "ast_ok": true,
+          "post_patch_repro_status": "repro-failed",
+          "original_finding_resolved": true,
+          "reason": "repro flipped (repro-confirmed -> resolved), AST valid, stale contradiction eliminated",
+          "diff_file": "fix_05.diff"
+        },
+        {
+          "finding_index": 7,
+          "claim": "The remote-debugging guide gives 6900 as the default base port, while the RDB implementation sets DEFAULT_PORT to 6899.",
+          "initial_repro_status": "repro-confirmed",
+          "status": "fix-verified",
+          "target_file": "docs/userguide/debugging.rst",
+          "strategy": "sync doc numeric value at docs/userguide/debugging.rst:39 -> 6899",
+          "diff": "--- a/docs/userguide/debugging.rst\n+++ b/docs/userguide/debugging.rst\n@@ -38,3 +38,3 @@\n so rather than using a fixed port the debugger will search for an\n-available port, starting from the base port (6900 by default).\n+available port, starting from the base port (6899 by default).\n The base port can be changed using the environment variable\n",
+          "ast_ok": true,
+          "post_patch_repro_status": "repro-failed",
+          "original_finding_resolved": true,
+          "reason": "repro flipped (repro-confirmed -> resolved), AST valid, stale contradiction eliminated",
+          "diff_file": "fix_07.diff"
+        },
+        {
+          "finding_index": 9,
+          "claim": "The protocol reference documents the timelimit header as (soft, hard), while the task request documentation and the AMQP message code use (hard, soft).",
+          "initial_repro_status": "repro-confirmed",
+          "status": "fix-verified",
+          "target_file": "docs/internals/protocol.rst",
+          "strategy": "align doc tuple order (soft, hard) -> (hard, soft) at docs/internals/protocol.rst:48",
+          "diff": "--- a/docs/internals/protocol.rst\n+++ b/docs/internals/protocol.rst\n@@ -47,3 +47,3 @@\n         'retries': int retries,\n-        'timelimit': (soft, hard),\n+        'timelimit': (hard, soft),\n         'argsrepr': str repr(args),\n",
+          "ast_ok": true,
+          "post_patch_repro_status": "repro-failed",
+          "original_finding_resolved": true,
+          "reason": "repro flipped (repro-confirmed -> resolved), AST valid, stale contradiction eliminated",
+          "diff_file": "fix_09.diff"
+        }
+      ]
+    },
+    "requests": {
+      "repro_confirmed_input": 3,
+      "counts": {
+        "fix-verified": 3,
+        "fix-failed": 0,
+        "not-patched": 0
+      },
+      "source_corpus_mutated": false,
+      "isolation_mode": "restricted-subprocess",
+      "results": [
+        {
+          "finding_index": 1,
+          "claim": "Advanced usage says a wrong certificate path raises SSLError, but HTTPAdapter.cert_verify raises OSError for a missing certificate file, and a test expects IOError.",
+          "initial_repro_status": "repro-confirmed",
+          "status": "fix-verified",
+          "target_file": "docs/user/advanced.rst",
+          "strategy": "sync doc exception SSLError -> OSError at docs/user/advanced.rst:269",
+          "diff": "--- a/docs/user/advanced.rst\n+++ b/docs/user/advanced.rst\n@@ -268,3 +268,3 @@\n \n-If you specify a wrong path or an invalid cert, you'll get a SSLError::\n+If you specify a wrong path or an invalid cert, you'll get a OSError::\n \n",
+          "ast_ok": true,
+          "post_patch_repro_status": "repro-failed",
+          "original_finding_resolved": true,
+          "reason": "repro flipped (repro-confirmed -> resolved), AST valid, stale contradiction eliminated",
+          "diff_file": "fix_01.diff"
+        },
+        {
+          "finding_index": 2,
+          "claim": "Runtime compatibility checking only requires urllib3 1.21 or newer, while package metadata declares urllib3>=1.26,<3.",
+          "initial_repro_status": "repro-confirmed",
+          "status": "fix-verified",
+          "target_file": "src/requests/__init__.py",
+          "strategy": "sync runtime minor check 21 -> 26 at src/requests/__init__.py:78",
+          "diff": "--- a/src/requests/__init__.py\n+++ b/src/requests/__init__.py\n@@ -77,3 +77,3 @@\n     if major == 1:\n-        assert minor >= 21\n+        assert minor >= 26\n \n",
+          "ast_ok": true,
+          "post_patch_repro_status": "repro-failed",
+          "original_finding_resolved": true,
+          "reason": "repro flipped (repro-confirmed -> resolved), AST valid, stale contradiction eliminated",
+          "diff_file": "fix_02.diff"
+        },
+        {
+          "finding_index": 5,
+          "claim": "The API reference says Requests exposes 7 main methods and omits options, but api.py defines options as a public request method.",
+          "initial_repro_status": "repro-confirmed",
+          "status": "fix-verified",
+          "target_file": "docs/api.rst",
+          "strategy": "sync documented function count 7 -> 8 at docs/api.rst:16",
+          "diff": "--- a/docs/api.rst\n+++ b/docs/api.rst\n@@ -15,3 +15,3 @@\n \n-All of Requests' functionality can be accessed by these 7 methods.\n+All of Requests' functionality can be accessed by these 8 methods.\n They all return an instance of the :class:`Response <Response>` object.\n",
+          "ast_ok": true,
+          "post_patch_repro_status": "repro-failed",
+          "original_finding_resolved": true,
+          "reason": "repro flipped (repro-confirmed -> resolved), AST valid, stale contradiction eliminated",
+          "diff_file": "fix_05.diff"
+        }
+      ]
+    }
+  }
+}

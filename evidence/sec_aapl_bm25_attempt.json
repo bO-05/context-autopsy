@@ -1,0 +1,227 @@
+{
+  "run": "Apple Inc. (AAPL, 10 filings 2022-2026) 128K BM25 control + stalled full-context disclosure",
+  "entity": "Apple Inc.",
+  "ticker": "AAPL",
+  "cik": "0000320193",
+  "date": "2026-12-13",
+  "filings_count": 10,
+  "full_context_attempt": {
+    "status": "interrupted_stalled_stream",
+    "elapsed_minutes": 18.7,
+    "passes_completed": 0,
+    "note": "Stream remained silent with 0 completed passes after 18.7 minutes; interrupted cleanly per kill-low-ROI-counter discipline rather than retrying volume."
+  },
+  "bm25_128k": {
+    "command": "python3 sec_corpus.py ablation /tmp/sec-aapl/filings --passes 2",
+    "subset_stats": {
+      "budget_tokens": 128000,
+      "est_tokens_used": 127080,
+      "chunks_total": 377,
+      "chunks_selected": 28,
+      "files_covered": 10,
+      "char_fraction": 0.1037,
+      "queries": [
+        "reportable segments operating segment reorganization financial reporting",
+        "quarterly cash dividend suspended reduced capital allocation policy",
+        "long-term target guidance production schedule roadmap timeline delayed",
+        "executive compensation performance metric annual bonus incentive target",
+        "restructuring plan workforce reduction headcount cost savings target",
+        "divestiture spin-off strategic transaction acquisition subsidiary sale",
+        "risk factor litigation regulatory compliance material weakness disclosure",
+        "capital expenditures gross margin revenue outlook fiscal year commitment"
+      ]
+    },
+    "passes_summary": {
+      "passes_requested": 2,
+      "passes_completed": 2,
+      "passes_failed": 0,
+      "max_retries_per_pass": 2,
+      "feed_rejections": false,
+      "dedupe_rule": ">=2 shared normalized (path, line) anchors, OR >=1 shared anchor with matching canonical entity_id/tic_id",
+      "total_usage": {
+        "prompt_tokens": 130824,
+        "completion_tokens": 36097,
+        "total_tokens": 166921,
+        "prompt_tokens_details": {
+          "cached_tokens": 65408
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 34708
+        }
+      },
+      "total_cost_usd_list": 0.025244,
+      "union_counts": {
+        "verified": 3,
+        "rejected": 0
+      },
+      "per_pass": [
+        {
+          "pass": 1,
+          "status": "completed",
+          "attempts": [
+            {
+              "attempt": 1,
+              "status": "ok",
+              "usage": {
+                "prompt_tokens": 65412,
+                "completion_tokens": 26391,
+                "total_tokens": 91803,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 25547
+                }
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 65412,
+            "completion_tokens": 26391,
+            "total_tokens": 91803,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 25547
+            }
+          },
+          "cached_tokens": 0,
+          "cost_usd_list": 0.019737,
+          "counts": {
+            "verified": 3,
+            "rejected": 0
+          },
+          "error": null
+        },
+        {
+          "pass": 2,
+          "status": "completed",
+          "attempts": [
+            {
+              "attempt": 1,
+              "status": "ok",
+              "usage": {
+                "prompt_tokens": 65412,
+                "completion_tokens": 9706,
+                "total_tokens": 75118,
+                "prompt_tokens_details": {
+                  "cached_tokens": 65408
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 9161
+                }
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 65412,
+            "completion_tokens": 9706,
+            "total_tokens": 75118,
+            "prompt_tokens_details": {
+              "cached_tokens": 65408
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 9161
+            }
+          },
+          "cached_tokens": 65408,
+          "cost_usd_list": 0.005507,
+          "counts": {
+            "verified": 2,
+            "rejected": 0
+          },
+          "error": null
+        }
+      ]
+    },
+    "union_counts": {
+      "verified": 3,
+      "rejected": 0
+    },
+    "hand_check": {
+      "real": 1,
+      "disclosed_or_intentional": 2,
+      "false": 0
+    },
+    "findings": [
+      {
+        "label": "disclosed_or_intentional",
+        "severity": "medium",
+        "type": "number_drift",
+        "claim": "The 2026 proxy says Apple returned over $110B to shareholders for 2025, but the 2025 10-K reports $89.3B of share repurchases and $15.4B of dividends; the cash-flow figures are $90.711B of repurchases and $15.421B of dividends.",
+        "citations": [
+          {
+            "path": "AAPL-2026-01-08-DEF14A.txt",
+            "line": 277,
+            "quote": "$110B to shareholders",
+            "url": "https://www.sec.gov/Archives/edgar/data/320193/000130817926000008/aapl014016-def14a.htm"
+          },
+          {
+            "path": "AAPL-2025-10-31-10-K.txt",
+            "line": 474,
+            "quote": "During 2025, the Company repurchased $89.3 billion of its common stock and paid dividends and dividend equivalents of $15.4 billion.",
+            "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm"
+          }
+        ],
+        "hand_check_note": "Proxy 'over $110B returned to shareholders' combines share repurchases ($89.3B/$90.7B), dividends ($15.4B), and RSU net-share tax settlements (~$6B); definition scope rather than error."
+      },
+      {
+        "label": "disclosed_or_intentional",
+        "severity": "medium",
+        "type": "number_drift",
+        "claim": "The 2025 proxy says Apple returned over $115B to shareholders for 2024, but the 2024 10-K reports $95.0B of share repurchases and $15.2B of dividends.",
+        "citations": [
+          {
+            "path": "AAPL-2025-01-10-DEF14A.txt",
+            "line": 346,
+            "quote": "over $115B to shareholders",
+            "url": "https://www.sec.gov/Archives/edgar/data/320193/000130817925000008/aapl4359751-def14a.htm"
+          },
+          {
+            "path": "AAPL-2024-11-01-10-K.txt",
+            "line": 490,
+            "quote": "During 2024, the Company repurchased $95.0 billion of its common stock and paid dividends and dividend equivalents of $15.2 billion.",
+            "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019324000123/aapl-20240928.htm"
+          }
+        ],
+        "hand_check_note": "Proxy 'over $115B returned to shareholders' combines repurchases ($95.0B), dividends ($15.2B), and RSU tax settlements; accounting scope nuance."
+      },
+      {
+        "label": "real",
+        "severity": "medium",
+        "type": "duplicate_or_stale_record",
+        "claim": "The 2026 proxy shareholder proposal presents about $74B of China revenue as current, but $74,200M is the 2022 Greater China net sales figure from the 2022 10-K; the 2025 10-K segment table shows Greater China net sales of $64,377M.",
+        "citations": [
+          {
+            "path": "AAPL-2026-01-08-DEF14A.txt",
+            "line": 3441,
+            "quote": "nearly 20% of Apple\u2019s revenues\u2014about $74 billion annually",
+            "url": "https://www.sec.gov/Archives/edgar/data/320193/000130817926000008/aapl014016-def14a.htm"
+          },
+          {
+            "path": "AAPL-2022-10-28-10-K.txt",
+            "line": 441,
+            "quote": "Greater China",
+            "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019322000108/aapl-20220924.htm"
+          },
+          {
+            "path": "AAPL-2022-10-28-10-K.txt",
+            "line": 442,
+            "quote": "74,200 | 9 | % | 68,366 | 70 | % | 40,308",
+            "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019322000108/aapl-20220924.htm"
+          },
+          {
+            "path": "AAPL-2025-10-31-10-K.txt",
+            "line": 1100,
+            "quote": "64,377",
+            "url": "https://www.sec.gov/Archives/edgar/data/320193/000032019325000079/aapl-20250927.htm"
+          }
+        ],
+        "hand_check_note": "2026 proxy shareholder proposal (line 3441) cites '~20% of Apple revenues, about $74B annually' for China, repeating FY2022 Greater China sales ($74,200M) while FY2025 10-K reports $64,377M (15.5%)."
+      }
+    ]
+  },
+  "paid_usd": 0.0,
+  "paid_note": "Inside SubQ free window through 2026-12-13; list cost computed from API usage."
+}

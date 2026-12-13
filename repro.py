@@ -701,7 +701,16 @@ def synthesize_auto_repro(
         doc_ver_strs = list(dict.fromkeys(doc_ver_strs))
 
         # Case A: Numeric value mismatch between executable Python AST and cited doc line.
-        if py_nums and doc_nums and not (set(py_nums) & set(doc_nums)):
+        # Note: if code checks `minor >= N` against a `major.minor` pin (e.g. minor >= 26 vs >=1.26),
+        # treat matching minor component as aligned rather than conflicting.
+        minor_aligned = (
+            "minor" in code_line.lower()
+            and any(
+                "." in vs and vs.split(".", 1)[1].isdigit() and float(vs.split(".", 1)[1]) in set(py_nums)
+                for vs in doc_ver_strs
+            )
+        )
+        if py_nums and doc_nums and not (set(py_nums) & set(doc_nums)) and not minor_aligned:
             print(f"CODE_AST: {{py_path}}:{{py_line}} -> {{code_line.strip()}} (values={{py_nums}})")
             print(f"DOC_LINE: {{other_path}}:{{other_line}} -> {{doc_line.strip()}} (values={{doc_nums}})")
             print(f"REPRO_CONFIRMED: Python AST numeric values {{py_nums}} at {{py_path}}:{{py_line}} conflict with {{doc_nums}} at {{other_path}}:{{other_line}}")
@@ -934,7 +943,7 @@ def synthesize_auto_repro(
             isinstance(n, ast.FunctionDef) and n.name == "__call__" and len(n.args.args) >= 3
             for n in enclosing_cls.body
         ):
-            env_keys = sorted(set(re.findall(r"\\b(SERVER_NAME|SERVER_PORT|SCRIPT_NAME|REMOTE_ADDR)\\b", code_line + " " + doc_line)))
+            env_keys = sorted(set(re.findall(r"\\b(SERVER_NAME|SERVER_PORT|SCRIPT_NAME|REMOTE_ADDR)\\b", code_line)))
             if env_keys and ("does not modify" in doc_line.lower() or "no longer" in doc_line.lower()):
                 mod, mod_name = _import_target_module()
                 if mod is not None and hasattr(mod, enclosing_cls.name):

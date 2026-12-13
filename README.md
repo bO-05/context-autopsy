@@ -78,7 +78,7 @@ contradict each other, and check every quote against the files on disk.
 
 ```bash
 python3 context_autopsy.py --replay             # 9 verified, 4 rejected, 0 mismatches
-python3 -m unittest discover -s tests           # 75 offline tests
+python3 -m unittest discover -s tests           # 79 offline tests
 ```
 
 ## Full verified evidence at a glance
@@ -172,6 +172,35 @@ whether the project's records agree with each other.
   doc/policy conflicts but retrieved both sides of only **1/9** full-context
   real findings and missed **4/4 code-vs-docs implementation bugs**
   (`evidence/celery_bm25_ablation.json`).
+- **Closed-loop verification harness (`--harness`, `harness.py`, zero source
+  mutation):** one command (`python3 context_autopsy.py /path/to/repo --harness`)
+  packs, audits, verifies, runs `--repro`, synthesizes minimal unified diffs
+  inside an isolated temp copy (never mutating the caller's repo), verifies
+  Python AST syntax, re-runs `--repro` to prove each bug flips off, re-runs
+  `verifier.py` to prove the stale finding resolves, and writes
+  `applied_fixes/*.diff` + `autopsy-kb/FIX_LEDGER.md`. Live across pinned
+  checkouts of Flask+Werkzeug, Celery, and `psf/requests`
+  (`evidence/harness_closed_loop_v2_public.json`, $0 API cost): **17/19
+  `fix-verified`** (8/10 Flask+Werkzeug incl. `Response.set_data` & `ProxyFix`,
+  6/6 Celery, 3/3 Requests incl. Python `minor >= 21 → 26`), **0 `fix-failed`**,
+  and 2 honestly refused `not-patched` architectural findings.
+- **Playable visual demo (`demo_visuals.py` → `demo/index.html` == `docs/index.html`):**
+  zero-CDN offline interactive observatory with (1) a draggable **Context-Window
+  Lens slider** (`64K → 128K BM25 → 512K → 4M Full Context`) drawing clickable
+  Side A ↔ Side B contradiction arcs across Intel, Ford, Celery, and
+  Flask+Werkzeug file maps, (2) a playable **Before/After Sandbox Repro &
+  `--harness` Patch Switcher** showing real crash stdout and unified `.diff`
+  hunks flipping `REPRO-CONFIRMED → FIX-VERIFIED`, and (3) an interactive
+  **Scale / Caching A/B / 4-Pass SVG Explorer** with hover/click inspection.
+- **Task-grounded scale curve (`scale_curve.py`, 66K → 3.69M tokens):**
+  aggregates 17 committed live Savant runs (`evidence/scale_curve_public.json`)
+  measuring real cross-file contradiction recall, 99%+ prefix-cache stability,
+  and 128K BM25 behavior across corpus sizes (including an honest small-archive
+  Apple 10-filing 128K BM25 control at 10.37% chars with 3 verified / 1 real
+  before BM25 collapses to 0/0 at 3.87–4.11% chars on 14-filing Intel and Ford
+  archives; Apple's full-context stream stalled at 18.7m and stays disclosed in
+  `evidence/sec_aapl_bm25_attempt.json`), scaling up to **3,686,068 prompt
+  tokens** (92% of Savant's 4M window).
 - **Non-leaky planted benchmark v2 (1.38M full context vs 128K BM25):**
   369 files (40 planted host files, 329 natural distractors), alias pairs
   sharing no unique token on half. Full context recalled **8/20 and 12/20**
@@ -1016,7 +1045,7 @@ The report prints the cost for each run from the API usage field.
 python3 -m unittest discover -s tests -v
 ```
 
-75 tests cover the packer anchors, multi-root cross-repo packing and
+79 tests cover the packer anchors, multi-root cross-repo packing and
 verification, directory-tree `--out` exclusion, truncation marking, secret
 scan, sample corpus pipeline, verifier semantic binding (CSV and Markdown
 pipe-table typed numeric checks, quote specificity, entity binding,

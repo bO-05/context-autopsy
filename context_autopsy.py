@@ -780,6 +780,12 @@ def main(argv=None) -> int:
     ap.add_argument("--repro", action="store_true",
                     help="run isolated Python stdlib-only repros on verified "
                          "code findings and write repro_results.json")
+    ap.add_argument("--harness", action="store_true",
+                    help="closed-loop verification harness: implies --repro, "
+                         "synthesizes minimal unified diffs in an isolated temp "
+                         "copy, re-runs --repro and verifier to confirm fixes "
+                         "without mutating the source repo, and writes "
+                         "harness_results.json, applied_fixes/, and FIX_LEDGER.md")
     ap.add_argument("--agent", action="store_true",
                     help="after --passes N, generate follow-up audit questions "
                          "from verified findings, run bounded cached follow-up "
@@ -985,7 +991,7 @@ def main(argv=None) -> int:
         )
 
     repro_summary = None
-    if a.repro:
+    if a.repro or a.harness:
         repro_summary = repro_mod.run_repros_for_report(report, verify_root)
         (out / "repro_results.json").write_text(
             json.dumps(repro_summary, indent=2) + "\n")
@@ -1005,9 +1011,9 @@ def main(argv=None) -> int:
             f"{rc['not-runnable']} not-runnable"
         )
 
+    kb_target = Path(a.kb_dir).resolve() if a.kb_dir else (out / "autopsy-kb")
     if a.agent:
         import agent_loop
-        kb_target = Path(a.kb_dir).resolve() if a.kb_dir else (out / "autopsy-kb")
         corpus_label = (
             "+".join(manifest["roots"].keys())
             if manifest.get("mode") == "multi-folder"
@@ -1019,6 +1025,19 @@ def main(argv=None) -> int:
         print(
             f"autopsy-kb: wrote {kb_summary['notes_count']} dated note(s) "
             f"+ INDEX.md + LEDGER.md to {kb_summary['kb_dir']}"
+        )
+
+    if a.harness and repro_summary is not None:
+        import harness as harness_mod
+        harness_summary = harness_mod.run_closed_loop_harness(
+            report, repro_summary, verify_root,
+            out_dir=out, kb_dir=kb_target,
+        )
+        hc = harness_summary["counts"]
+        print(
+            f"harness: {hc['fix-verified']} fix-verified, "
+            f"{hc['fix-failed']} fix-failed, "
+            f"{hc['not-patched']} not-patched (source mutated: False)"
         )
 
     (out / "verified.json").write_text(json.dumps(report, indent=2))

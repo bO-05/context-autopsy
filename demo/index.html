@@ -107,6 +107,60 @@ border-top:1px solid var(--rule);padding-top:16px}
 margin-bottom:8px} .sim-stage h3{margin-right:0} .sim-tab,.sim-step{max-width:100%;white-space:normal;text-align:left}
 header.plate{padding:18px 14px} main{padding:20px 14px 48px}}
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Interactive visual playgrounds (warm-paper observatory ledger) */
+.viz-plate{border:2.5px solid var(--ink);background:#efe4c8;padding:18px 20px;margin:28px 0 34px}
+.viz-plate .kicker{letter-spacing:.22em;font-size:11.5px;color:var(--faded);text-transform:uppercase;margin:0}
+.viz-plate h2{margin:6px 0 8px;border-bottom:none;padding-bottom:0;font-size:23px}
+.viz-sub{margin:0 0 14px;color:var(--faded);font-size:14.5px}
+.pill-row{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.pill-btn{min-height:38px;background:var(--paper);color:var(--ink);border:1.5px solid var(--ink);
+  padding:6px 12px;font-size:13px;font-family:ui-monospace,Menlo,Consolas,monospace;cursor:pointer;border-radius:0}
+.pill-btn[aria-pressed="true"]{background:var(--ink);color:var(--paper);font-weight:700}
+.pill-btn:hover{border-color:var(--vermillion)}
+.slider-wrap{background:var(--paper);border:1.5px solid var(--ink);padding:14px 16px;margin:10px 0}
+.slider-head{display:flex;justify-content:space-between;align-items:baseline;flex-wrap:wrap;gap:8px;margin-bottom:8px}
+.slider-readout{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:14px;font-weight:700;color:var(--vermillion)}
+.lens-range{width:100%;accent-color:var(--vermillion);height:28px;cursor:pointer}
+.slider-ticks{display:flex;justify-content:space-between;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:11.5px;color:var(--faded);margin-top:2px}
+.lens-svg-box{background:var(--paper);border:1.5px solid var(--ink);padding:12px;margin:12px 0;overflow-x:auto}
+.lens-status-bar{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;margin:8px 0 0}
+.lens-badge{display:inline-block;padding:3px 9px;border:1.5px solid currentColor;font-weight:700;font-size:12px;letter-spacing:.08em}
+.lens-badge.hit{color:var(--green)} .lens-badge.miss{color:var(--red)}
+.lens-pair-card{background:var(--paper);border:1.5px solid var(--ink);padding:14px 16px;margin-top:10px}
+.lens-pair-card h4{margin:0 0 8px;font-family:Georgia,serif;font-size:17px}
+.lens-pair-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.lens-side{border-left:3px solid var(--vermillion);padding:4px 0 4px 12px}
+.lens-side.side-b{border-left-color:var(--green)}
+.lens-side p{margin:3px 0;font-size:13.5px;overflow-wrap:anywhere}
+.harness-box{position:relative;background:var(--paper);border:1.5px solid var(--ink);padding:16px 18px;margin-top:10px}
+.harness-controls{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}
+.harness-btn{min-height:40px;padding:7px 14px;border:2px solid var(--ink);background:var(--paper);color:var(--ink);
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;font-weight:700;cursor:pointer;border-radius:0}
+.harness-btn[aria-pressed="true"].bug-mode{background:var(--red);color:var(--paper);border-color:var(--red)}
+.harness-btn[aria-pressed="true"].fix-mode{background:var(--green);color:var(--paper);border-color:var(--green)}
+.diff-view{background:#1c1913;color:#f4ecd9;padding:12px 14px;font-family:ui-monospace,Menlo,Consolas,monospace;
+  font-size:12.5px;line-height:1.55;overflow-x:auto;margin:10px 0;border:1.5px solid var(--ink)}
+.diff-del{color:#ff9e8a;background:rgba(179,58,31,.25);display:block;padding:0 4px}
+.diff-add{color:#9ae6b4;background:rgba(46,93,58,.32);display:block;padding:0 4px}
+.diff-hdr{color:#c9bc9c;display:block}
+.gate-strip{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0}
+.gate-chip{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12px;padding:3px 9px;border:1.5px solid var(--green);color:var(--green);background:#f4ecd9;font-weight:700}
+.gate-chip.warn{border-color:var(--red);color:var(--red)}
+.viz-canvas{background:var(--paper);border:1.5px solid var(--ink);padding:12px;margin:10px 0;overflow-x:auto}
+.viz-inspect{background:var(--paper);border-left:4px solid var(--vermillion);border-top:1px solid var(--rule);
+  border-right:1px solid var(--rule);border-bottom:1px solid var(--rule);padding:12px 15px;margin-top:10px;font-size:14px}
+.viz-inspect h4{margin:0 0 6px;font-family:Georgia,serif;font-size:17px}
+.viz-inspect-meta{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;color:var(--faded);margin:0 0 6px}
+details.raw-ledger{border:1.5px solid var(--rule);background:#efe4c8;padding:10px 14px;margin:16px 0}
+details.raw-ledger summary{cursor:pointer;font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13.5px;font-weight:700;color:var(--ink)}
+details.raw-ledger[open] summary{margin-bottom:10px;border-bottom:1px solid var(--rule);padding-bottom:8px}
+@media (max-width:680px){
+  .lens-pair-grid{grid-template-columns:1fr}
+  .viz-plate{padding:14px 12px}
+  .pill-btn,.harness-btn{max-width:100%;white-space:normal;text-align:left}
+}
+
 </style></head><body><main>
 <header class="plate">
 <p class="kicker">Context Autopsy &middot; SubQ Savant 4M</p>
@@ -183,14 +237,430 @@ header.plate{padding:18px 14px} main{padding:20px 14px 48px}}
   <ol class="verify-list">
     <li>Open any proof link above on GitHub or <code>sec.gov</code> to inspect the exact contradicting lines yourself.</li>
     <li>Jump to the <a href="#simulator">Interactive Forensic Autopsy Simulator</a> right below to step through all six audited corpora offline.</li>
-    <li>Run locally with Python 3 standard library only: <code>python3 context_autopsy.py --replay</code> (9 verified, 4 rejected, 0 mismatches) and <code>python3 -m unittest discover -s tests</code> (75 tests).</li>
+    <li>Run locally with Python 3 standard library only: <code>python3 context_autopsy.py --replay</code> (9 verified, 4 rejected, 0 mismatches) and <code>python3 -m unittest discover -s tests</code> (79 tests).</li>
   </ol>
 </div>
 </section>
 
 
+
+<section class="viz-plate" id="lens-playground" aria-label="Interactive Context-Window Lens">
+  <p class="kicker">Playable visualization 1 of 3 &middot; Drag the context window</p>
+  <h2>See why 128K search misses contradictions that 4M context catches</h2>
+  <p class="viz-sub">Pick a real audited corpus, drag the context-window slider from 64K to 4M, and click any glowing arc to read both contradicting files side by side.</p>
+  <div class="pill-row" id="lens-corpora"></div>
+  <div class="slider-wrap">
+    <div class="slider-head">
+      <label for="lens-slider"><strong>Context window size:</strong></label>
+      <span class="slider-readout" id="lens-readout">128K BM25 Keyword Search</span>
+    </div>
+    <input type="range" id="lens-slider" class="lens-range" min="0" max="3" step="1" value="1" aria-label="Context window size">
+    <div class="slider-ticks"><span>64K snippet</span><span>128K BM25</span><span>512K partial</span><span>4M Savant Full</span></div>
+    <div class="lens-status-bar" id="lens-status"></div>
+  </div>
+  <div class="lens-svg-box" id="lens-svg-box"></div>
+  <div class="lens-pair-card" id="lens-pair-card"></div>
+</section>
+
+<section class="viz-plate" id="harness-playground" aria-label="Interactive Repro and Harness Patch Switcher">
+  <p class="kicker">Playable visualization 2 of 3 &middot; Live sandbox repro &rarr; verified repair</p>
+  <h2>Play with the closed-loop harness (17/19 fix-verified, 0 fix-failed)</h2>
+  <p class="viz-sub">Choose a real public bug from Werkzeug, Flask, Celery, or Requests. Inspect the live sandbox crash or mismatch first, then click <strong>Apply minimal patch (temp copy)</strong> to watch the unified diff flip the status to <code>FIX-VERIFIED</code> without touching the source repo.</p>
+  <div class="pill-row" id="harness-tabs"></div>
+  <div class="harness-box" id="harness-stage"></div>
+</section>
+
+<section class="viz-plate" id="viz-playground" aria-label="Interactive Scale and Caching Explorer">
+  <p class="kicker">Playable visualization 3 of 3 &middot; Hover or click any data point</p>
+  <h2>Explore the real numbers visually: 66K to 3.69M tokens, 5.89x caching, 4-pass curve</h2>
+  <p class="viz-sub">Switch views below and click any point or bar to inspect exact token counts, cache hits, cost, and evidence file.</p>
+  <div class="pill-row" id="viz-tabs">
+    <button type="button" class="pill-btn" data-viz="scale" aria-pressed="true">Scale Curve (66K &rarr; 3.69M)</button>
+    <button type="button" class="pill-btn" data-viz="cache" aria-pressed="false">Prompt Caching A/B (0% &rarr; 99.93%)</button>
+    <button type="button" class="pill-btn" data-viz="passes" aria-pressed="false">Celery 4-Pass Curve (3 &rarr; 11)</button>
+  </div>
+  <div class="viz-canvas" id="viz-canvas"></div>
+  <div class="viz-inspect" id="viz-inspect"></div>
+</section>
+
+<script id="lens-data" type="application/json">{"intel": {"label": "Intel SEC (14 filings · 1.57M tok)", "files": ["INTC-2020-01-24-10-K.txt", "INTC-2020-03-31-DEF14A.txt", "INTC-2021-01-22-10-K.txt", "INTC-2021-03-30-DEF14A.txt", "INTC-2022-01-27-10-K.txt", "INTC-2022-03-30-DEF14A.txt", "INTC-2023-01-27-10-K.txt", "INTC-2023-03-31-DEF14A.txt", "INTC-2024-01-26-10-K.txt", "INTC-2024-03-28-DEF14A.txt", "INTC-2025-01-31-10-K.txt", "INTC-2025-03-27-DEF14A.txt", "INTC-2026-01-23-10-K.txt", "INTC-2026-03-23-DEF14A.txt"], "total_tok": 1573685, "bm25_pct": 4.11, "bm25_summary": "128K BM25 saw 4.11% of chars -> 0 verified / 0 rejected (0/5 full-context pairs retrieved)", "full_summary": "4M Full Context saw 100% (0 truncated) -> 5 verified (4 real, 1 disclosed), 99.90–99.997% cached", "pairs": [{"title": "Board Chair 'well more than a decade' claim (3 proxy years)", "claim": "The 2026 proxy states that Intel has had an independent Board Chair for 'well more than a decade', but the record shows non-independent chairs within that window: the 2025 proxy says Frank Yeary served as Interim Executive Chair from December 2024 and was not deemed independent during that service, and the 2022 proxy records that Andy Bryant served as Executive Chair from 2012 until January 2020 as a former Intel executive.", "file_a": "INTC-2026-03-23-DEF14A.txt", "line_a": 835, "quote_a": "For well more than a decade, Intel has had an independent Board Chair.", "url_a": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000061/proxy2026.htm", "file_b": "INTC-2025-03-27-DEF14A.txt", "line_b": 1242, "quote_b": "Frank D. Yeary previously served as our Interim Executive Chair and was not deemed to be independent during the period he served in that role.", "url_b": "https://www.sec.gov/Archives/edgar/data/50863/000005086325000054/intc-20250327.htm", "idx_a": 13, "idx_b": 11, "bm25_sides": 0}, {"title": "The 2026 proxy statement says Intel retained a 49% minority interest...", "claim": "The 2026 proxy statement says Intel retained a 49% minority interest in Altera, while the 2026 Form 10-K investment note says Intel's ownership interest in Altera was 48% as of December 27, 2025.", "file_a": "INTC-2026-03-23-DEF14A.txt", "line_a": 1420, "quote_a": "We retained a 49% minority interest in Altera", "url_a": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000061/proxy2026.htm", "file_b": "INTC-2026-01-23-10-K.txt", "line_b": 1790, "quote_b": "our ownership interest was 48%", "url_b": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000011/intc-20251227.htm", "idx_a": 13, "idx_b": 12, "bm25_sides": 0}, {"title": "Intel Foundry external revenue for fiscal 2024 is reported as $385 m...", "claim": "Intel Foundry external revenue for fiscal 2024 is reported as $385 million in the FY2024 Form 10-K, but the FY2025 Form 10-K reports external foundry revenue of $159 million for 2024 (and $547 million for 2023, versus $953 million implied by the earlier filing's 'down $568 million from 2023'). No packed file records a restatement or reclassification of these external revenue amounts.", "file_a": "INTC-2025-01-31-10-K.txt", "line_a": 484, "quote_a": "External revenue was $385 million, down $568 million from 2023", "url_a": "https://www.sec.gov/Archives/edgar/data/50863/000005086325000009/intc-20241228.htm", "file_b": "INTC-2026-01-23-10-K.txt", "line_b": 1313, "quote_b": "totaled $307 million in 2025, $159 million in 2024 and $547 million in 2023", "url_b": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000011/intc-20251227.htm", "idx_a": 10, "idx_b": 12, "bm25_sides": 0}]}, "ford": {"label": "Ford SEC (14 filings · 1.75M tok)", "files": ["F-2020-02-05-10-K.txt", "F-2020-04-03-DEF14A.txt", "F-2021-02-05-10-K.txt", "F-2021-04-01-DEF14A.txt", "F-2022-02-04-10-K.txt", "F-2022-04-01-DEF14A.txt", "F-2023-02-03-10-K.txt", "F-2023-03-31-DEF14A.txt", "F-2024-02-07-10-K.txt", "F-2024-03-29-DEF14A.txt", "F-2025-02-06-10-K.txt", "F-2025-03-28-DEF14A.txt", "F-2026-02-11-10-K.txt", "F-2026-03-27-DEF14A.txt"], "total_tok": 1749852, "bm25_pct": 3.87, "bm25_summary": "128K BM25 saw 3.87% of chars -> 0 verified / 0 rejected (0/1 full-context pair retrieved)", "full_summary": "4M Full Context saw 100% (0 truncated) -> 1 real published 2026 proxy date/price error, 99.93% cached", "pairs": [{"title": "2026 proxy date/price mix-up ($13.88 Jan 30, 2025 vs $10.08 Jan 31, 2025)", "claim": "The 2025 and 2026 proxy statements give incompatible closing prices for the same February 1, 2025 beneficial-ownership snapshot of Mr. Farley's Ford stock (the price used to compute his holdings-to-salary multiple): the 2025 proxy uses $10.08 (January 31, 2025) and reports over 30x salary, while the 2026 proxy uses $13.88 (January 30, 2025) and reports over 50x salary. A ~38% move between adjacent trading days is impossible, so at least one figure is wrong.", "file_a": "F-2025-03-28-DEF14A.txt", "line_a": 2148, "quote_a": "$10.08, on January 31, 2025", "url_a": "https://www.sec.gov/Archives/edgar/data/37996/000110465925029100/tm2416981-6_def14a.htm", "file_b": "F-2026-03-27-DEF14A.txt", "line_b": 4279, "quote_b": "$13.88, on January 30, 2025", "url_b": "https://www.sec.gov/Archives/edgar/data/37996/000155278126000164/e26003_f-def14a.htm", "idx_a": 11, "idx_b": 13, "bm25_sides": 0}]}, "celery": {"label": "Celery 5.7 (646 files · 1.76M tok)", "files": ["README.rst", "SECURITY.md", "docs/internals/protocol.rst", "docs/userguide/config.rst", "docs/userguide/debugging.rst", "docs/userguide/monitoring.rst", "requirements/default.txt", "setup.py", "celery/app/amqp.py", "celery/backends/couchdb.py", "celery/contrib/rdb.py", "celery/utils/nodenames.py", "celery/worker/heartbeat.py", "tests/..."], "total_tok": 1759854, "bm25_pct": 4.5, "bm25_summary": "128K BM25 saw 4.50% of chars -> 5 doc conflicts, 0/4 code-vs-docs bugs, 1/9 both-sides retrieved", "full_summary": "4M Full Context saw 100% -> 11 verified (10 real, 6 repro-confirmed, 6/6 fix-verified) across 4 cached passes", "pairs": [{"title": "The protocol reference documents the timelimit header as (soft, hard...", "claim": "The protocol reference documents the timelimit header as (soft, hard), while the task request documentation and the AMQP message code use (hard, soft).", "file_a": "docs/internals/protocol.rst", "line_a": 48, "quote_a": "'timelimit': (soft, hard),", "url_a": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/internals/protocol.rst#L48", "file_b": "celery/app/amqp.py", "line_b": 425, "quote_b": "'timelimit': [time_limit, soft_time_limit],", "url_b": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/app/amqp.py#L425", "idx_a": 2, "idx_b": 8, "bm25_sides": 0}, {"title": "The documented default CouchDB port is 8091, but the CouchDB backend...", "claim": "The documented default CouchDB port is 8091, but the CouchDB backend code defaults to 5984.", "file_a": "docs/userguide/configuration.rst", "line_a": 2908, "quote_a": "The port the CouchDB server is listening to. Defaults to ``8091``.", "url_a": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/configuration.rst#L2908", "file_b": "celery/backends/couchdb.py", "line_b": 32, "quote_b": "port = 5984", "url_b": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/backends/couchdb.py#L32", "idx_a": 3, "idx_b": 9, "bm25_sides": 0}, {"title": "The remote-debugging guide gives 6900 as the default base port, whil...", "claim": "The remote-debugging guide gives 6900 as the default base port, while the RDB implementation sets DEFAULT_PORT to 6899.", "file_a": "docs/userguide/debugging.rst", "line_a": 39, "quote_a": "available port, starting from the base port (6900 by default).", "url_a": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/debugging.rst#L39", "file_b": "celery/contrib/rdb.py", "line_b": 56, "quote_b": "DEFAULT_PORT = 6899", "url_b": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/contrib/rdb.py#L56", "idx_a": 4, "idx_b": 10, "bm25_sides": 0}, {"title": "The worker-heartbeat interval disagrees between docs and code: the m...", "claim": "The worker-heartbeat interval disagrees between docs and code: the monitoring guide says a heartbeat is sent every minute and a worker is offline after 2 minutes, but the Heart implementation defaults to one heartbeat every 2.0 seconds.", "file_a": "docs/userguide/monitoring.rst", "line_a": 830, "quote_a": "worker-heartbeat", "url_a": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/monitoring.rst#L830", "file_b": "celery/worker/heartbeat.py", "line_b": 28, "quote_b": "self.interval = float(interval or 2.0)", "url_b": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/worker/heartbeat.py#L28", "idx_a": 5, "idx_b": 12, "bm25_sides": 0}]}, "flask_wz": {"label": "Flask + Werkzeug (453 files · 875K tok)", "files": ["flask/docs/blueprints.rst", "flask/docs/config.rst", "flask/docs/patterns/subclassing.rst", "flask/docs/quickstart.rst", "flask/src/flask/wrappers.py", "flask/src/flask/sansio/app.py", "werkzeug/CHANGES.rst", "werkzeug/docs/http.rst", "werkzeug/docs/quickstart.rst", "werkzeug/src/werkzeug/wrappers/response.py", "werkzeug/src/werkzeug/middleware/proxy_fix.py", "werkzeug/src/werkzeug/middleware/shared_data.py", "werkzeug/src/werkzeug/routing/matcher.py", "werkzeug/src/werkzeug/security.py"], "total_tok": 875387, "bm25_pct": 14.6, "bm25_summary": "Single-repo or small-window packs split Flask docs from Werkzeug 3.2 code/changelog, hiding cross-repo breaks", "full_summary": "4M Full Context packed both repos whole (0 truncated) -> 16 verified (13 real, 3 cross-repo, 10 repro-confirmed)", "pairs": [{"title": "The 3.2 changelog says Response.set_data accepts an iterable or None...", "claim": "The 3.2 changelog says Response.set_data accepts an iterable or None, but the implementation only accepts str or bytes.", "file_a": "werkzeug/CHANGES.rst", "line_a": 285, "quote_a": "-   ``Response.set_data`` can be passed an iterable or ``None``, not only a", "url_a": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L285", "file_b": "werkzeug/src/werkzeug/wrappers/response.py", "line_b": 362, "quote_b": "def set_data(self, value: str | bytes) -> None:", "url_b": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/wrappers/response.py#L362", "idx_a": 6, "idx_b": 9, "bm25_sides": 0}, {"title": "The subclassing guide still imports ImmutableOrderedMultiDict and se...", "claim": "The subclassing guide still imports ImmutableOrderedMultiDict and sets parameter_storage_class, but Werkzeug 3.2 removed ImmutableOrderedMultiDict and deprecated parameter_storage_class, which is always ImmutableMultiDict now.", "file_a": "flask/docs/patterns/subclassing.rst", "line_a": 9, "quote_a": "from werkzeug.datastructures import ImmutableOrderedMultiDict", "url_a": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/patterns/subclassing.rst#L9", "file_b": "werkzeug/src/werkzeug/sansio/request.py", "line_b": 69, "quote_b": "parameter_storage_class: None = None", "url_b": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/sansio/request.py#L69", "idx_a": 2, "idx_b": 6, "bm25_sides": 0}, {"title": "The Blueprint docs say a blueprint's static files are merely shadowe...", "claim": "The Blueprint docs say a blueprint's static files are merely shadowed by the application's /static route when the blueprint has no url_prefix. But Werkzeug 3.2 now rejects identical rules, so registering such a blueprint raises DuplicateRuleError instead of exposing a shadowed route.", "file_a": "flask/docs/blueprints.rst", "line_a": 212, "quote_a": "However, if the blueprint does not have a ``url_prefix``, it is not", "url_a": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/blueprints.rst#L212", "file_b": "werkzeug/src/werkzeug/routing/matcher.py", "line_b": 57, "quote_b": "raise DuplicateRuleError(existing, rule)", "url_b": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/routing/matcher.py#L57", "idx_a": 0, "idx_b": 12, "bm25_sides": 0}, {"title": "The 3.2 changelog says ProxyFix no longer modifies SERVER_NAME or SE...", "claim": "The 3.2 changelog says ProxyFix no longer modifies SERVER_NAME or SERVER_PORT, but the class docstring still says X-Forwarded-Host sets both.", "file_a": "werkzeug/CHANGES.rst", "line_a": 268, "quote_a": "-   ``ProxyFix`` does not modify ``SERVER_NAME`` or ``SERVER_PORT``.", "url_a": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L268", "file_b": "werkzeug/src/werkzeug/middleware/proxy_fix.py", "line_b": 45, "quote_b": "-   ``X-Forwarded-Host`` sets ``HTTP_HOST``, ``SERVER_NAME``, and", "url_b": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/middleware/proxy_fix.py#L45", "idx_a": 6, "idx_b": 10, "bm25_sides": 0}]}}</script>
+<script id="harness-data" type="application/json">[{"title": "Werkzeug Response.set_data (TypeError)", "claim": "The 3.2 changelog says Response.set_data accepts an iterable or None, but the implementation only accepts str or bytes.", "repro_stdout": "LIVE_MODULE: werkzeug.wrappers.response.Response.set_data\nLIVE_CALL: None -> TypeError: object of type 'NoneType' has no len()\nLIVE_CALL: iter([b'a']) -> TypeError: object of type 'list_iterator' has no len()\nREPRO_CONFIRMED: live Response().set_data rejected documented input (None -> TypeError: object of type 'NoneType' has no len(); iter([b'a']) -> TypeError: object of type 'list_iterator' has no len())", "harness_status": "fix-verified", "target_file": "werkzeug/CHANGES.rst", "strategy": "align changelog claim with live str|bytes contract at werkzeug/CHANGES.rst:285", "diff": "--- a/werkzeug/CHANGES.rst\n+++ b/werkzeug/CHANGES.rst\n@@ -284,3 +284,3 @@\n     ``fallback_mimetype`` parameters are deprecated. :issue:`3291`\n--   ``Response.set_data`` can be passed an iterable or ``None``, not only a\n+-   ``Response.set_data`` accepts ``str`` or ``bytes`` values, matching the\n     string or bytes. ``Content-Length`` will be cleared for arbitrary iterables.\n", "ast_ok": true, "post_patch_repro": "repro-failed", "resolved": true}, {"title": "Werkzeug ProxyFix (Live WSGI)", "claim": "The 3.2 changelog says ProxyFix no longer modifies SERVER_NAME or SERVER_PORT, but the class docstring still says X-Forwarded-Host sets both.", "repro_stdout": "LIVE_WSGI: werkzeug.middleware.proxy_fix.ProxyFix with HTTP_X_FORWARDED_HOST='forwarded.example:8443'\nLIVE_ENVIRON_UNCHANGED: {k: seen_env.get(k) for k in unchanged}\nSTALE_DOCSTRING: werkzeug/src/werkzeug/middleware/proxy_fix.py:45 -> -   ``X-Forwarded-Host`` sets ``HTTP_HOST``, ``SERVER_NAME``, and\nREPRO_CONFIRMED: live ProxyFix left ['SERVER_NAME', 'SERVER_PORT'] unmodified despite docstring at werkzeug/src/werkzeug/middleware/proxy_fix.py:45", "harness_status": "fix-verified", "target_file": "werkzeug/src/werkzeug/middleware/proxy_fix.py", "strategy": "align middleware docstring with live WSGI behavior at werkzeug/src/werkzeug/middleware/proxy_fix.py:45", "diff": "--- a/werkzeug/src/werkzeug/middleware/proxy_fix.py\n+++ b/werkzeug/src/werkzeug/middleware/proxy_fix.py\n@@ -44,3 +44,3 @@\n     -   ``X-Forwarded-Proto`` sets ``wsgi.url_scheme``.\n-    -   ``X-Forwarded-Host`` sets ``HTTP_HOST``, ``SERVER_NAME``, and\n+    -   ``X-Forwarded-Host`` sets ``HTTP_HOST``.\n         ``SERVER_PORT``.\n", "ast_ok": true, "post_patch_repro": "repro-failed", "resolved": true}, {"title": "Flask ImmutableOrderedMultiDict (ImportError)", "claim": "The subclassing guide still imports ImmutableOrderedMultiDict and sets parameter_storage_class, but Werkzeug 3.2 removed ImmutableOrderedMultiDict and deprecated parameter_storage_class, which is always ImmutableMultiDict now.", "repro_stdout": "DOC_IMPORT: flask/docs/patterns/subclassing.rst:9 -> from werkzeug.datastructures import ImmutableOrderedMultiDict\nSCANNED_FILES: 12 in 'werkzeug.datastructures'; definitions=0\nLIVE_IMPORT_CHECK: ImportError: cannot import name 'ImmutableOrderedMultiDict' from 'werkzeug.datastructures'\nREPRO_CONFIRMED: ImmutableOrderedMultiDict imported in flask/docs/patterns/subclassing.rst:9 is absent from werkzeug.datastructures", "harness_status": "fix-verified", "target_file": "flask/docs/patterns/subclassing.rst", "strategy": "replace removed import ImmutableOrderedMultiDict -> ImmutableMultiDict at flask/docs/patterns/subclassing.rst:9", "diff": "--- a/flask/docs/patterns/subclassing.rst\n+++ b/flask/docs/patterns/subclassing.rst\n@@ -8,3 +8,3 @@\n     from flask import Flask, Request\n-    from werkzeug.datastructures import ImmutableOrderedMultiDict\n+    from werkzeug.datastructures import ImmutableMultiDict\n     class MyRequest(Request):\n", "ast_ok": true, "post_patch_repro": "repro-failed", "resolved": true}, {"title": "Celery timelimit Tuple Swap", "claim": "The protocol reference documents the timelimit header as (soft, hard), while the task request documentation and the AMQP message code use (hard, soft).", "repro_stdout": "CODE_AST_SEQ: celery/app/amqp.py:425 -> ['time_limit', 'soft_time_limit']\nDOC_TUPLE: docs/internals/protocol.rst:48 -> (soft, hard)\nREPRO_CONFIRMED: Python AST order ['time_limit', 'soft_time_limit'] reverses documented order (soft, hard)", "harness_status": "fix-verified", "target_file": "docs/internals/protocol.rst", "strategy": "align doc tuple order (soft, hard) -> (hard, soft) at docs/internals/protocol.rst:48", "diff": "--- a/docs/internals/protocol.rst\n+++ b/docs/internals/protocol.rst\n@@ -47,3 +47,3 @@\n         'retries': int retries,\n-        'timelimit': (soft, hard),\n+        'timelimit': (hard, soft),\n         'argsrepr': str repr(args),\n", "ast_ok": true, "post_patch_repro": "repro-failed", "resolved": true}, {"title": "Celery RDB Port (6900 vs 6899)", "claim": "The remote-debugging guide gives 6900 as the default base port, while the RDB implementation sets DEFAULT_PORT to 6899.", "repro_stdout": "CODE_AST: celery/contrib/rdb.py:56 -> DEFAULT_PORT = 6899 (values=[6899.0])\nDOC_LINE: docs/userguide/debugging.rst:39 -> available port, starting from the base port (6900 by default). (values=[6900.0])\nREPRO_CONFIRMED: Python AST numeric values [6899.0] at celery/contrib/rdb.py:56 conflict with [6900.0] at docs/userguide/debugging.rst:39", "harness_status": "fix-verified", "target_file": "docs/userguide/debugging.rst", "strategy": "sync doc numeric value at docs/userguide/debugging.rst:39 -> 6899", "diff": "--- a/docs/userguide/debugging.rst\n+++ b/docs/userguide/debugging.rst\n@@ -38,3 +38,3 @@\n so rather than using a fixed port the debugger will search for an\n-available port, starting from the base port (6900 by default).\n+available port, starting from the base port (6899 by default).\n The base port can be changed using the environment variable\n", "ast_ok": true, "post_patch_repro": "repro-failed", "resolved": true}, {"title": "Requests OSError vs SSLError", "claim": "Advanced usage says a wrong certificate path raises SSLError, but HTTPAdapter.cert_verify raises OSError for a missing certificate file, and a test expects IOError.", "repro_stdout": "REPRO_CONFIRMED: src/requests/adapters.py:356 raises OSError, which is not a subclass of documented SSLError", "harness_status": "fix-verified", "target_file": "docs/user/advanced.rst", "strategy": "sync doc exception SSLError -> OSError at docs/user/advanced.rst:269", "diff": "--- a/docs/user/advanced.rst\n+++ b/docs/user/advanced.rst\n@@ -268,3 +268,3 @@\n \n-If you specify a wrong path or an invalid cert, you'll get a SSLError::\n+If you specify a wrong path or an invalid cert, you'll get a OSError::\n \n", "ast_ok": true, "post_patch_repro": "repro-failed", "resolved": true}, {"title": "Requests urllib3 minor >= 21 -> 26", "claim": "Runtime compatibility checking only requires urllib3 1.21 or newer, while package metadata declares urllib3>=1.26,<3.", "repro_stdout": "REPRO_CONFIRMED: Python AST numeric values [21.0] at src/requests/__init__.py:78 conflict with [1.26, 3.0] at pyproject.toml:21", "harness_status": "fix-verified", "target_file": "src/requests/__init__.py", "strategy": "sync runtime minor check 21 -> 26 at src/requests/__init__.py:78", "diff": "--- a/src/requests/__init__.py\n+++ b/src/requests/__init__.py\n@@ -77,3 +77,3 @@\n     if major == 1:\n-        assert minor >= 21\n+        assert minor >= 26\n \n", "ast_ok": true, "post_patch_repro": "repro-failed", "resolved": true}]</script>
+<script id="viz-data" type="application/json">{"scale_points": [{"label": "Intel SEC 128K BM25 (~58K/pass)", "domain": "sec_edgar", "arm": "bm25_small", "prompt_tokens": 57690, "cached_tokens": 57600, "cache_hit_pct": 99.84, "verified": 0, "real": 0, "rejected": 0, "cost_usd_list": 0.023741, "source_file": "evidence/sec_intc_public.json", "note": "4.11% chars -> 0 verified / 0 rejected (0/5 full-context pairs retrieved)"}, {"label": "Apple SEC 128K BM25 (~65K/pass)", "domain": "sec_edgar", "arm": "bm25_small", "prompt_tokens": 65412, "cached_tokens": 65408, "cache_hit_pct": 99.99, "verified": 3, "real": 1, "rejected": 0, "cost_usd_list": 0.025244, "source_file": "evidence/sec_aapl_bm25_attempt.json", "note": "10.37% chars across 10 filings -> 3 verified (1 real, 2 disclosed); shows small-archive regime where BM25 still hits before collapsing to 0/0 at 1.57M-1.75M"}, {"label": "Ford SEC 128K BM25 (~66K/pass)", "domain": "sec_edgar", "arm": "bm25_small", "prompt_tokens": 65586, "cached_tokens": 65536, "cache_hit_pct": 99.92, "verified": 0, "real": 0, "rejected": 0, "cost_usd_list": 0.031188, "source_file": "evidence/sec_ford_public.json", "note": "3.87% chars -> 0 verified / 0 rejected (0/1 full-context pair retrieved)"}, {"label": "VULTUR D64 BM25 (~66K)", "domain": "science", "arm": "bm25_small", "prompt_tokens": 65814, "cached_tokens": 0, "cache_hit_pct": 0.0, "verified": 4, "real": 3, "rejected": 1, "cost_usd_list": 0.0113, "source_file": "evidence/frozen_rescore_public.json", "note": "Domain-seeded queries (2.7% chars); 3/9 frozen recall matches single full pass"}, {"label": "Celery 128K BM25 (~80K/pass)", "domain": "coding_oss", "arm": "bm25_small", "prompt_tokens": 79800, "cached_tokens": 79744, "cache_hit_pct": 99.93, "verified": 5, "real": 5, "rejected": 1, "cost_usd_list": 0.02642, "source_file": "evidence/celery_bm25_ablation.json", "note": "4.50% chars -> 5 real doc conflicts, 0/4 code-vs-docs bugs, 1/9 both-sides retrieved"}, {"label": "Benchmark v2 128K BM25 (~81K)", "domain": "synthetic_nonleaky", "arm": "bm25_small", "prompt_tokens": 80847, "cached_tokens": 0, "cache_hit_pct": 0.0, "verified": 2, "real": 2, "rejected": 0, "cost_usd_list": 0.0138, "source_file": "evidence/benchmark_v2.json", "note": "Generic queries: 2/20 recall, 0/10 alias pairs (both runs)"}, {"label": "VULTUR D128 BM25 (~131K)", "domain": "science", "arm": "bm25_small", "prompt_tokens": 131284, "cached_tokens": 0, "cache_hit_pct": 0.0, "verified": 4, "real": 2, "rejected": 2, "cost_usd_list": 0.0245, "source_file": "evidence/frozen_rescore_public.json", "note": "Domain-seeded queries (5.5% chars); 2/9 frozen recall"}, {"label": "psf/requests Full + --agent (192K, 83 files)", "domain": "coding_oss", "arm": "full_context", "prompt_tokens": 191761, "cached_tokens": 191744, "cache_hit_pct": 99.99, "verified": 11, "real": 10, "rejected": 2, "cost_usd_list": 0.062851, "source_file": "evidence/requests_public.json", "note": "0 truncated; multi-turn --agent R1 99.06% cached ($0.0140); 3 repro-confirmed, 3/3 fix-verified"}, {"label": "Product Folder Full Context (258K, 79 files)", "domain": "product_docs", "arm": "full_context", "prompt_tokens": 258473, "cached_tokens": 0, "cache_hit_pct": 0.0, "verified": 4, "real": 2, "rejected": 0, "cost_usd_list": 0.035, "source_file": "evidence/second_corpus_public.json", "note": "Ordinary product folder: 2 real, 2 disclosed, 0 false"}, {"label": "Flask + Werkzeug Cross-Repo (875K, 453 files)", "domain": "coding_oss", "arm": "full_context", "prompt_tokens": 875387, "cached_tokens": 875264, "cache_hit_pct": 99.99, "verified": 16, "real": 13, "rejected": 1, "cost_usd_list": 0.112279, "source_file": "evidence/agent_multiturn_cache_ab.json", "note": "0 truncated; multi-turn --agent 99.84% cached (5.89x cheaper); 10 repro-confirmed, 7 fix-verified"}, {"label": "Benchmark v2 Full Context (1.38M)", "domain": "synthetic_nonleaky", "arm": "full_context", "prompt_tokens": 1380384, "cached_tokens": 0, "cache_hit_pct": 0.0, "verified": 12, "real": 12, "rejected": 6, "cost_usd_list": 0.0178, "source_file": "evidence/benchmark_v2.json", "note": "369 files (329 distractors): 8/20 & 12/20 (13/20 union; alias 6/10)"}, {"label": "Intel SEC Full Context (1.57M, 14 filings)", "domain": "sec_edgar", "arm": "full_context", "prompt_tokens": 1573685, "cached_tokens": 1573632, "cache_hit_pct": 100.0, "verified": 5, "real": 4, "rejected": 2, "cost_usd_list": 0.205783, "source_file": "evidence/sec_intc_agent_v2_public.json", "note": "0 truncated; Pass 2 99.997% cached; --agent R2 99.90% cached (Board Chair verified)"}, {"label": "Ford SEC Full Context (1.75M, 14 filings)", "domain": "sec_edgar", "arm": "full_context", "prompt_tokens": 1749852, "cached_tokens": 1749760, "cache_hit_pct": 99.99, "verified": 1, "real": 1, "rejected": 6, "cost_usd_list": 0.312199, "source_file": "evidence/sec_ford_public.json", "note": "0 truncated; Pass 2 99.995% cached; --agent R1 99.93% cached (2026 proxy date error)"}, {"label": "Celery Full Context (1.76M, 646 files)", "domain": "coding_oss", "arm": "full_context", "prompt_tokens": 1759854, "cached_tokens": 1759744, "cache_hit_pct": 99.99, "verified": 11, "real": 10, "rejected": 5, "cost_usd_list": 0.269639, "source_file": "evidence/celery_passes4_public.json", "note": "--passes 4: 99.99% cached P2-P4; 3->7->8->11 verified (10 real); 6 repro-confirmed, 6/6 fix-verified"}, {"label": "Planted v1 Explicit (2.35M)", "domain": "synthetic_v1", "arm": "full_context", "prompt_tokens": 2351671, "cached_tokens": 0, "cache_hit_pct": 0.0, "verified": 20, "real": 20, "rejected": 0, "cost_usd_list": 0.238133, "source_file": "evidence/benchmark/3m/score.json", "note": "20/20 verified recall across early/middle/late depths"}, {"label": "Planted v1 Indirect (2.98M)", "domain": "synthetic_v1", "arm": "full_context", "prompt_tokens": 2977537, "cached_tokens": 0, "cache_hit_pct": 0.0, "verified": 15, "real": 19, "rejected": 4, "cost_usd_list": 0.300427, "source_file": "evidence/benchmark/3m-hard/score.json", "note": "19/20 raw recall (15/20 verified; 4/5 misses caused by v1 CSV-on-MD verifier bug, disclosed)"}, {"label": "Flagship VULTUR Final Pack (3.69M, 366 files)", "domain": "science", "arm": "full_context", "prompt_tokens": 3686068, "cached_tokens": 0, "cache_hit_pct": 0.0, "verified": 5, "real": 5, "rejected": 1, "cost_usd_list": 0.378528, "source_file": "evidence/big_usage.json", "note": "92% of 4M window (161K tokens above subq-bench's 3.52M cap); 9/9 frozen 4-pass union; --replay 9/4/0"}], "cache_bars": [{"label": "Old user-tail append (Flask+Wz)", "pct": 0.0, "cost": 0.096903, "tok": 876243, "cached": 0, "kind": "bad", "note": "Appending follow-up questions to messages[1] broke Savant's prefix cache completely."}, {"label": "Multi-turn chat (Flask+Wz A/B)", "pct": 99.84, "cost": 0.016455, "tok": 876670, "cached": 875264, "kind": "ok", "note": "Keeping msgs[0..1] byte-identical cut cost 5.89x (+4 new verified, 0 rej)."}, {"label": "Multi-turn chat (Ford SEC 1.75M)", "pct": 99.93, "cost": 0.0289, "tok": 1751190, "cached": 1749888, "kind": "ok", "note": "Recovered verified 2026 DEF 14A date/price error at $0.0289 marginal list cost."}, {"label": "Multi-turn chat (Intel SEC 1.57M)", "pct": 99.9, "cost": 0.0198, "tok": 1575876, "cached": 1574272, "kind": "ok", "note": "Recovered verified 3-proxy Board Chair contradiction at $0.0198 marginal list cost."}, {"label": "Multi-turn chat (psf/requests)", "pct": 99.06, "cost": 0.014, "tok": 193556, "cached": 191744, "kind": "ok", "note": "99.99% of corpus prefix cached; +4 new verified, 0 rejected, 11 autopsy-kb notes."}], "cel_curve": [{"pass": 1, "prompt_tokens": 1759854, "cached_tokens": 0, "completion_tokens": 7163, "marginal_cost_usd_list": 0.179567, "cumulative_cost_usd_list": 0.179567, "pass_verified": 3, "new_unique_verified": 3, "cumulative_unique_verified": 3, "new_real": 3, "cumulative_real": 3}, {"pass": 2, "prompt_tokens": 1759854, "cached_tokens": 1759744, "completion_tokens": 22301, "marginal_cost_usd_list": 0.028759, "cumulative_cost_usd_list": 0.208326, "pass_verified": 5, "new_unique_verified": 4, "cumulative_unique_verified": 7, "new_real": 3, "cumulative_real": 6}, {"pass": 3, "prompt_tokens": 1759854, "cached_tokens": 1759744, "completion_tokens": 35450, "marginal_cost_usd_list": 0.035333, "cumulative_cost_usd_list": 0.243659, "pass_verified": 6, "new_unique_verified": 1, "cumulative_unique_verified": 8, "new_real": 1, "cumulative_real": 7}, {"pass": 4, "prompt_tokens": 1759854, "cached_tokens": 1759744, "completion_tokens": 16742, "marginal_cost_usd_list": 0.025979, "cumulative_cost_usd_list": 0.269638, "pass_verified": 6, "new_unique_verified": 3, "cumulative_unique_verified": 11, "new_real": 3, "cumulative_real": 10}]}</script>
+<script>
+(function () {
+  function escH(s) {
+    return String(s == null ? '' : s)
+      .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  // --- Playground 1: Context-Window Lens ---
+  var lensEl = document.getElementById('lens-data');
+  if (lensEl) {
+    var LENS = JSON.parse(lensEl.textContent);
+    var lKeys = Object.keys(LENS);
+    var curKey = lKeys[0];
+    var curStop = 1; // start at 128K BM25 so user drags up to 4M!
+    var curPair = 0;
+    var stops = [
+      {name: '64K Snippet Window', frac: 0.025, full: false},
+      {name: '128K BM25 Keyword Search', frac: 0.045, full: false},
+      {name: '512K Partial Pack', frac: 0.35, full: false},
+      {name: '4M Savant Full Context (0 truncated)', frac: 1.0, full: true}
+    ];
+    var corpRow = document.getElementById('lens-corpora');
+    var slider = document.getElementById('lens-slider');
+    var readout = document.getElementById('lens-readout');
+    var statusBar = document.getElementById('lens-status');
+    var svgBox = document.getElementById('lens-svg-box');
+    var pairCard = document.getElementById('lens-pair-card');
+
+    lKeys.forEach(function (k, i) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'pill-btn';
+      b.textContent = LENS[k].label;
+      b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        curKey = k; curPair = 0;
+        corpRow.querySelectorAll('.pill-btn').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+        b.setAttribute('aria-pressed', 'true');
+        renderLens();
+      });
+      corpRow.appendChild(b);
+    });
+
+    slider.addEventListener('input', function () {
+      curStop = parseInt(slider.value, 10) || 0;
+      renderLens();
+    });
+
+    function renderLens() {
+      var c = LENS[curKey];
+      var st = stops[curStop];
+      var files = c.files;
+      var n = files.length;
+      readout.textContent = st.name;
+
+      // Determine which file blocks are visible under current window stop
+      var visCount = st.full ? n : Math.max(1, Math.round(n * Math.max(st.frac, (curStop === 1 ? c.bm25_pct / 100 : st.frac))));
+      var visibleSet = {};
+      if (st.full) {
+        for (var i = 0; i < n; i++) visibleSet[i] = true;
+      } else if (curStop === 2) {
+        for (var i = 0; i < Math.ceil(n * 0.45); i++) visibleSet[i] = true;
+      } else {
+        // Sparse BM25 chunks scattered, missing both sides of the real cross-file contradictions
+        visibleSet[Math.floor(n * 0.28)] = true;
+        if (curStop === 1) visibleSet[Math.floor(n * 0.55)] = true;
+      }
+
+      var pairs = c.pairs || [];
+      var activeCount = 0;
+      pairs.forEach(function (p) {
+        if (visibleSet[p.idx_a] && visibleSet[p.idx_b]) activeCount += 1;
+      });
+
+      var badgeCls = st.full ? 'hit' : 'miss';
+      var badgeTxt = st.full
+        ? ('BOTH SIDES IN VIEW: ' + activeCount + '/' + pairs.length + ' PAIRS')
+        : ('BLIND SPOT: ' + activeCount + '/' + pairs.length + ' PAIRS IN VIEW');
+      var summaryTxt = st.full ? c.full_summary : (curStop <= 1 ? c.bm25_summary : 'Partial window cuts off late files: cross-year and cross-module arcs break.');
+      statusBar.innerHTML = '<span class="lens-badge ' + badgeCls + '">' + escH(badgeTxt) + '</span><span>' + escH(summaryTxt) + '</span>';
+
+      // Render interactive SVG file map + curved arcs
+      var W = 840, H = 195, pad = 18;
+      var bw = (W - pad * 2) / n;
+      var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Context window file map" style="display:block;max-width:840px">';
+      svg += '<text x="' + pad + '" y="18" font-size="12" font-family="ui-monospace,monospace" fill="#5c5546">Packed corpus map (' + n + ' files/groups, ' + c.total_tok.toLocaleString() + ' Savant tokens): click any arc to inspect both sides</text>';
+
+      // Draw arcs first
+      pairs.forEach(function (p, pi) {
+        var xa = pad + (p.idx_a + 0.5) * bw;
+        var xb = pad + (p.idx_b + 0.5) * bw;
+        var xm = (xa + xb) / 2;
+        var span = Math.abs(xb - xa);
+        var ym = Math.max(26, 118 - Math.min(82, span * 0.22) - (pi % 3) * 14);
+        var connected = visibleSet[p.idx_a] && visibleSet[p.idx_b];
+        var isSel = pi === curPair;
+        var stroke = connected ? (isSel ? '#b33a1f' : '#2e5d3a') : '#c9bc9c';
+        var dash = connected ? '' : ' stroke-dasharray="5,5"';
+        var sw = isSel ? 3.5 : 2;
+        svg += '<path d="M ' + xa.toFixed(1) + ' 124 Q ' + xm.toFixed(1) + ' ' + ym.toFixed(1) + ' ' + xb.toFixed(1) + ' 124" ' +
+          'fill="none" stroke="' + stroke + '" stroke-width="' + sw + '"' + dash + ' data-pair="' + pi + '" style="cursor:pointer"/>';
+        // Invisible fat hit target
+        svg += '<path d="M ' + xa.toFixed(1) + ' 124 Q ' + xm.toFixed(1) + ' ' + ym.toFixed(1) + ' ' + xb.toFixed(1) + ' 124" ' +
+          'fill="none" stroke="transparent" stroke-width="14" data-pair="' + pi + '" style="cursor:pointer"/>';
+      });
+
+      // Draw file blocks
+      for (var i = 0; i < n; i++) {
+        var x = pad + i * bw + 2;
+        var w = Math.max(8, bw - 4);
+        var vis = !!visibleSet[i];
+        var fill = vis ? (st.full ? '#efe4c8' : '#e6cf9f') : '#dcd3be';
+        var stroke = vis ? '#1a1710' : '#b7ab90';
+        var op = vis ? '1' : '0.45';
+        svg += '<rect x="' + x.toFixed(1) + '" y="124" width="' + w.toFixed(1) + '" height="40" fill="' + fill + '" stroke="' + stroke + '" stroke-width="1.2" opacity="' + op + '"/>';
+        var shortName = files[i].replace(/^(INTC|F)-/, '').replace(/\.txt$/, '').slice(0, 9);
+        svg += '<text x="' + (x + w/2).toFixed(1) + '" y="179" text-anchor="middle" font-size="9.5" font-family="ui-monospace,monospace" fill="' + (vis ? '#1a1710' : '#8a8272') + '">' + escH(shortName) + '</text>';
+      }
+
+      // Highlight selected pair pins
+      if (pairs[curPair]) {
+        var sp = pairs[curPair];
+        var xa = pad + (sp.idx_a + 0.5) * bw;
+        var xb = pad + (sp.idx_b + 0.5) * bw;
+        svg += '<circle cx="' + xa.toFixed(1) + '" cy="134" r="6" fill="#b33a1f" stroke="#f4ecd9" stroke-width="1.5"/>';
+        svg += '<text x="' + xa.toFixed(1) + '" y="156" text-anchor="middle" font-size="10" font-weight="700" font-family="ui-monospace,monospace" fill="#b33a1f">A</text>';
+        svg += '<circle cx="' + xb.toFixed(1) + '" cy="134" r="6" fill="#2e5d3a" stroke="#f4ecd9" stroke-width="1.5"/>';
+        svg += '<text x="' + xb.toFixed(1) + '" y="156" text-anchor="middle" font-size="10" font-weight="700" font-family="ui-monospace,monospace" fill="#2e5d3a">B</text>';
+      }
+      svg += '</svg>';
+      svgBox.innerHTML = svg;
+
+      svgBox.querySelectorAll('[data-pair]').forEach(function (el) {
+        el.addEventListener('click', function () {
+          curPair = parseInt(el.getAttribute('data-pair'), 10) || 0;
+          renderLens();
+        });
+      });
+
+      // Render selected pair details
+      if (pairs[curPair]) {
+        var p = pairs[curPair];
+        var linkA = p.url_a ? '<a href="' + escH(p.url_a) + '">' + escH(p.file_a + ':' + p.line_a) + '</a>' : escH(p.file_a + ':' + p.line_a);
+        var linkB = p.url_b ? '<a href="' + escH(p.url_b) + '">' + escH(p.file_b + ':' + p.line_b) + '</a>' : escH(p.file_b + ':' + p.line_b);
+        var pairBtns = pairs.length > 1 ? '<div class="pill-row" style="margin:0 0 10px">' + pairs.map(function (pp, idx) {
+          return '<button type="button" class="pill-btn" data-psel="' + idx + '" aria-pressed="' + (idx === curPair ? 'true' : 'false') + '">Pair ' + (idx + 1) + '</button>';
+        }).join('') + '</div>' : '';
+        pairCard.innerHTML = pairBtns + '<h4>' + escH(p.claim) + '</h4>' +
+          '<div class="lens-pair-grid">' +
+            '<div class="lens-side"><p class="cite-side">Side A (vermillion pin)</p><p class="cite-path">' + linkA + '</p><blockquote>&ldquo;' + escH(p.quote_a) + '&rdquo;</blockquote></div>' +
+            '<div class="lens-side side-b"><p class="cite-side">Side B (green pin)</p><p class="cite-path">' + linkB + '</p><blockquote>&ldquo;' + escH(p.quote_b) + '&rdquo;</blockquote></div>' +
+          '</div>';
+        pairCard.querySelectorAll('[data-psel]').forEach(function (btn) {
+          btn.addEventListener('click', function () {
+            curPair = parseInt(btn.getAttribute('data-psel'), 10) || 0;
+            renderLens();
+          });
+        });
+      }
+    }
+    renderLens();
+  }
+
+  // --- Playground 2: Live Sandbox Repro & --harness Patch Switcher ---
+  var hEl = document.getElementById('harness-data');
+  if (hEl) {
+    var HCASES = JSON.parse(hEl.textContent);
+    var hIdx = 0;
+    var hMode = 'bug'; // 'bug' | 'fix'
+    var hTabs = document.getElementById('harness-tabs');
+    var hStage = document.getElementById('harness-stage');
+
+    HCASES.forEach(function (c, i) {
+      var b = document.createElement('button');
+      b.type = 'button'; b.className = 'pill-btn';
+      b.textContent = c.title;
+      b.setAttribute('aria-pressed', i === 0 ? 'true' : 'false');
+      b.addEventListener('click', function () {
+        hIdx = i; hMode = 'bug';
+        hTabs.querySelectorAll('.pill-btn').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+        b.setAttribute('aria-pressed', 'true');
+        renderHarness();
+      });
+      hTabs.appendChild(b);
+    });
+
+    function formatDiff(diffStr) {
+      return diffStr.split('\n').map(function (ln) {
+        if (ln.startsWith('---') || ln.startsWith('+++') || ln.startsWith('@@')) return '<span class="diff-hdr">' + escH(ln) + '</span>';
+        if (ln.startsWith('-')) return '<span class="diff-del">' + escH(ln) + '</span>';
+        if (ln.startsWith('+')) return '<span class="diff-add">' + escH(ln) + '</span>';
+        return '<span>' + escH(ln) + '</span>';
+      }).join('\n');
+    }
+
+    function renderHarness() {
+      var c = HCASES[hIdx];
+      if (!c) return;
+      var stampTxt = hMode === 'bug' ? 'REPRO-CONFIRMED' : 'FIX-VERIFIED';
+      var stampCls = hMode === 'bug' ? 'bad' : 'ok';
+      var body = '';
+      if (hMode === 'bug') {
+        body = '<p style="margin:6px 0"><strong>Isolated Python sandbox output (before patch):</strong></p>' +
+          '<div class="diff-view">' + escH(c.repro_stdout) + '</div>' +
+          '<div class="gate-strip"><span class="gate-chip warn">Bug live in pinned checkout</span>' +
+          '<span class="gate-chip">Zero network &middot; Read-only corpus</span></div>';
+      } else {
+        body = '<p style="margin:6px 0"><strong>Minimal unified diff applied inside isolated temp copy (<code>' + escH(c.target_file) + '</code>):</strong> ' + escH(c.strategy) + '</p>' +
+          '<div class="diff-view">' + formatDiff(c.diff) + '</div>' +
+          '<div class="gate-strip">' +
+            '<span class="gate-chip">Python AST: ' + (c.ast_ok ? 'VALID' : 'FAIL') + '</span>' +
+            '<span class="gate-chip">Post-patch repro: ' + escH(c.post_patch_repro || 'flipped off') + '</span>' +
+            '<span class="gate-chip">Stale claim resolved: ' + (c.resolved ? 'YES' : 'NO') + '</span>' +
+            '<span class="gate-chip">Source repo mutated: FALSE</span>' +
+          '</div>';
+      }
+      hStage.innerHTML =
+        '<div class="stamp ' + stampCls + '" aria-hidden="true">' + stampTxt + '</div>' +
+        '<h3 style="margin:0 130px 6px 0;font-family:Georgia,serif;font-size:19px">' + escH(c.title) + '</h3>' +
+        '<p style="margin:0 0 10px;font-size:14.5px">' + escH(c.claim) + '</p>' +
+        '<div class="harness-controls">' +
+          '<button type="button" class="harness-btn bug-mode" data-hmode="bug" aria-pressed="' + (hMode === 'bug' ? 'true' : 'false') + '">1. Run Sandbox Repro (Bug Live)</button>' +
+          '<button type="button" class="harness-btn fix-mode" data-hmode="fix" aria-pressed="' + (hMode === 'fix' ? 'true' : 'false') + '">2. Apply --harness Patch (Temp Copy)</button>' +
+        '</div>' + body;
+
+      hStage.querySelectorAll('[data-hmode]').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          hMode = btn.getAttribute('data-hmode');
+          renderHarness();
+        });
+      });
+    }
+    renderHarness();
+  }
+
+  // --- Playground 3: Interactive Scale / Caching / 4-Pass SVG Explorer ---
+  var vEl = document.getElementById('viz-data');
+  if (vEl) {
+    var VIZ = JSON.parse(vEl.textContent);
+    var curTab = 'scale';
+    var selIdx = (VIZ.scale_points || []).length - 1;
+    var vTabs = document.getElementById('viz-tabs');
+    var vCanvas = document.getElementById('viz-canvas');
+    var vInspect = document.getElementById('viz-inspect');
+
+    vTabs.querySelectorAll('[data-viz]').forEach(function (b) {
+      b.addEventListener('click', function () {
+        curTab = b.getAttribute('data-viz');
+        selIdx = curTab === 'scale' ? Math.max(0, (VIZ.scale_points || []).length - 1)
+               : curTab === 'cache' ? 1
+               : Math.max(0, (VIZ.cel_curve || []).length - 1);
+        vTabs.querySelectorAll('[data-viz]').forEach(function (x) { x.setAttribute('aria-pressed', 'false'); });
+        b.setAttribute('aria-pressed', 'true');
+        renderViz();
+      });
+    });
+
+    function renderViz() {
+      if (curTab === 'scale') {
+        var pts = VIZ.scale_points || [];
+        var W = 840, H = 260, L = 58, R = 24, T = 26, B = 42;
+        var pw = W - L - R, ph = H - T - B;
+        var maxX = 4000000, maxY = 22;
+        function sx(t) { return L + (t / maxX) * pw; }
+        function sy(v) { return T + ph - (Math.min(v, maxY) / maxY) * ph; }
+        var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Scale curve scatter plot" style="display:block;max-width:840px">';
+        // Grid + axes
+        [0, 5, 10, 15, 20].forEach(function (yv) {
+          var y = sy(yv);
+          svg += '<line x1="' + L + '" y1="' + y.toFixed(1) + '" x2="' + (W-R) + '" y2="' + y.toFixed(1) + '" stroke="#dcd3be" stroke-width="1"/>';
+          svg += '<text x="' + (L-8) + '" y="' + (y+4).toFixed(1) + '" text-anchor="end" font-size="11" font-family="ui-monospace,monospace" fill="#5c5546">' + yv + '</text>';
+        });
+        [0, 1000000, 2000000, 3000000, 4000000].forEach(function (xv) {
+          var x = sx(xv);
+          svg += '<line x1="' + x.toFixed(1) + '" y1="' + T + '" x2="' + x.toFixed(1) + '" y2="' + (H-B) + '" stroke="#e8dec6" stroke-width="1"/>';
+          svg += '<text x="' + x.toFixed(1) + '" y="' + (H-20) + '" text-anchor="middle" font-size="11" font-family="ui-monospace,monospace" fill="#5c5546">' + (xv === 0 ? '0' : (xv/1e6) + 'M') + '</text>';
+        });
+        // 128K vertical guide + 3.69M guide
+        var x128 = sx(128000);
+        svg += '<line x1="' + x128.toFixed(1) + '" y1="' + T + '" x2="' + x128.toFixed(1) + '" y2="' + (H-B) + '" stroke="#5c5546" stroke-dasharray="4,3" stroke-width="1.2"/>';
+        svg += '<text x="' + (x128+4).toFixed(1) + '" y="' + (T+11) + '" font-size="10.5" font-family="ui-monospace,monospace" fill="#5c5546">128K BM25 zone</text>';
+        svg += '<text x="' + (W/2) + '" y="' + (H-4) + '" text-anchor="middle" font-size="11.5" font-family="ui-monospace,monospace" fill="#1a1710">Billed Savant prompt tokens (4M window)</text>';
+        svg += '<text x="14" y="' + (T + ph/2) + '" text-anchor="middle" font-size="11" font-family="ui-monospace,monospace" fill="#1a1710" transform="rotate(-90 14 ' + (T+ph/2) + ')">Verified findings</text>';
+        // Legend
+        svg += '<circle cx="' + (W-245) + '" cy="13" r="5" fill="#b33a1f"/><text x="' + (W-235) + '" y="17" font-size="11" font-family="ui-monospace,monospace" fill="#1a1710">Full context</text>';
+        svg += '<rect x="' + (W-135) + '" y="8" width="10" height="10" fill="#1a1710"/><text x="' + (W-120) + '" y="17" font-size="11" font-family="ui-monospace,monospace" fill="#1a1710">128K BM25</text>';
+
+        pts.forEach(function (p, i) {
+          var cx = sx(p.prompt_tokens), cy = sy(p.verified);
+          var isSel = i === selIdx;
+          if (p.arm === 'full_context') {
+            svg += '<circle cx="' + cx.toFixed(1) + '" cy="' + cy.toFixed(1) + '" r="' + (isSel ? 9 : 6.5) + '" fill="#b33a1f" stroke="' + (isSel ? '#1a1710' : '#f4ecd9') + '" stroke-width="' + (isSel ? 2.5 : 1.5) + '" data-vi="' + i + '" style="cursor:pointer"/>';
+          } else {
+            var sz = isSel ? 13 : 9;
+            svg += '<rect x="' + (cx - sz/2).toFixed(1) + '" y="' + (cy - sz/2).toFixed(1) + '" width="' + sz + '" height="' + sz + '" fill="#1a1710" stroke="' + (isSel ? '#b33a1f' : '#f4ecd9') + '" stroke-width="' + (isSel ? 2.5 : 1.5) + '" data-vi="' + i + '" style="cursor:pointer"/>';
+          }
+        });
+        svg += '</svg>';
+        vCanvas.innerHTML = svg;
+        var p = pts[selIdx] || pts[0];
+        if (p) {
+          vInspect.innerHTML = '<h4>' + escH(p.label) + '</h4>' +
+            '<p class="viz-inspect-meta">Arm: ' + escH(p.arm) + ' &middot; Prompt: ' + p.prompt_tokens.toLocaleString() + ' tok &middot; Cache: ' + p.cache_hit_pct.toFixed(1) + '% &middot; Verified: ' + p.verified + ' (' + p.real + ' real) &middot; List cost: $' + p.cost_usd_list.toFixed(4) + ' &middot; ' + escH(p.source_file) + '</p>' +
+            '<p style="margin:0">' + escH(p.note) + '</p>';
+        }
+      } else if (curTab === 'cache') {
+        var bars = VIZ.cache_bars || [];
+        var W = 840, rowH = 40, H = bars.length * rowH + 34;
+        var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Prompt caching A/B chart" style="display:block;max-width:840px">';
+        svg += '<text x="0" y="16" font-size="12" font-family="ui-monospace,monospace" fill="#5c5546">Click any bar to inspect tokens &amp; cost (0% tail-append vs 99.06–99.93% multi-turn chat)</text>';
+        bars.forEach(function (b, i) {
+          var y = 28 + i * rowH;
+          var bw = Math.max(4, (b.pct / 100) * 340);
+          var fill = b.kind === 'ok' ? '#2e5d3a' : '#8a3324';
+          var isSel = i === selIdx;
+          svg += '<rect x="0" y="' + (y-6) + '" width="' + W + '" height="34" fill="' + (isSel ? '#efe4c8' : 'transparent') + '" data-vi="' + i + '" style="cursor:pointer"/>';
+          svg += '<text x="6" y="' + (y+15) + '" font-size="12.5" font-family="ui-monospace,monospace" fill="#1a1710" data-vi="' + i + '" style="cursor:pointer">' + escH(b.label) + '</text>';
+          svg += '<rect x="295" y="' + y + '" width="' + bw.toFixed(1) + '" height="20" fill="' + fill + '" data-vi="' + i + '" style="cursor:pointer"/>';
+          svg += '<text x="' + (304 + bw).toFixed(1) + '" y="' + (y+15) + '" font-size="12.5" font-weight="700" font-family="ui-monospace,monospace" fill="' + fill + '" data-vi="' + i + '" style="cursor:pointer">' + b.pct.toFixed(2) + '% · $' + b.cost.toFixed(4) + '/rd</text>';
+        });
+        svg += '</svg>';
+        vCanvas.innerHTML = svg;
+        var b = bars[selIdx] || bars[0];
+        if (b) {
+          vInspect.innerHTML = '<h4>' + escH(b.label) + '</h4>' +
+            '<p class="viz-inspect-meta">Prompt: ' + b.tok.toLocaleString() + ' tok &middot; Cached: ' + b.cached.toLocaleString() + ' tok (' + b.pct.toFixed(2) + '%) &middot; Marginal list cost: $' + b.cost.toFixed(4) + '</p>' +
+            '<p style="margin:0">' + escH(b.note) + '</p>';
+        }
+      } else {
+        var curve = VIZ.cel_curve || [];
+        var W = 840, H = 220, L = 60, R = 40, T = 26, B = 42;
+        var pw = W - L - R, ph = H - T - B;
+        var svg = '<svg viewBox="0 0 ' + W + ' ' + H + '" width="100%" role="img" aria-label="Celery 4-pass accumulation chart" style="display:block;max-width:840px">';
+        [0, 4, 8, 12].forEach(function (yv) {
+          var y = T + ph - (yv / 12) * ph;
+          svg += '<line x1="' + L + '" y1="' + y.toFixed(1) + '" x2="' + (W-R) + '" y2="' + y.toFixed(1) + '" stroke="#dcd3be" stroke-width="1"/>';
+          svg += '<text x="' + (L-10) + '" y="' + (y+4).toFixed(1) + '" text-anchor="end" font-size="11" font-family="ui-monospace,monospace" fill="#5c5546">' + yv + '</text>';
+        });
+        var poly = [];
+        curve.forEach(function (c, i) {
+          var x = L + (i / Math.max(1, curve.length - 1)) * pw;
+          var y = T + ph - (c.cumulative_unique_verified / 12) * ph;
+          poly.push(x.toFixed(1) + ',' + y.toFixed(1));
+        });
+        if (poly.length) svg += '<polyline points="' + poly.join(' ') + '" fill="none" stroke="#b33a1f" stroke-width="3"/>';
+        curve.forEach(function (c, i) {
+          var x = L + (i / Math.max(1, curve.length - 1)) * pw;
+          var y = T + ph - (c.cumulative_unique_verified / 12) * ph;
+          var isSel = i === selIdx;
+          svg += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (isSel ? 9 : 6.5) + '" fill="#b33a1f" stroke="' + (isSel ? '#1a1710' : '#f4ecd9') + '" stroke-width="2.5" data-vi="' + i + '" style="cursor:pointer"/>';
+          svg += '<text x="' + x.toFixed(1) + '" y="' + (y-13).toFixed(1) + '" text-anchor="middle" font-size="12" font-weight="700" font-family="ui-monospace,monospace" fill="#1a1710">' + c.cumulative_unique_verified + ' ver ($' + c.marginal_cost_usd_list.toFixed(4) + ')</text>';
+          svg += '<text x="' + x.toFixed(1) + '" y="' + (H-16) + '" text-anchor="middle" font-size="12" font-family="ui-monospace,monospace" fill="#5c5546">Pass ' + c.pass + (c.pass === 1 ? ' (cold)' : ' (99.99% cached)') + '</text>';
+        });
+        svg += '</svg>';
+        vCanvas.innerHTML = svg;
+        var c = curve[selIdx] || curve[0];
+        if (c) {
+          vInspect.innerHTML = '<h4>Celery 5.7, Pass ' + c.pass + ' (' + (c.pass === 1 ? 'uncached baseline' : '99.99% cached') + ')</h4>' +
+            '<p class="viz-inspect-meta">Prompt: ' + c.prompt_tokens.toLocaleString() + ' tok &middot; Cached: ' + c.cached_tokens.toLocaleString() + ' tok &middot; New this pass: +' + c.new_unique_verified + ' (+' + c.new_real + ' real) &middot; Cumulative: ' + c.cumulative_unique_verified + ' (' + c.cumulative_real + ' real) &middot; Marginal: $' + c.marginal_cost_usd_list.toFixed(4) + ' &middot; Cum.: $' + c.cumulative_cost_usd_list.toFixed(4) + '</p>' +
+            '<p style="margin:0">Single passes sample a slice; cached passes accumulate at $0.026&ndash;$0.035 per pass on 1.76M tokens.</p>';
+        }
+      }
+      vCanvas.querySelectorAll('[data-vi]').forEach(function (el) {
+        var idx = parseInt(el.getAttribute('data-vi'), 10) || 0;
+        el.addEventListener('click', function () { selIdx = idx; renderViz(); });
+        el.addEventListener('mouseenter', function () { if (selIdx !== idx) { selIdx = idx; renderViz(); } });
+      });
+    }
+    renderViz();
+  }
+})();
+</script>
+
+
 <h2>The ledger</h2>
-<div class="tablewrap"><table><tr><td>Public cross-repo + --agent + --repro: pallets/flask + werkzeug</td><td class='num'>453 files (0 trunc) · 875,387 tok/pass · 5→16 verified (13 real, 3 cross-repo) · 2 repro-confirmed · 16 KB notes · $0.23 list</td></tr><tr><td>Public OSS accumulation: celery/celery @ 72e1579 (--passes 4)</td><td class='num'>646 files · 1,759,854 tok/pass · 99.99% cached (passes 2-4) · 3→7→8→11 verified (10 real, 4 repro-confirmed) · $0.27 list</td></tr><tr><td>Public SEC EDGAR (2 Fortune 100 issuers, general preset)</td><td class='num'>Intel INTC (14 filings, 1.57M tok): 5 verified (4 real, 1 disc) vs BM25 0/0 · Ford F (14 filings, 1.75M tok): 1 verified (1 real) vs BM25 0/0 · 99.90–99.997% cache</td></tr><tr><td>Controlled --agent prefix-caching A/B (Flask + Werkzeug)</td><td class='num'>User-tail append: 0% cached ($0.0969/rd) → Multi-turn messages: 99.84% cached ($0.0165/rd, 5.89x cheaper); confirmed 99.93% on Ford &amp; 99.90% on Intel</td></tr><tr><td>Public controlled ablation: Celery 1.76M full vs 128K BM25</td><td class='num'>Full 9 real (4/4 code-vs-docs) vs BM25 5 real (0/4 code-vs-docs; 1/9 pairs both-sides retrieved)</td></tr><tr><td>Public OSS #3: psf/requests @ 76dfda3 (--passes 2 --agent --repro)</td><td class='num'>83 files (0 trunc) · 191,761 tok/pass · R1 99.06% cached · 7→11 verified (10 real, 3 repro-confirmed) · 11 KB notes · $0.0629 list</td></tr><tr><td>Live behavioral + AST sandboxed repros (--repro, 3 Python ecosystems)</td><td class='num'>19 repro-confirmed (10 Flask+Werkzeug, 6 Celery, 3 Requests) · 5 repro-failed · 14 not-runnable (restricted-subprocess)</td></tr><tr><td>Non-leaky benchmark v2 (1.38M full vs 128K BM25)</td><td class='num'>Full 8/20 &amp; 12/20 (union 13/20) vs BM25 2/20 &amp; 2/20 (alias 0/10)</td></tr><tr><td>Flagship VULTUR (92% of 4M window + frozen 4-pass union)</td><td class='num'>366 files · 3,686,068 prompt tokens · 9/9 frozen union · offline --replay 9/4/0</td></tr></table></div>
+<div class="tablewrap"><table><tr><td>Public cross-repo + --agent + --repro: pallets/flask + werkzeug</td><td class='num'>453 files (0 trunc) · 875,387 tok/pass · 5→16 verified (13 real, 3 cross-repo) · 2 repro-confirmed · 16 KB notes · $0.23 list</td></tr><tr><td>Public OSS accumulation: celery/celery @ 72e1579 (--passes 4)</td><td class='num'>646 files · 1,759,854 tok/pass · 99.99% cached (passes 2-4) · 3→7→8→11 verified (10 real, 4 repro-confirmed) · $0.27 list</td></tr><tr><td>Public SEC EDGAR (2 Fortune 100 issuers, general preset)</td><td class='num'>Intel INTC (14 filings, 1.57M tok): 5 verified (4 real, 1 disc) vs BM25 0/0 · Ford F (14 filings, 1.75M tok): 1 verified (1 real) vs BM25 0/0 · 99.90–99.997% cache</td></tr><tr><td>Controlled --agent prefix-caching A/B (Flask + Werkzeug)</td><td class='num'>User-tail append: 0% cached ($0.0969/rd) → Multi-turn messages: 99.84% cached ($0.0165/rd, 5.89x cheaper); confirmed 99.93% on Ford &amp; 99.90% on Intel</td></tr><tr><td>Public controlled ablation: Celery 1.76M full vs 128K BM25</td><td class='num'>Full 9 real (4/4 code-vs-docs) vs BM25 5 real (0/4 code-vs-docs; 1/9 pairs both-sides retrieved)</td></tr><tr><td>Public OSS #3: psf/requests @ 76dfda3 (--passes 2 --agent --repro)</td><td class='num'>83 files (0 trunc) · 191,761 tok/pass · R1 99.06% cached · 7→11 verified (10 real, 3 repro-confirmed) · 11 KB notes · $0.0629 list</td></tr><tr><td>Live behavioral + AST sandboxed repros (--repro, 3 Python ecosystems)</td><td class='num'>19 repro-confirmed (10 Flask+Werkzeug, 6 Celery, 3 Requests) · 5 repro-failed · 14 not-runnable (restricted-subprocess)</td></tr><tr><td>Closed-loop fix verification harness (--harness, zero source mutation)</td><td class='num'>17/19 fix-verified (8/10 Flask+Werkzeug, 6/6 Celery, 3/3 Requests) · 0 fix-failed · 2 not-patched · $0 API</td></tr><tr><td>Task-grounded long-context scale curve (66K → 3.69M prompt tokens)</td><td class='num'>17 committed runs (10 full-context, 7 128K BM25 controls) up to 3,686,068 tokens (92% of 4M)</td></tr><tr><td>Non-leaky benchmark v2 (1.38M full vs 128K BM25)</td><td class='num'>Full 8/20 &amp; 12/20 (union 13/20) vs BM25 2/20 &amp; 2/20 (alias 0/10)</td></tr><tr><td>Flagship VULTUR (92% of 4M window + frozen 4-pass union)</td><td class='num'>366 files · 3,686,068 prompt tokens · 9/9 frozen union · offline --replay 9/4/0</td></tr></table></div>
 <p>Public OSS audits (celery/celery + pallets/flask+werkzeug) are 100% open on GitHub above. Flagship VULTUR final run: 366 files, 3,686,068 prompt tokens (92% of 4M), 5 verified / 1 rejected. Three Savant passes over the packed VULTUR evidence corpus (probe 798,192 prompt tokens; full corpus 2,744,164; second pass 2,744,651), every finding citation-checked by a deterministic verifier and then manually spot-checked. Nine findings survive both gates. The pattern: public claims (README strongest-five table, Skydex 24-candidate entry) lag the project&#x27;s own catalogue layers, which flag several presented survivors as eclipsing/spectroscopic binaries in VSX, SIMBAD, or Gaia DR4. Candidates, not discoveries; packed evidence corpus, not raw light curves; final-shard flags unvetted.</p>
 
 <section class="sim-plate" id="simulator" aria-label="Interactive Forensic Autopsy Simulator">
@@ -241,6 +711,7 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 <option value="sec-ford">Ford Motor Co SEC EDGAR (14 filings)</option></select></div>
 <div><label for="p-status">Audit status</label>
 <select id="p-status"><option value="">All (58)</option>
+<option value="repro_confirmed">Repro-confirmed only (19)</option>
 <option value="verified_real">Verified &amp; real (38)</option>
 <option value="verified_disclosed">Verified, disclosed (6)</option>
 <option value="verified_false">Verified, context-misread (1)</option>
@@ -254,42 +725,58 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 
 <article class="entry p-entry" data-corpus="flask-werkzeug"
   data-pstatus="verified_real"
+  data-repro="confirmed"
   data-pseverity="high">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">flask + werkzeug (--agent) &middot; code_vs_docs &middot; severity high &middot; initial <span class="repro-ok">REPRO-CONFIRMED</span></p>
   <p class="claim">The 3.2 changelog says Response.set_data accepts an iterable or None, but the implementation only accepts str or bytes.</p>
   <p class="handnote"><strong>Hand-check (real):</strong> werkzeug/CHANGES.rst:285 claims Response.set_data accepts an iterable or None, while response.py:362-383 only accepts str|bytes and calls len(value).</p><p class="repro-note"><strong>Sandboxed repro:</strong> <code>REPRO_CONFIRMED: live Response().set_data rejected documented input (None -&gt; TypeError: object of type &#x27;NoneType&#x27; has no len(); iter([b&#x27;a&#x27;]) -&gt; TypeError: object of type &#x27;list_iterator&#x27; has no len())</code></p>
-  <button type="button" class="toggle" aria-expanded="false" aria-controls="pub-cites-1">Read GitHub citations</button><div class="cites" id="pub-cites-1" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path"><a href="https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L285">werkzeug/CHANGES.rst:285</a></p><blockquote>&ldquo;-   ``Response.set_data`` can be passed an iterable or ``None``, not only a&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path"><a href="https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/wrappers/response.py#L362">werkzeug/src/werkzeug/wrappers/response.py:362</a></p><blockquote>&ldquo;def set_data(self, value: str | bytes) -&gt; None:&rdquo;</blockquote></div></div>
+  <button type="button" class="toggle" aria-expanded="false" aria-controls="pub-cites-1">Read GitHub citations</button> <button type="button" class="toggle repro-toggle" aria-expanded="false" aria-controls="pub-repro-1">Inspect sandbox stdout</button><pre class="repro-out" id="pub-repro-1" hidden>LIVE_MODULE: werkzeug.wrappers.response.Response.set_data
+LIVE_CALL: None -&gt; TypeError: object of type &#x27;NoneType&#x27; has no len()
+LIVE_CALL: iter([b&#x27;a&#x27;]) -&gt; TypeError: object of type &#x27;list_iterator&#x27; has no len()
+REPRO_CONFIRMED: live Response().set_data rejected documented input (None -&gt; TypeError: object of type &#x27;NoneType&#x27; has no len(); iter([b&#x27;a&#x27;]) -&gt; TypeError: object of type &#x27;list_iterator&#x27; has no len())</pre><div class="cites" id="pub-cites-1" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path"><a href="https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L285">werkzeug/CHANGES.rst:285</a></p><blockquote>&ldquo;-   ``Response.set_data`` can be passed an iterable or ``None``, not only a&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path"><a href="https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/wrappers/response.py#L362">werkzeug/src/werkzeug/wrappers/response.py:362</a></p><blockquote>&ldquo;def set_data(self, value: str | bytes) -&gt; None:&rdquo;</blockquote></div></div>
 </article>
 <article class="entry p-entry" data-corpus="flask-werkzeug"
   data-pstatus="verified_real"
+  data-repro="confirmed"
   data-pseverity="medium">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">flask + werkzeug (--agent) &middot; number_drift &middot; severity medium &middot; initial <span class="repro-ok">REPRO-CONFIRMED</span></p>
   <p class="claim">The security module docstring says PBKDF2 defaults to 600,000 iterations, while the test matching the implemented default expects 1,000,000.</p>
   <p class="handnote"><strong>Hand-check (real):</strong> werkzeug/src/werkzeug/security.py:90 docstring says PBKDF2 default is 600,000 while line 9 and test_security.py:24 use 1,000,000.</p><p class="repro-note"><strong>Sandboxed repro:</strong> <code>REPRO_CONFIRMED: live constant DEFAULT_PBKDF2_ITERATIONS=1000000.0 (line 9) conflicts with docstring value [600000.0] (line 90)</code></p>
-  <button type="button" class="toggle" aria-expanded="false" aria-controls="pub-cites-2">Read GitHub citations</button><div class="cites" id="pub-cites-2" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path"><a href="https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/security.py#L90">werkzeug/src/werkzeug/security.py:90</a></p><blockquote>&ldquo;the default is ``pbkdf2:sha256:600000``. See :func:`hashlib.pbkdf2_hmac`.&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path"><a href="https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/tests/test_security.py#L24">werkzeug/tests/test_security.py:24</a></p><blockquote>&ldquo;assert value.startswith(&quot;pbkdf2:sha256:1000000$&quot;)&rdquo;</blockquote></div></div>
+  <button type="button" class="toggle" aria-expanded="false" aria-controls="pub-cites-2">Read GitHub citations</button> <button type="button" class="toggle repro-toggle" aria-expanded="false" aria-controls="pub-repro-2">Inspect sandbox stdout</button><pre class="repro-out" id="pub-repro-2" hidden>MODULE_CONST: werkzeug/src/werkzeug/security.py:9 DEFAULT_PBKDF2_ITERATIONS = 1000000.0
+STALE_DOCSTRING: werkzeug/src/werkzeug/security.py:90 -&gt; the default is ``pbkdf2:sha256:600000``. See :func:`hashlib.pbkdf2_hmac`. (values=[600000.0])
+CONTRADICTING_CITE: werkzeug/tests/test_security.py:24 -&gt; assert value.startswith(&quot;pbkdf2:sha256:1000000$&quot;)
+REPRO_CONFIRMED: live constant DEFAULT_PBKDF2_ITERATIONS=1000000.0 (line 9) conflicts with docstring value [600000.0] (line 90)</pre><div class="cites" id="pub-cites-2" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path"><a href="https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/security.py#L90">werkzeug/src/werkzeug/security.py:90</a></p><blockquote>&ldquo;the default is ``pbkdf2:sha256:600000``. See :func:`hashlib.pbkdf2_hmac`.&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path"><a href="https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/tests/test_security.py#L24">werkzeug/tests/test_security.py:24</a></p><blockquote>&ldquo;assert value.startswith(&quot;pbkdf2:sha256:1000000$&quot;)&rdquo;</blockquote></div></div>
 </article>
 <article class="entry p-entry" data-corpus="flask-werkzeug"
   data-pstatus="verified_real"
+  data-repro="confirmed"
   data-pseverity="medium">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">flask + werkzeug (--agent) &middot; number_drift &middot; severity medium &middot; initial <span class="repro-ok">REPRO-CONFIRMED</span></p>
   <p class="claim">The HTTP utility docs say HTTP_STATUS_CODES will be removed in Werkzeug 3.3, but the deprecation warning in the implementation says 4.0.</p>
   <p class="handnote"><strong>Hand-check (real):</strong> werkzeug/docs/http.rst:121 says HTTP_STATUS_CODES removed in 3.3 while http.py:1577 warns 4.0.</p><p class="repro-note"><strong>Sandboxed repro:</strong> <code>REPRO_CONFIRMED: Python literal version [&#x27;4.0&#x27;] at werkzeug/src/werkzeug/http.py:1577 conflicts with [&#x27;3.3&#x27;] at werkzeug/docs/http.rst:114</code></p>
-  <button type="button" class="toggle" aria-expanded="false" aria-controls="pub-cites-3">Read GitHub citations</button><div class="cites" id="pub-cites-3" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path"><a href="https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/docs/http.rst#L114">werkzeug/docs/http.rst:114</a></p><blockquote>&ldquo;.. data:: HTTP_STATUS_CODES&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path"><a href="https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/docs/http.rst#L121">werkzeug/docs/http.rst:121</a></p><blockquote>&ldquo;Will be removed in Werkzeug 3.3. Use :class:`http.HTTPStatus` instead.&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 3</p><p class="cite-path"><a href="https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/http.py#L1577">werkzeug/src/werkzeug/http.py:1577</a></p><blockquote>&ldquo;Werkzeug 4.0. Use Python&#x27;s built-in &#x27;http.HTTPStatus&#x27; instead.&rdquo;</blockquote></div></div>
+  <button type="button" class="toggle" aria-expanded="false" aria-controls="pub-cites-3">Read GitHub citations</button> <button type="button" class="toggle repro-toggle" aria-expanded="false" aria-controls="pub-repro-3">Inspect sandbox stdout</button><pre class="repro-out" id="pub-repro-3" hidden>CODE_VER_LITERAL: werkzeug/src/werkzeug/http.py:1577 -&gt; &quot; Werkzeug 4.0. Use Python&#x27;s built-in &#x27;http.HTTPStatus&#x27; instead.&quot;, (versions=[&#x27;4.0&#x27;])
+DOC_VER_LINE: werkzeug/docs/http.rst:114 -&gt; .. data:: HTTP_STATUS_CODES         Will be removed in Werkzeug 3.3. Use :class:`http.HTTPStatus` instead. (versions=[&#x27;3.3&#x27;])
+REPRO_CONFIRMED: Python literal version [&#x27;4.0&#x27;] at werkzeug/src/werkzeug/http.py:1577 conflicts with [&#x27;3.3&#x27;] at werkzeug/docs/http.rst:114</pre><div class="cites" id="pub-cites-3" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path"><a href="https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/docs/http.rst#L114">werkzeug/docs/http.rst:114</a></p><blockquote>&ldquo;.. data:: HTTP_STATUS_CODES&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path"><a href="https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/docs/http.rst#L121">werkzeug/docs/http.rst:121</a></p><blockquote>&ldquo;Will be removed in Werkzeug 3.3. Use :class:`http.HTTPStatus` instead.&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 3</p><p class="cite-path"><a href="https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/http.py#L1577">werkzeug/src/werkzeug/http.py:1577</a></p><blockquote>&ldquo;Werkzeug 4.0. Use Python&#x27;s built-in &#x27;http.HTTPStatus&#x27; instead.&rdquo;</blockquote></div></div>
 </article>
 <article class="entry p-entry" data-corpus="flask-werkzeug"
   data-pstatus="verified_real"
+  data-repro="confirmed"
   data-pseverity="medium">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">flask + werkzeug (--agent) &middot; code_vs_docs &middot; severity medium &middot; initial <span class="repro-ok">REPRO-CONFIRMED</span></p>
   <p class="claim">The 3.2 changelog says ProxyFix no longer modifies SERVER_NAME or SERVER_PORT, but the class docstring still says X-Forwarded-Host sets both.</p>
   <p class="handnote"><strong>Hand-check (real):</strong> werkzeug/src/werkzeug/middleware/proxy_fix.py:45 docstring still claims X-Forwarded-Host sets SERVER_NAME/SERVER_PORT despite CHANGES.rst:268.</p><p class="repro-note"><strong>Sandboxed repro:</strong> <code>REPRO_CONFIRMED: live ProxyFix left [&#x27;SERVER_NAME&#x27;, &#x27;SERVER_PORT&#x27;] unmodified despite docstring at werkzeug/src/werkzeug/middleware/proxy_fix.py:45</code></p>
-  <button type="button" class="toggle" aria-expanded="false" aria-controls="pub-cites-4">Read GitHub citations</button><div class="cites" id="pub-cites-4" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path"><a href="https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L268">werkzeug/CHANGES.rst:268</a></p><blockquote>&ldquo;-   ``ProxyFix`` does not modify ``SERVER_NAME`` or ``SERVER_PORT``.&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path"><a href="https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/middleware/proxy_fix.py#L45">werkzeug/src/werkzeug/middleware/proxy_fix.py:45</a></p><blockquote>&ldquo;-   ``X-Forwarded-Host`` sets ``HTTP_HOST``, ``SERVER_NAME``, and&rdquo;</blockquote></div></div>
+  <button type="button" class="toggle" aria-expanded="false" aria-controls="pub-cites-4">Read GitHub citations</button> <button type="button" class="toggle repro-toggle" aria-expanded="false" aria-controls="pub-repro-4">Inspect sandbox stdout</button><pre class="repro-out" id="pub-repro-4" hidden>LIVE_WSGI: werkzeug.middleware.proxy_fix.ProxyFix with HTTP_X_FORWARDED_HOST=&#x27;forwarded.example:8443&#x27;
+LIVE_ENVIRON_UNCHANGED: {k: seen_env.get(k) for k in unchanged}
+STALE_DOCSTRING: werkzeug/src/werkzeug/middleware/proxy_fix.py:45 -&gt; -   ``X-Forwarded-Host`` sets ``HTTP_HOST``, ``SERVER_NAME``, and
+REPRO_CONFIRMED: live ProxyFix left [&#x27;SERVER_NAME&#x27;, &#x27;SERVER_PORT&#x27;] unmodified despite docstring at werkzeug/src/werkzeug/middleware/proxy_fix.py:45</pre><div class="cites" id="pub-cites-4" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path"><a href="https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L268">werkzeug/CHANGES.rst:268</a></p><blockquote>&ldquo;-   ``ProxyFix`` does not modify ``SERVER_NAME`` or ``SERVER_PORT``.&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path"><a href="https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/middleware/proxy_fix.py#L45">werkzeug/src/werkzeug/middleware/proxy_fix.py:45</a></p><blockquote>&ldquo;-   ``X-Forwarded-Host`` sets ``HTTP_HOST``, ``SERVER_NAME``, and&rdquo;</blockquote></div></div>
 </article>
 <article class="entry p-entry" data-corpus="flask-werkzeug"
   data-pstatus="verified_real"
+  data-repro=""
   data-pseverity="medium">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">flask + werkzeug (--agent) &middot; code_vs_docs &middot; severity medium &middot; initial</p>
@@ -299,6 +786,7 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="flask-werkzeug"
   data-pstatus="verified_disclosed"
+  data-repro=""
   data-pseverity="medium">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">flask + werkzeug (--agent) &middot; number_drift &middot; severity medium &middot; agent_round_1 <span class="tic">DISCLOSED</span></p>
@@ -308,6 +796,7 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="flask-werkzeug"
   data-pstatus="verified_disclosed"
+  data-repro=""
   data-pseverity="medium">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">flask + werkzeug (--agent) &middot; number_drift &middot; severity medium &middot; agent_round_1 <span class="tic">DISCLOSED</span></p>
@@ -317,33 +806,44 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="flask-werkzeug"
   data-pstatus="verified_real"
+  data-repro="confirmed"
   data-pseverity="medium">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">flask + werkzeug (--agent) &middot; code_vs_docs &middot; severity medium &middot; agent_round_1 <span class="tic">CROSS-REPO</span> <span class="repro-ok">REPRO-CONFIRMED</span></p>
   <p class="claim">The subclassing guide still imports ImmutableOrderedMultiDict and sets parameter_storage_class, but Werkzeug 3.2 removed ImmutableOrderedMultiDict and deprecated parameter_storage_class, which is always ImmutableMultiDict now.</p>
   <p class="handnote"><strong>Hand-check (real):</strong> Cross-repo breaking drift: flask/docs/patterns/subclassing.rst:9 imports removed ImmutableOrderedMultiDict and sets deprecated parameter_storage_class.</p><p class="repro-note"><strong>Sandboxed repro:</strong> <code>REPRO_CONFIRMED: ImmutableOrderedMultiDict imported in flask/docs/patterns/subclassing.rst:9 is absent from werkzeug.datastructures</code></p>
-  <button type="button" class="toggle" aria-expanded="false" aria-controls="pub-cites-8">Read GitHub citations</button><div class="cites" id="pub-cites-8" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path"><a href="https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/patterns/subclassing.rst#L9">flask/docs/patterns/subclassing.rst:9</a></p><blockquote>&ldquo;from werkzeug.datastructures import ImmutableOrderedMultiDict&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path"><a href="https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L9">werkzeug/CHANGES.rst:9</a></p><blockquote>&ldquo;``OrderedMultiDict`` and ``ImmutableOrderedMultiDict`` are removed.&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 3</p><p class="cite-path"><a href="https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/sansio/request.py#L69">werkzeug/src/werkzeug/sansio/request.py:69</a></p><blockquote>&ldquo;parameter_storage_class: None = None&rdquo;</blockquote></div></div>
+  <button type="button" class="toggle" aria-expanded="false" aria-controls="pub-cites-8">Read GitHub citations</button> <button type="button" class="toggle repro-toggle" aria-expanded="false" aria-controls="pub-repro-8">Inspect sandbox stdout</button><pre class="repro-out" id="pub-repro-8" hidden>DOC_IMPORT: flask/docs/patterns/subclassing.rst:9 -&gt; from werkzeug.datastructures import ImmutableOrderedMultiDict
+SCANNED_FILES: 12 in &#x27;werkzeug.datastructures&#x27;; definitions=0
+LIVE_IMPORT_CHECK: ImportError: cannot import name &#x27;ImmutableOrderedMultiDict&#x27; from &#x27;werkzeug.datastructures&#x27;
+REPRO_CONFIRMED: ImmutableOrderedMultiDict imported in flask/docs/patterns/subclassing.rst:9 is absent from werkzeug.datastructures</pre><div class="cites" id="pub-cites-8" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path"><a href="https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/patterns/subclassing.rst#L9">flask/docs/patterns/subclassing.rst:9</a></p><blockquote>&ldquo;from werkzeug.datastructures import ImmutableOrderedMultiDict&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path"><a href="https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L9">werkzeug/CHANGES.rst:9</a></p><blockquote>&ldquo;``OrderedMultiDict`` and ``ImmutableOrderedMultiDict`` are removed.&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 3</p><p class="cite-path"><a href="https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/sansio/request.py#L69">werkzeug/src/werkzeug/sansio/request.py:69</a></p><blockquote>&ldquo;parameter_storage_class: None = None&rdquo;</blockquote></div></div>
 </article>
 <article class="entry p-entry" data-corpus="flask-werkzeug"
   data-pstatus="verified_real"
+  data-repro="confirmed"
   data-pseverity="low">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">flask + werkzeug (--agent) &middot; code_vs_docs &middot; severity low &middot; agent_round_1 <span class="repro-ok">REPRO-CONFIRMED</span></p>
   <p class="claim">The Werkzeug quickstart shows the 400 status phrase as &#x27;400 BAD REQUEST&#x27;, but 3.2 uses HTTPStatus title-case phrases and the tests expect &#x27;400 Bad Request&#x27;.</p>
   <p class="handnote"><strong>Hand-check (real):</strong> werkzeug/docs/quickstart.rst:231 shows &#x27;400 BAD REQUEST&#x27; while Werkzeug 3.2 CHANGES.rst:73 and test_wrappers.py:314 use title-case &#x27;400 Bad Request&#x27;.</p><p class="repro-note"><strong>Sandboxed repro:</strong> <code>REPRO_CONFIRMED: live/tested status &#x27;400 Bad Request&#x27; differs in casing from doc &#x27;400 BAD REQUEST&#x27;</code></p>
-  <button type="button" class="toggle" aria-expanded="false" aria-controls="pub-cites-9">Read GitHub citations</button><div class="cites" id="pub-cites-9" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path"><a href="https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/docs/quickstart.rst#L231">werkzeug/docs/quickstart.rst:231</a></p><blockquote>&ldquo;&#x27;400 BAD REQUEST&#x27;&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path"><a href="https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L73">werkzeug/CHANGES.rst:73</a></p><blockquote>&ldquo;Reason phrases use the more common title case&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 3</p><p class="cite-path"><a href="https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/tests/test_wrappers.py#L314">werkzeug/tests/test_wrappers.py:314</a></p><blockquote>&ldquo;(400, 400, &quot;400 Bad Request&quot;)&rdquo;</blockquote></div></div>
+  <button type="button" class="toggle" aria-expanded="false" aria-controls="pub-cites-9">Read GitHub citations</button> <button type="button" class="toggle repro-toggle" aria-expanded="false" aria-controls="pub-repro-9">Inspect sandbox stdout</button><pre class="repro-out" id="pub-repro-9" hidden>DOC_STATUS: werkzeug/docs/quickstart.rst:231 -&gt; &#x27;400 BAD REQUEST&#x27;
+CODE_OR_LIVE_STATUS: &#x27;400 Bad Request&#x27;
+REPRO_CONFIRMED: live/tested status &#x27;400 Bad Request&#x27; differs in casing from doc &#x27;400 BAD REQUEST&#x27;</pre><div class="cites" id="pub-cites-9" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path"><a href="https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/docs/quickstart.rst#L231">werkzeug/docs/quickstart.rst:231</a></p><blockquote>&ldquo;&#x27;400 BAD REQUEST&#x27;&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path"><a href="https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L73">werkzeug/CHANGES.rst:73</a></p><blockquote>&ldquo;Reason phrases use the more common title case&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 3</p><p class="cite-path"><a href="https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/tests/test_wrappers.py#L314">werkzeug/tests/test_wrappers.py:314</a></p><blockquote>&ldquo;(400, 400, &quot;400 Bad Request&quot;)&rdquo;</blockquote></div></div>
 </article>
 <article class="entry p-entry" data-corpus="flask-werkzeug"
   data-pstatus="verified_real"
+  data-repro="confirmed"
   data-pseverity="low">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">flask + werkzeug (--agent) &middot; code_vs_docs &middot; severity low &middot; agent_round_1 <span class="repro-ok">REPRO-CONFIRMED</span></p>
   <p class="claim">The Flask config docs tell users to set Request.max_form_memory_parts per request, but the implemented attribute is max_form_memory_size; max_form_memory_parts does not exist.</p>
   <p class="handnote"><strong>Hand-check (real):</strong> flask/docs/config.rst:346 directs users to non-existent Request.max_form_memory_parts; implemented property is max_form_memory_size (wrappers.py:93).</p><p class="repro-note"><strong>Sandboxed repro:</strong> <code>REPRO_CONFIRMED: documented attribute Request.max_form_memory_parts does not exist anywhere in the Python source</code></p>
-  <button type="button" class="toggle" aria-expanded="false" aria-controls="pub-cites-10">Read GitHub citations</button><div class="cites" id="pub-cites-10" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path"><a href="https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/config.rst#L346">flask/docs/config.rst:346</a></p><blockquote>&ldquo;:attr:`.Request.max_form_memory_parts`&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path"><a href="https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/wrappers.py#L93">flask/src/flask/wrappers.py:93</a></p><blockquote>&ldquo;def max_form_memory_size(self) -&gt; int | None:&rdquo;</blockquote></div></div>
+  <button type="button" class="toggle" aria-expanded="false" aria-controls="pub-cites-10">Read GitHub citations</button> <button type="button" class="toggle repro-toggle" aria-expanded="false" aria-controls="pub-repro-10">Inspect sandbox stdout</button><pre class="repro-out" id="pub-repro-10" hidden>DOC_ATTR: flask/docs/config.rst:346 -&gt; Request.max_form_memory_parts
+CODE_CLASS: flask/src/flask/wrappers.py class Request defines [&#x27;_load_form_data&#x27;, &#x27;_max_form_memory_size&#x27;, &#x27;_max_form_parts&#x27;, &#x27;max_form_memory_size&#x27;, &#x27;max_form_parts&#x27;]
+REPRO_CONFIRMED: documented attribute Request.max_form_memory_parts does not exist anywhere in the Python source</pre><div class="cites" id="pub-cites-10" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path"><a href="https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/config.rst#L346">flask/docs/config.rst:346</a></p><blockquote>&ldquo;:attr:`.Request.max_form_memory_parts`&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path"><a href="https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/wrappers.py#L93">flask/src/flask/wrappers.py:93</a></p><blockquote>&ldquo;def max_form_memory_size(self) -&gt; int | None:&rdquo;</blockquote></div></div>
 </article>
 <article class="entry p-entry" data-corpus="flask-werkzeug"
   data-pstatus="verified_real"
+  data-repro=""
   data-pseverity="medium">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">flask + werkzeug (--agent) &middot; status_conflict &middot; severity medium &middot; agent_round_1 <span class="tic">CROSS-REPO</span></p>
@@ -353,24 +853,31 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="flask-werkzeug"
   data-pstatus="verified_real"
+  data-repro="confirmed"
   data-pseverity="high">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">flask + werkzeug (--agent) &middot; code_vs_docs &middot; severity high &middot; agent_round_2 <span class="tic">CROSS-REPO</span> <span class="repro-ok">REPRO-CONFIRMED</span></p>
   <p class="claim">The Blueprint docs say a blueprint&#x27;s static files are merely shadowed by the application&#x27;s /static route when the blueprint has no url_prefix. But Werkzeug 3.2 now rejects identical rules, so registering such a blueprint raises DuplicateRuleError instead of exposing a shadowed route.</p>
   <p class="handnote"><strong>Hand-check (real):</strong> Cross-repo breaking interaction: flask/docs/blueprints.rst:212-215 claims unprefixed blueprint /static is shadowed by app /static, while Werkzeug 3.2 Rule.is_duplicate + matcher.py:57 raises DuplicateRuleError.</p><p class="repro-note"><strong>Sandboxed repro:</strong> <code>REPRO_CONFIRMED: live Map.add raised DuplicateRuleError instead of shadowing /static</code></p>
-  <button type="button" class="toggle" aria-expanded="false" aria-controls="pub-cites-12">Read GitHub citations</button><div class="cites" id="pub-cites-12" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path"><a href="https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/blueprints.rst#L212">flask/docs/blueprints.rst:212</a></p><blockquote>&ldquo;However, if the blueprint does not have a ``url_prefix``, it is not&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path"><a href="https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/blueprints.rst#L215">flask/docs/blueprints.rst:215</a></p><blockquote>&ldquo;route takes precedence. Unlike template folders, blueprint static&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 3</p><p class="cite-path"><a href="https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/routing/matcher.py#L57">werkzeug/src/werkzeug/routing/matcher.py:57</a></p><blockquote>&ldquo;raise DuplicateRuleError(existing, rule)&rdquo;</blockquote></div></div>
+  <button type="button" class="toggle" aria-expanded="false" aria-controls="pub-cites-12">Read GitHub citations</button> <button type="button" class="toggle repro-toggle" aria-expanded="false" aria-controls="pub-repro-12">Inspect sandbox stdout</button><pre class="repro-out" id="pub-repro-12" hidden>LIVE_ROUTING: werkzeug.routing.Map.add duplicate /static/&lt;path:filename&gt;
+LIVE_EXCEPTION: DuplicateRuleError: &lt;Rule &#x27;/static/&lt;filename&gt;&#x27; -&gt; static&gt;
+REPRO_CONFIRMED: live Map.add raised DuplicateRuleError instead of shadowing /static</pre><div class="cites" id="pub-cites-12" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path"><a href="https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/blueprints.rst#L212">flask/docs/blueprints.rst:212</a></p><blockquote>&ldquo;However, if the blueprint does not have a ``url_prefix``, it is not&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path"><a href="https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/blueprints.rst#L215">flask/docs/blueprints.rst:215</a></p><blockquote>&ldquo;route takes precedence. Unlike template folders, blueprint static&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 3</p><p class="cite-path"><a href="https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/routing/matcher.py#L57">werkzeug/src/werkzeug/routing/matcher.py:57</a></p><blockquote>&ldquo;raise DuplicateRuleError(existing, rule)&rdquo;</blockquote></div></div>
 </article>
 <article class="entry p-entry" data-corpus="flask-werkzeug"
   data-pstatus="verified_real"
+  data-repro="confirmed"
   data-pseverity="medium">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">flask + werkzeug (--agent) &middot; code_vs_docs &middot; severity medium &middot; agent_round_2 <span class="repro-ok">REPRO-CONFIRMED</span></p>
   <p class="claim">The Werkzeug 3.2 changelog says SharedDataMiddleware enables conditional caching by default because cache_timeout is unset. The implementation passes conditional=bool(self.cache), and cache defaults to None, so conditional and range handling are actually disabled by default.</p>
   <p class="handnote"><strong>Hand-check (real):</strong> Live Werkzeug 3.2 code bug: CHANGES.rst:282 claims SharedDataMiddleware enables conditional caching by default, but shared_data.py:82,239 sets cache=None and passes conditional=bool(self.cache) (False).</p><p class="repro-note"><strong>Sandboxed repro:</strong> <code>REPRO_CONFIRMED: SharedDataMiddleware passes conditional=bool(self.cache) which evaluates to False by default; live instance self.cache=None -&gt; bool=False</code></p>
-  <button type="button" class="toggle" aria-expanded="false" aria-controls="pub-cites-13">Read GitHub citations</button><div class="cites" id="pub-cites-13" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path"><a href="https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L282">werkzeug/CHANGES.rst:282</a></p><blockquote>&ldquo;-   ``SharedDataMiddleware`` uses ``send_file``. ``cache_timeout`` is not set by&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path"><a href="https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/middleware/shared_data.py#L239">werkzeug/src/werkzeug/middleware/shared_data.py:239</a></p><blockquote>&ldquo;conditional=bool(self.cache),&rdquo;</blockquote></div></div>
+  <button type="button" class="toggle" aria-expanded="false" aria-controls="pub-cites-13">Read GitHub citations</button> <button type="button" class="toggle repro-toggle" aria-expanded="false" aria-controls="pub-repro-13">Inspect sandbox stdout</button><pre class="repro-out" id="pub-repro-13" hidden>CLASS_INIT_DEFAULT: SharedDataMiddleware.__init__ cache=None
+CALL_SITE: werkzeug/src/werkzeug/middleware/shared_data.py:239 -&gt; conditional=bool(self.cache),
+REPRO_CONFIRMED: SharedDataMiddleware passes conditional=bool(self.cache) which evaluates to False by default; live instance self.cache=None -&gt; bool=False</pre><div class="cites" id="pub-cites-13" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path"><a href="https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L282">werkzeug/CHANGES.rst:282</a></p><blockquote>&ldquo;-   ``SharedDataMiddleware`` uses ``send_file``. ``cache_timeout`` is not set by&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path"><a href="https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/middleware/shared_data.py#L239">werkzeug/src/werkzeug/middleware/shared_data.py:239</a></p><blockquote>&ldquo;conditional=bool(self.cache),&rdquo;</blockquote></div></div>
 </article>
 <article class="entry p-entry" data-corpus="flask-werkzeug"
   data-pstatus="verified_disclosed"
+  data-repro=""
   data-pseverity="medium">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">flask + werkzeug (--agent) &middot; code_vs_docs &middot; severity medium &middot; agent_round_2 <span class="tic">DISCLOSED</span></p>
@@ -380,15 +887,19 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="flask-werkzeug"
   data-pstatus="verified_real"
+  data-repro="confirmed"
   data-pseverity="low">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">flask + werkzeug (--agent) &middot; duplicate_or_stale_record &middot; severity low &middot; agent_round_2 <span class="repro-ok">REPRO-CONFIRMED</span></p>
   <p class="claim">The quickstart&#x27;s old autoescape note lists only .html, .htm, .xml, and .xhtml as triggering autoescaping. The templating docs and select_jinja_autoescape also include .svg.</p>
   <p class="handnote"><strong>Hand-check (real):</strong> flask/docs/quickstart.rst:440 omits .svg from autoescaped extensions while templating.rst:21 and sansio/app.py:548 include .svg.</p><p class="repro-note"><strong>Sandboxed repro:</strong> <code>REPRO_CONFIRMED: Python tuple [&#x27;.html&#x27;, &#x27;.htm&#x27;, &#x27;.xml&#x27;, &#x27;.xhtml&#x27;, &#x27;.svg&#x27;] at flask/src/flask/sansio/app.py:548 includes [&#x27;.svg&#x27;] absent from flask/docs/quickstart.rst:440</code></p>
-  <button type="button" class="toggle" aria-expanded="false" aria-controls="pub-cites-15">Read GitHub citations</button><div class="cites" id="pub-cites-15" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path"><a href="https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/quickstart.rst#L440">flask/docs/quickstart.rst:440</a></p><blockquote>&ldquo;extensions for templates trigger autoescaping: ``.html``, ``.htm``,&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path"><a href="https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/templating.rst#L21">flask/docs/templating.rst:21</a></p><blockquote>&ldquo;as well as ``.svg`` when using&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 3</p><p class="cite-path"><a href="https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/sansio/app.py#L548">flask/src/flask/sansio/app.py:548</a></p><blockquote>&ldquo;return filename.lower().endswith((&quot;.html&quot;, &quot;.htm&quot;, &quot;.xml&quot;, &quot;.xhtml&quot;, &quot;.svg&quot;))&rdquo;</blockquote></div></div>
+  <button type="button" class="toggle" aria-expanded="false" aria-controls="pub-cites-15">Read GitHub citations</button> <button type="button" class="toggle repro-toggle" aria-expanded="false" aria-controls="pub-repro-15">Inspect sandbox stdout</button><pre class="repro-out" id="pub-repro-15" hidden>CODE_TUPLE: flask/src/flask/sansio/app.py:548 -&gt; [&#x27;.html&#x27;, &#x27;.htm&#x27;, &#x27;.xml&#x27;, &#x27;.xhtml&#x27;, &#x27;.svg&#x27;]
+DOC_OMITS: flask/docs/quickstart.rst:440 lists [&#x27;.html&#x27;, &#x27;.htm&#x27;, &#x27;.xml&#x27;, &#x27;.xhtml&#x27;] but omits [&#x27;.svg&#x27;]
+REPRO_CONFIRMED: Python tuple [&#x27;.html&#x27;, &#x27;.htm&#x27;, &#x27;.xml&#x27;, &#x27;.xhtml&#x27;, &#x27;.svg&#x27;] at flask/src/flask/sansio/app.py:548 includes [&#x27;.svg&#x27;] absent from flask/docs/quickstart.rst:440</pre><div class="cites" id="pub-cites-15" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path"><a href="https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/quickstart.rst#L440">flask/docs/quickstart.rst:440</a></p><blockquote>&ldquo;extensions for templates trigger autoescaping: ``.html``, ``.htm``,&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path"><a href="https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/templating.rst#L21">flask/docs/templating.rst:21</a></p><blockquote>&ldquo;as well as ``.svg`` when using&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 3</p><p class="cite-path"><a href="https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/sansio/app.py#L548">flask/src/flask/sansio/app.py:548</a></p><blockquote>&ldquo;return filename.lower().endswith((&quot;.html&quot;, &quot;.htm&quot;, &quot;.xml&quot;, &quot;.xhtml&quot;, &quot;.svg&quot;))&rdquo;</blockquote></div></div>
 </article>
 <article class="entry p-entry" data-corpus="flask-werkzeug"
   data-pstatus="verified_real"
+  data-repro=""
   data-pseverity="low">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">flask + werkzeug (--agent) &middot; status_conflict &middot; severity low &middot; agent_round_2</p>
@@ -398,6 +909,7 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="flask-werkzeug"
   data-pstatus="rejected"
+  data-repro=""
   data-pseverity="medium">
   <div class="stamp bad" aria-hidden="true">REJECTED</div>
   <p class="entry-meta">flask + werkzeug (--agent) &middot; rejected &middot; severity medium &middot; agent_round_2</p>
@@ -407,15 +919,19 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="celery"
   data-pstatus="verified_real"
+  data-repro="confirmed"
   data-pseverity="medium">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">celery/celery (--passes 4) &middot; number_drift &middot; severity medium &middot; passes 1,2,3,4 <span class="repro-ok">REPRO-CONFIRMED</span></p>
   <p class="claim">The minimum supported Python version is stated three different ways: README says Celery 5.7.x runs on Python 3.11+, setup.py declares python_requires=&#x27;&gt;=3.10&#x27;, and requirements/README.rst still says the default requirements are for Python 3.8+.</p>
   <p class="handnote"><strong>Hand-check (real):</strong> README.rst:125 says Python 3.11+, setup.py:151 declares &gt;=3.10, requirements/README.rst:11 says 3.8+.</p><p class="repro-note"><strong>Sandboxed repro:</strong> <code>REPRO_CONFIRMED: Python literal version [&#x27;3.10&#x27;] at setup.py:151 conflicts with [&#x27;3.11&#x27;, &#x27;3.8&#x27;] at README.rst:125</code></p>
-  <button type="button" class="toggle" aria-expanded="false" aria-controls="pub-cites-18">Read GitHub citations</button><div class="cites" id="pub-cites-18" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path"><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/README.rst#L125">README.rst:125</a></p><blockquote>&ldquo;Python (3.11+)&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path"><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/setup.py#L151">setup.py:151</a></p><blockquote>&ldquo;python_requires=&quot;&gt;=3.10&quot;,&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 3</p><p class="cite-path"><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/requirements/README.rst#L11">requirements/README.rst:11</a></p><blockquote>&ldquo;Default requirements for Python 3.8+.&rdquo;</blockquote></div></div>
+  <button type="button" class="toggle" aria-expanded="false" aria-controls="pub-cites-18">Read GitHub citations</button> <button type="button" class="toggle repro-toggle" aria-expanded="false" aria-controls="pub-repro-18">Inspect sandbox stdout</button><pre class="repro-out" id="pub-repro-18" hidden>CODE_VER_LITERAL: setup.py:151 -&gt; python_requires=&quot;&gt;=3.10&quot;, (versions=[&#x27;3.10&#x27;])
+DOC_VER_LINE: README.rst:125 -&gt; - Python (3.11+)     Default requirements for Python 3.8+. (versions=[&#x27;3.11&#x27;, &#x27;3.8&#x27;])
+REPRO_CONFIRMED: Python literal version [&#x27;3.10&#x27;] at setup.py:151 conflicts with [&#x27;3.11&#x27;, &#x27;3.8&#x27;] at README.rst:125</pre><div class="cites" id="pub-cites-18" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path"><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/README.rst#L125">README.rst:125</a></p><blockquote>&ldquo;Python (3.11+)&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path"><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/setup.py#L151">setup.py:151</a></p><blockquote>&ldquo;python_requires=&quot;&gt;=3.10&quot;,&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 3</p><p class="cite-path"><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/requirements/README.rst#L11">requirements/README.rst:11</a></p><blockquote>&ldquo;Default requirements for Python 3.8+.&rdquo;</blockquote></div></div>
 </article>
 <article class="entry p-entry" data-corpus="celery"
   data-pstatus="verified_real"
+  data-repro=""
   data-pseverity="medium">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">celery/celery (--passes 4) &middot; duplicate_or_stale_record &middot; severity medium &middot; passes 1,3,4</p>
@@ -425,15 +941,19 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="celery"
   data-pstatus="verified_real"
+  data-repro="confirmed"
   data-pseverity="medium">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">celery/celery (--passes 4) &middot; code_vs_docs &middot; severity medium &middot; passes 1,3,4 <span class="repro-ok">REPRO-CONFIRMED</span></p>
   <p class="claim">The worker-heartbeat interval disagrees between docs and code: the monitoring guide says a heartbeat is sent every minute and a worker is offline after 2 minutes, but the Heart implementation defaults to one heartbeat every 2.0 seconds.</p>
   <p class="handnote"><strong>Hand-check (real):</strong> docs/userguide/monitoring.rst:836 says worker-heartbeat is sent every minute; celery/worker/heartbeat.py:28 defaults to 2.0s.</p><p class="repro-note"><strong>Sandboxed repro:</strong> <code>REPRO_CONFIRMED: Python AST numeric values [2.0] at celery/worker/heartbeat.py:28 conflict with [60.0, 120.0] at docs/userguide/monitoring.rst:830</code></p>
-  <button type="button" class="toggle" aria-expanded="false" aria-controls="pub-cites-20">Read GitHub citations</button><div class="cites" id="pub-cites-20" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path"><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/monitoring.rst#L830">docs/userguide/monitoring.rst:830</a></p><blockquote>&ldquo;worker-heartbeat&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path"><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/monitoring.rst#L836">docs/userguide/monitoring.rst:836</a></p><blockquote>&ldquo;Sent every minute, if the worker hasn&#x27;t sent a heartbeat in 2 minutes,&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 3</p><p class="cite-path"><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/worker/heartbeat.py#L28">celery/worker/heartbeat.py:28</a></p><blockquote>&ldquo;self.interval = float(interval or 2.0)&rdquo;</blockquote></div></div>
+  <button type="button" class="toggle" aria-expanded="false" aria-controls="pub-cites-20">Read GitHub citations</button> <button type="button" class="toggle repro-toggle" aria-expanded="false" aria-controls="pub-repro-20">Inspect sandbox stdout</button><pre class="repro-out" id="pub-repro-20" hidden>CODE_AST: celery/worker/heartbeat.py:28 -&gt; self.interval = float(interval or 2.0) (values=[2.0])
+DOC_LINE: docs/userguide/monitoring.rst:830 -&gt; worker-heartbeat Sent every minute, if the worker hasn&#x27;t sent a heartbeat in 2 minutes, (values=[60.0, 120.0])
+REPRO_CONFIRMED: Python AST numeric values [2.0] at celery/worker/heartbeat.py:28 conflict with [60.0, 120.0] at docs/userguide/monitoring.rst:830</pre><div class="cites" id="pub-cites-20" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path"><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/monitoring.rst#L830">docs/userguide/monitoring.rst:830</a></p><blockquote>&ldquo;worker-heartbeat&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path"><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/monitoring.rst#L836">docs/userguide/monitoring.rst:836</a></p><blockquote>&ldquo;Sent every minute, if the worker hasn&#x27;t sent a heartbeat in 2 minutes,&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 3</p><p class="cite-path"><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/worker/heartbeat.py#L28">celery/worker/heartbeat.py:28</a></p><blockquote>&ldquo;self.interval = float(interval or 2.0)&rdquo;</blockquote></div></div>
 </article>
 <article class="entry p-entry" data-corpus="celery"
   data-pstatus="verified_real"
+  data-repro=""
   data-pseverity="high">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">celery/celery (--passes 4) &middot; other &middot; severity high &middot; passes 2,3</p>
@@ -443,24 +963,31 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="celery"
   data-pstatus="verified_real"
+  data-repro="confirmed"
   data-pseverity="medium">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">celery/celery (--passes 4) &middot; code_vs_docs &middot; severity medium &middot; passes 2,3 <span class="repro-ok">REPRO-CONFIRMED</span></p>
   <p class="claim">The documented default CouchDB port is 8091, but the CouchDB backend code defaults to 5984.</p>
   <p class="handnote"><strong>Hand-check (real):</strong> docs/userguide/configuration.rst:2908 says CouchDB default port is 8091 (Couchbase port); celery/backends/couchdb.py:32 sets port = 5984.</p><p class="repro-note"><strong>Sandboxed repro:</strong> <code>REPRO_CONFIRMED: Python AST numeric values [5984.0] at celery/backends/couchdb.py:32 conflict with [8091.0] at docs/userguide/configuration.rst:2908</code></p>
-  <button type="button" class="toggle" aria-expanded="false" aria-controls="pub-cites-22">Read GitHub citations</button><div class="cites" id="pub-cites-22" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path"><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/configuration.rst#L2908">docs/userguide/configuration.rst:2908</a></p><blockquote>&ldquo;The port the CouchDB server is listening to. Defaults to ``8091``.&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path"><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/backends/couchdb.py#L32">celery/backends/couchdb.py:32</a></p><blockquote>&ldquo;port = 5984&rdquo;</blockquote></div></div>
+  <button type="button" class="toggle" aria-expanded="false" aria-controls="pub-cites-22">Read GitHub citations</button> <button type="button" class="toggle repro-toggle" aria-expanded="false" aria-controls="pub-repro-22">Inspect sandbox stdout</button><pre class="repro-out" id="pub-repro-22" hidden>CODE_AST: celery/backends/couchdb.py:32 -&gt; port = 5984 (values=[5984.0])
+DOC_LINE: docs/userguide/configuration.rst:2908 -&gt; The port the CouchDB server is listening to. Defaults to ``8091``. (values=[8091.0])
+REPRO_CONFIRMED: Python AST numeric values [5984.0] at celery/backends/couchdb.py:32 conflict with [8091.0] at docs/userguide/configuration.rst:2908</pre><div class="cites" id="pub-cites-22" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path"><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/configuration.rst#L2908">docs/userguide/configuration.rst:2908</a></p><blockquote>&ldquo;The port the CouchDB server is listening to. Defaults to ``8091``.&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path"><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/backends/couchdb.py#L32">celery/backends/couchdb.py:32</a></p><blockquote>&ldquo;port = 5984&rdquo;</blockquote></div></div>
 </article>
 <article class="entry p-entry" data-corpus="celery"
   data-pstatus="verified_real"
+  data-repro="confirmed"
   data-pseverity="medium">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">celery/celery (--passes 4) &middot; code_vs_docs &middot; severity medium &middot; passes 2 <span class="repro-ok">REPRO-CONFIRMED</span></p>
   <p class="claim">The worker direct queue suffix is documented as .dq but the code builds worker direct queue names with .dq2.</p>
   <p class="handnote"><strong>Hand-check (real):</strong> docs/userguide/configuration.rst:3189 shows direct queue name w1@example.com.dq; celery/utils/nodenames.py:17 uses WORKER_DIRECT_QUEUE_FORMAT = &#x27;{hostname}.dq2&#x27;.</p><p class="repro-note"><strong>Sandboxed repro:</strong> <code>REPRO_CONFIRMED: Python format &#x27;{hostname}.dq2&#x27; produces &#x27;w1@example.com.dq2&#x27;, conflicting with doc &#x27;w1@example.com.dq&#x27;</code></p>
-  <button type="button" class="toggle" aria-expanded="false" aria-controls="pub-cites-23">Read GitHub citations</button><div class="cites" id="pub-cites-23" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path"><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/configuration.rst#L3189">docs/userguide/configuration.rst:3189</a></p><blockquote>&ldquo;w1@example.com.dq&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path"><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/utils/nodenames.py#L17">celery/utils/nodenames.py:17</a></p><blockquote>&ldquo;WORKER_DIRECT_QUEUE_FORMAT = &#x27;{hostname}.dq2&#x27;&rdquo;</blockquote></div></div>
+  <button type="button" class="toggle" aria-expanded="false" aria-controls="pub-cites-23">Read GitHub citations</button> <button type="button" class="toggle repro-toggle" aria-expanded="false" aria-controls="pub-repro-23">Inspect sandbox stdout</button><pre class="repro-out" id="pub-repro-23" hidden>CODE_TEMPLATE: celery/utils/nodenames.py:17 -&gt; &#x27;{hostname}.dq2&#x27; (renders &#x27;w1@example.com.dq2&#x27;)
+DOC_EXAMPLE: docs/userguide/configuration.rst:3189 -&gt; w1@example.com.dq
+REPRO_CONFIRMED: Python format &#x27;{hostname}.dq2&#x27; produces &#x27;w1@example.com.dq2&#x27;, conflicting with doc &#x27;w1@example.com.dq&#x27;</pre><div class="cites" id="pub-cites-23" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path"><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/configuration.rst#L3189">docs/userguide/configuration.rst:3189</a></p><blockquote>&ldquo;w1@example.com.dq&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path"><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/utils/nodenames.py#L17">celery/utils/nodenames.py:17</a></p><blockquote>&ldquo;WORKER_DIRECT_QUEUE_FORMAT = &#x27;{hostname}.dq2&#x27;&rdquo;</blockquote></div></div>
 </article>
 <article class="entry p-entry" data-corpus="celery"
   data-pstatus="verified_disclosed"
+  data-repro=""
   data-pseverity="medium">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">celery/celery (--passes 4) &middot; code_vs_docs &middot; severity medium &middot; passes 2 <span class="tic">DISCLOSED</span></p>
@@ -470,15 +997,19 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="celery"
   data-pstatus="verified_real"
+  data-repro="confirmed"
   data-pseverity="low">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">celery/celery (--passes 4) &middot; number_drift &middot; severity low &middot; passes 3 <span class="repro-ok">REPRO-CONFIRMED</span></p>
   <p class="claim">The remote-debugging guide gives 6900 as the default base port, while the RDB implementation sets DEFAULT_PORT to 6899.</p>
   <p class="handnote"><strong>Hand-check (real):</strong> docs/userguide/debugging.rst:39 says remote debugger base port is 6900; celery/contrib/rdb.py:56 sets DEFAULT_PORT = 6899.</p><p class="repro-note"><strong>Sandboxed repro:</strong> <code>REPRO_CONFIRMED: Python AST numeric values [6899.0] at celery/contrib/rdb.py:56 conflict with [6900.0] at docs/userguide/debugging.rst:39</code></p>
-  <button type="button" class="toggle" aria-expanded="false" aria-controls="pub-cites-25">Read GitHub citations</button><div class="cites" id="pub-cites-25" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path"><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/debugging.rst#L39">docs/userguide/debugging.rst:39</a></p><blockquote>&ldquo;available port, starting from the base port (6900 by default).&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path"><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/contrib/rdb.py#L56">celery/contrib/rdb.py:56</a></p><blockquote>&ldquo;DEFAULT_PORT = 6899&rdquo;</blockquote></div></div>
+  <button type="button" class="toggle" aria-expanded="false" aria-controls="pub-cites-25">Read GitHub citations</button> <button type="button" class="toggle repro-toggle" aria-expanded="false" aria-controls="pub-repro-25">Inspect sandbox stdout</button><pre class="repro-out" id="pub-repro-25" hidden>CODE_AST: celery/contrib/rdb.py:56 -&gt; DEFAULT_PORT = 6899 (values=[6899.0])
+DOC_LINE: docs/userguide/debugging.rst:39 -&gt; available port, starting from the base port (6900 by default). (values=[6900.0])
+REPRO_CONFIRMED: Python AST numeric values [6899.0] at celery/contrib/rdb.py:56 conflict with [6900.0] at docs/userguide/debugging.rst:39</pre><div class="cites" id="pub-cites-25" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path"><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/debugging.rst#L39">docs/userguide/debugging.rst:39</a></p><blockquote>&ldquo;available port, starting from the base port (6900 by default).&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path"><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/contrib/rdb.py#L56">celery/contrib/rdb.py:56</a></p><blockquote>&ldquo;DEFAULT_PORT = 6899&rdquo;</blockquote></div></div>
 </article>
 <article class="entry p-entry" data-corpus="celery"
   data-pstatus="verified_real"
+  data-repro=""
   data-pseverity="medium">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">celery/celery (--passes 4) &middot; number_drift &middot; severity medium &middot; passes 4</p>
@@ -488,15 +1019,19 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="celery"
   data-pstatus="verified_real"
+  data-repro="confirmed"
   data-pseverity="medium">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">celery/celery (--passes 4) &middot; code_vs_docs &middot; severity medium &middot; passes 4 <span class="repro-ok">REPRO-CONFIRMED</span></p>
   <p class="claim">The protocol reference documents the timelimit header as (soft, hard), while the task request documentation and the AMQP message code use (hard, soft).</p>
   <p class="handnote"><strong>Hand-check (real):</strong> docs/internals/protocol.rst:48 specifies &#x27;timelimit&#x27;: (soft, hard); celery/app/amqp.py:425 sends [time_limit, soft_time_limit] = (hard, soft).</p><p class="repro-note"><strong>Sandboxed repro:</strong> <code>REPRO_CONFIRMED: Python AST order [&#x27;time_limit&#x27;, &#x27;soft_time_limit&#x27;] reverses documented order (soft, hard)</code></p>
-  <button type="button" class="toggle" aria-expanded="false" aria-controls="pub-cites-27">Read GitHub citations</button><div class="cites" id="pub-cites-27" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path"><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/internals/protocol.rst#L48">docs/internals/protocol.rst:48</a></p><blockquote>&ldquo;&#x27;timelimit&#x27;: (soft, hard),&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path"><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/tasks.rst#L351">docs/userguide/tasks.rst:351</a></p><blockquote>&ldquo;A 2-item sequence ``(hard, soft)`` of the current time limits&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 3</p><p class="cite-path"><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/app/amqp.py#L425">celery/app/amqp.py:425</a></p><blockquote>&ldquo;&#x27;timelimit&#x27;: [time_limit, soft_time_limit],&rdquo;</blockquote></div></div>
+  <button type="button" class="toggle" aria-expanded="false" aria-controls="pub-cites-27">Read GitHub citations</button> <button type="button" class="toggle repro-toggle" aria-expanded="false" aria-controls="pub-repro-27">Inspect sandbox stdout</button><pre class="repro-out" id="pub-repro-27" hidden>CODE_AST_SEQ: celery/app/amqp.py:425 -&gt; [&#x27;time_limit&#x27;, &#x27;soft_time_limit&#x27;]
+DOC_TUPLE: docs/internals/protocol.rst:48 -&gt; (soft, hard)
+REPRO_CONFIRMED: Python AST order [&#x27;time_limit&#x27;, &#x27;soft_time_limit&#x27;] reverses documented order (soft, hard)</pre><div class="cites" id="pub-cites-27" hidden><div class="cite"><p class="cite-side">Side 1</p><p class="cite-path"><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/internals/protocol.rst#L48">docs/internals/protocol.rst:48</a></p><blockquote>&ldquo;&#x27;timelimit&#x27;: (soft, hard),&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 2</p><p class="cite-path"><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/tasks.rst#L351">docs/userguide/tasks.rst:351</a></p><blockquote>&ldquo;A 2-item sequence ``(hard, soft)`` of the current time limits&rdquo;</blockquote></div><div class="cite"><p class="cite-side">Side 3</p><p class="cite-path"><a href="https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/app/amqp.py#L425">celery/app/amqp.py:425</a></p><blockquote>&ldquo;&#x27;timelimit&#x27;: [time_limit, soft_time_limit],&rdquo;</blockquote></div></div>
 </article>
 <article class="entry p-entry" data-corpus="celery"
   data-pstatus="verified_real"
+  data-repro=""
   data-pseverity="medium">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">celery/celery (--passes 4) &middot; duplicate_or_stale_record &middot; severity medium &middot; passes 4</p>
@@ -506,6 +1041,7 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="celery"
   data-pstatus="rejected"
+  data-repro=""
   data-pseverity="medium">
   <div class="stamp bad" aria-hidden="true">REJECTED</div>
   <p class="entry-meta">celery/celery (--passes 4) &middot; rejected &middot; severity medium &middot; passes 1</p>
@@ -515,6 +1051,7 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="celery"
   data-pstatus="rejected"
+  data-repro=""
   data-pseverity="medium">
   <div class="stamp bad" aria-hidden="true">REJECTED</div>
   <p class="entry-meta">celery/celery (--passes 4) &middot; rejected &middot; severity medium &middot; passes 2</p>
@@ -524,6 +1061,7 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="celery"
   data-pstatus="rejected"
+  data-repro=""
   data-pseverity="medium">
   <div class="stamp bad" aria-hidden="true">REJECTED</div>
   <p class="entry-meta">celery/celery (--passes 4) &middot; rejected &middot; severity medium &middot; passes 3</p>
@@ -533,6 +1071,7 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="celery"
   data-pstatus="rejected"
+  data-repro=""
   data-pseverity="medium">
   <div class="stamp bad" aria-hidden="true">REJECTED</div>
   <p class="entry-meta">celery/celery (--passes 4) &middot; rejected &middot; severity medium &middot; passes 3</p>
@@ -542,6 +1081,7 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="celery"
   data-pstatus="rejected"
+  data-repro=""
   data-pseverity="medium">
   <div class="stamp bad" aria-hidden="true">REJECTED</div>
   <p class="entry-meta">celery/celery (--passes 4) &middot; rejected &middot; severity medium &middot; passes 4</p>
@@ -551,6 +1091,7 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="celery"
   data-pstatus="verified_false"
+  data-repro=""
   data-pseverity="medium">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">celery/celery (--passes 2) &middot; status_conflict &middot; severity medium &middot; passes 1 <span class="tic">CONTEXT-MISREAD</span></p>
@@ -560,6 +1101,7 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="sec-intc"
   data-pstatus="verified_disclosed"
+  data-repro=""
   data-pseverity="medium">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">Intel SEC EDGAR (INTC) &middot; number_drift &middot; severity medium &middot; passes 1 <span class="tic">DISCLOSED</span></p>
@@ -569,6 +1111,7 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="sec-intc"
   data-pstatus="verified_real"
+  data-repro=""
   data-pseverity="medium">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">Intel SEC EDGAR (INTC) &middot; number_drift &middot; severity medium &middot; passes 2</p>
@@ -578,6 +1121,7 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="sec-intc"
   data-pstatus="verified_real"
+  data-repro=""
   data-pseverity="low">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">Intel SEC EDGAR (INTC) &middot; number_drift &middot; severity low &middot; passes 3</p>
@@ -587,6 +1131,7 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="sec-intc"
   data-pstatus="verified_real"
+  data-repro=""
   data-pseverity="medium">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">Intel SEC EDGAR (--agent) &middot; number_drift &middot; severity medium &middot; agent_round_1</p>
@@ -596,6 +1141,7 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="sec-intc"
   data-pstatus="verified_real"
+  data-repro=""
   data-pseverity="medium">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">Intel SEC EDGAR (--agent) &middot; status_conflict &middot; severity medium &middot; agent_round_2</p>
@@ -605,6 +1151,7 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="sec-intc"
   data-pstatus="rejected"
+  data-repro=""
   data-pseverity="medium">
   <div class="stamp bad" aria-hidden="true">REJECTED</div>
   <p class="entry-meta">Intel SEC EDGAR (INTC) &middot; rejected &middot; severity medium</p>
@@ -614,6 +1161,7 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="sec-intc"
   data-pstatus="rejected"
+  data-repro=""
   data-pseverity="medium">
   <div class="stamp bad" aria-hidden="true">REJECTED</div>
   <p class="entry-meta">Intel SEC EDGAR (INTC) &middot; rejected &middot; severity medium</p>
@@ -623,6 +1171,7 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="sec-ford"
   data-pstatus="verified_real"
+  data-repro=""
   data-pseverity="medium">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">Ford SEC EDGAR (F, --agent) &middot; number_drift &middot; severity medium &middot; agent_round_1</p>
@@ -632,6 +1181,7 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="sec-ford"
   data-pstatus="rejected"
+  data-repro=""
   data-pseverity="medium">
   <div class="stamp bad" aria-hidden="true">REJECTED</div>
   <p class="entry-meta">Ford SEC EDGAR (F) &middot; rejected &middot; severity medium &middot; initial</p>
@@ -641,6 +1191,7 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="sec-ford"
   data-pstatus="rejected"
+  data-repro=""
   data-pseverity="medium">
   <div class="stamp bad" aria-hidden="true">REJECTED</div>
   <p class="entry-meta">Ford SEC EDGAR (F) &middot; rejected &middot; severity medium &middot; initial</p>
@@ -650,6 +1201,7 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="sec-ford"
   data-pstatus="rejected"
+  data-repro=""
   data-pseverity="medium">
   <div class="stamp bad" aria-hidden="true">REJECTED</div>
   <p class="entry-meta">Ford SEC EDGAR (F) &middot; rejected &middot; severity medium &middot; initial</p>
@@ -659,6 +1211,7 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="requests"
   data-pstatus="verified_real"
+  data-repro=""
   data-pseverity="medium">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">psf/requests (--passes 2 --agent) &middot; code_vs_docs &middot; severity medium &middot; passes 1 &middot; initial</p>
@@ -668,6 +1221,7 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="requests"
   data-pstatus="verified_real"
+  data-repro="confirmed"
   data-pseverity="medium">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">psf/requests (--passes 2 --agent) &middot; code_vs_docs &middot; severity medium &middot; passes 1,2 &middot; initial <span class="repro-ok">REPRO-CONFIRMED</span></p>
@@ -677,6 +1231,7 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="requests"
   data-pstatus="verified_real"
+  data-repro="confirmed"
   data-pseverity="medium">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">psf/requests (--passes 2 --agent) &middot; number_drift &middot; severity medium &middot; passes 1 &middot; initial <span class="repro-ok">REPRO-CONFIRMED</span></p>
@@ -686,6 +1241,7 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="requests"
   data-pstatus="verified_real"
+  data-repro=""
   data-pseverity="medium">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">psf/requests (--passes 2 --agent) &middot; status_conflict &middot; severity medium &middot; passes 1 &middot; initial</p>
@@ -695,6 +1251,7 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="requests"
   data-pstatus="verified_real"
+  data-repro=""
   data-pseverity="medium">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">psf/requests (--passes 2 --agent) &middot; status_conflict &middot; severity medium &middot; passes 1,2 &middot; initial</p>
@@ -704,6 +1261,7 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="requests"
   data-pstatus="verified_real"
+  data-repro="confirmed"
   data-pseverity="low">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">psf/requests (--passes 2 --agent) &middot; code_vs_docs &middot; severity low &middot; passes 1,2 &middot; initial <span class="repro-ok">REPRO-CONFIRMED</span></p>
@@ -713,6 +1271,7 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="requests"
   data-pstatus="verified_real"
+  data-repro=""
   data-pseverity="medium">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">psf/requests (--passes 2 --agent) &middot; code_vs_docs &middot; severity medium &middot; passes 2 &middot; initial</p>
@@ -722,6 +1281,7 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="requests"
   data-pstatus="verified_disclosed"
+  data-repro=""
   data-pseverity="low">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">psf/requests (--passes 2 --agent) &middot; code_vs_docs &middot; severity low &middot; agent_round_1 <span class="tic">DISCLOSED</span></p>
@@ -731,6 +1291,7 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="requests"
   data-pstatus="verified_real"
+  data-repro=""
   data-pseverity="medium">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">psf/requests (--passes 2 --agent) &middot; duplicate_or_stale_record &middot; severity medium &middot; agent_round_1</p>
@@ -740,6 +1301,7 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="requests"
   data-pstatus="verified_real"
+  data-repro=""
   data-pseverity="low">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">psf/requests (--passes 2 --agent) &middot; number_drift &middot; severity low &middot; agent_round_1</p>
@@ -749,6 +1311,7 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="requests"
   data-pstatus="verified_real"
+  data-repro=""
   data-pseverity="medium">
   <div class="stamp ok" aria-hidden="true">VERIFIED</div>
   <p class="entry-meta">psf/requests (--passes 2 --agent) &middot; status_conflict &middot; severity medium &middot; agent_round_1</p>
@@ -758,6 +1321,7 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="requests"
   data-pstatus="rejected"
+  data-repro=""
   data-pseverity="medium">
   <div class="stamp bad" aria-hidden="true">REJECTED</div>
   <p class="entry-meta">psf/requests (--passes 2 --agent) &middot; rejected &middot; severity medium &middot; initial</p>
@@ -767,6 +1331,7 @@ and 13 verifier rejections. Expand any entry to click source lines on GitHub or 
 </article>
 <article class="entry p-entry" data-corpus="requests"
   data-pstatus="rejected"
+  data-repro=""
   data-pseverity="medium">
   <div class="stamp bad" aria-hidden="true">REJECTED</div>
   <p class="entry-meta">psf/requests (--passes 2 --agent) &middot; rejected &middot; severity medium &middot; initial</p>
@@ -894,6 +1459,43 @@ direct queue <code>.dq2</code> vs <code>.dq</code>, RDB <code>6899</code> vs <co
 <code>SSLError</code>, <code>urllib3 minor &gt;= 21</code> vs <code>&gt;=1.26,&lt;3</code>,
 <code>api.py</code> 8 public functions vs <code>7 methods</code>) &mdash; plus
 <strong>5 repro-failed</strong> and <strong>14 not-runnable</strong>.</p>
+
+
+<h2>Closed-loop verification harness (--harness, zero source mutation)</h2>
+<p>One command (<code>python3 context_autopsy.py /path/to/repo --harness</code>) closes the loop from
+detection to verified repair without modifying the user&rsquo;s repository on disk: it packs, audits,
+verifies citations, runs <code>--repro</code>, synthesizes a minimal unified diff inside an isolated
+temporary copy, verifies Python AST syntax, re-runs the sandboxed repro to confirm the contradiction
+flips off, re-runs <code>verifier.py</code> to confirm the stale finding resolves, and writes
+<code>applied_fixes/*.diff</code> + <code>autopsy-kb/FIX_LEDGER.md</code>. Across pinned checkouts of
+Flask+Werkzeug, Celery, and Requests (<span class="cite-path">evidence/harness_closed_loop_v2_public.json</span>,
+$0 API cost): <strong>17/19 fix-verified</strong>
+(8/10 Flask+Werkzeug including Werkzeug <code>Response.set_data</code>, <code>ProxyFix</code>,
+<code>ImmutableOrderedMultiDict</code> &amp; <code>max_form_memory_parts</code>; Celery 6/6; and
+Requests 3/3 including Python <code>minor &gt;= 21 &rarr; 26</code>),
+<strong>0 fix-failed</strong>, and
+2 honestly refused <code>not-patched</code> architectural items (<code>DuplicateRuleError</code>,
+<code>SharedDataMiddleware</code>).</p>
+<div class="tablewrap"><table>
+<tr><th>Public Ecosystem</th><th class="num">Repro-confirmed in</th>
+<th class="num">Fix-verified</th><th class="num">Fix-failed</th><th class="num">Not-patched</th></tr>
+<tr><td>pallets/flask + werkzeug</td><td class='num'>10</td><td class='num'><strong>8</strong></td><td class='num'>0</td><td class='num'>2</td></tr><tr><td>celery/celery (--passes 4)</td><td class='num'>6</td><td class='num'><strong>6</strong></td><td class='num'>0</td><td class='num'>0</td></tr><tr><td>psf/requests (--passes 2 --agent)</td><td class='num'>3</td><td class='num'><strong>3</strong></td><td class='num'>0</td><td class='num'>0</td></tr><tr><td><strong>Total across 3 ecosystems</strong></td><td class='num'><strong>19</strong></td><td class='num'><strong>17</strong></td><td class='num'>0</td><td class='num'>2</td></tr></table></div>
+
+<h2>Task-grounded scale curve: 66K to 3.69M prompt tokens</h2>
+<p>Synthesized directly from committed API usage JSONs via <code>scale_curve.py</code>
+(<span class="cite-path">evidence/scale_curve_public.json</span>, zero synthetic padding).
+Measures real cross-file contradiction recall, 128K BM25 behavior across archive sizes (still getting
+3 verified hits at 10.37% char coverage on a 10-filing Apple archive before collapsing to 0/0 at
+3.87&ndash;4.11% char coverage on 14-filing Intel and Ford archives), and 99%+ prefix-cache stability
+all the way up to <strong>3,686,068 prompt tokens</strong>
+(92% of Savant&rsquo;s 4M window).</p>
+<svg viewBox="0 0 880 370" width="100%" role="img" aria-label="Task-grounded full-context scale curve (192K to 3.69M Savant tokens)" style="max-width:880px;display:block;margin:8px 0"><text x="0" y="27" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">psf/requests Full + --agent (192K</text><rect x="275" y="12" width="15" height="18" fill="#b33a1f" opacity="0.85"/><text x="298" y="27" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">0.19M tok · 11 ver (10 real)</text><text x="0" y="61" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">Product Folder Full Context (258K</text><rect x="275" y="46" width="21" height="18" fill="#b33a1f" opacity="0.85"/><text x="304" y="61" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">0.26M tok · 4 ver (2 real)</text><text x="0" y="95" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">Flask + Werkzeug Cross-Repo (875K</text><rect x="275" y="80" width="70" height="18" fill="#b33a1f" opacity="0.85"/><text x="353" y="95" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">0.88M tok · 16 ver (13 real)</text><text x="0" y="129" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">Benchmark v2 Full Context (1.38M)</text><rect x="275" y="114" width="110" height="18" fill="#b33a1f" opacity="0.85"/><text x="393" y="129" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">1.38M tok · 12 ver (12 real)</text><text x="0" y="163" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">Intel SEC Full Context (1.57M, 14</text><rect x="275" y="148" width="126" height="18" fill="#b33a1f" opacity="0.85"/><text x="409" y="163" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">1.57M tok · 5 ver (4 real)</text><text x="0" y="197" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">Ford SEC Full Context (1.75M, 14 </text><rect x="275" y="182" width="140" height="18" fill="#b33a1f" opacity="0.85"/><text x="423" y="197" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">1.75M tok · 1 ver (1 real)</text><text x="0" y="231" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">Celery Full Context (1.76M, 646 f</text><rect x="275" y="216" width="141" height="18" fill="#b33a1f" opacity="0.85"/><text x="424" y="231" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">1.76M tok · 11 ver (10 real)</text><text x="0" y="265" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">Planted v1 Explicit (2.35M)</text><rect x="275" y="250" width="188" height="18" fill="#b33a1f" opacity="0.85"/><text x="471" y="265" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">2.35M tok · 20 ver (20 real)</text><text x="0" y="299" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">Planted v1 Indirect (2.98M)</text><rect x="275" y="284" width="238" height="18" fill="#b33a1f" opacity="0.85"/><text x="521" y="299" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">2.98M tok · 15 ver (19 real)</text><text x="0" y="333" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">Flagship VULTUR Final Pack (3.69M</text><rect x="275" y="318" width="295" height="18" fill="#b33a1f" opacity="0.85"/><text x="578" y="333" font-size="13.5" font-family="ui-monospace,monospace" fill="#1a1710">3.69M tok · 5 ver (5 real)</text></svg>
+<details class="raw-ledger"><summary>Inspect raw 17-run scale curve table (66K to 3.69M tokens)</summary>
+<div class="tablewrap"><table>
+<tr><th>Run</th><th>Arm</th><th class="num">Prompt tok</th><th class="num">Cache %</th>
+<th class="num">Verified</th><th class="num">List cost</th><th>Observed regime</th></tr>
+<tr><td>Intel SEC 128K BM25 (~58K/pass)</td><td>bm25_small</td><td class='num'>57,690</td><td class='num'>99.8%</td><td class='num'>0 (0 real)</td><td class='num'>$0.0237</td><td>4.11% chars -&gt; 0 verified / 0 rejected (0/5 full-context pairs retrieved)</td></tr><tr><td>Apple SEC 128K BM25 (~65K/pass)</td><td>bm25_small</td><td class='num'>65,412</td><td class='num'>100.0%</td><td class='num'>3 (1 real)</td><td class='num'>$0.0252</td><td>10.37% chars across 10 filings -&gt; 3 verified (1 real, 2 disclosed); shows small-archive regime where BM25 still hits before collapsing to 0/0 at 1.57M-1.75M</td></tr><tr><td>Ford SEC 128K BM25 (~66K/pass)</td><td>bm25_small</td><td class='num'>65,586</td><td class='num'>99.9%</td><td class='num'>0 (0 real)</td><td class='num'>$0.0312</td><td>3.87% chars -&gt; 0 verified / 0 rejected (0/1 full-context pair retrieved)</td></tr><tr><td>VULTUR D64 BM25 (~66K)</td><td>bm25_small</td><td class='num'>65,814</td><td class='num'>0.0%</td><td class='num'>4 (3 real)</td><td class='num'>$0.0113</td><td>Domain-seeded queries (2.7% chars); 3/9 frozen recall matches single full pass</td></tr><tr><td>Celery 128K BM25 (~80K/pass)</td><td>bm25_small</td><td class='num'>79,800</td><td class='num'>99.9%</td><td class='num'>5 (5 real)</td><td class='num'>$0.0264</td><td>4.50% chars -&gt; 5 real doc conflicts, 0/4 code-vs-docs bugs, 1/9 both-sides retrieved</td></tr><tr><td>Benchmark v2 128K BM25 (~81K)</td><td>bm25_small</td><td class='num'>80,847</td><td class='num'>0.0%</td><td class='num'>2 (2 real)</td><td class='num'>$0.0138</td><td>Generic queries: 2/20 recall, 0/10 alias pairs (both runs)</td></tr><tr><td>VULTUR D128 BM25 (~131K)</td><td>bm25_small</td><td class='num'>131,284</td><td class='num'>0.0%</td><td class='num'>4 (2 real)</td><td class='num'>$0.0245</td><td>Domain-seeded queries (5.5% chars); 2/9 frozen recall</td></tr><tr><td>psf/requests Full + --agent (192K, 83 files)</td><td>full_context</td><td class='num'>191,761</td><td class='num'>100.0%</td><td class='num'>11 (10 real)</td><td class='num'>$0.0629</td><td>0 truncated; multi-turn --agent R1 99.06% cached ($0.0140); 3 repro-confirmed, 3/3 fix-verified</td></tr><tr><td>Product Folder Full Context (258K, 79 files)</td><td>full_context</td><td class='num'>258,473</td><td class='num'>0.0%</td><td class='num'>4 (2 real)</td><td class='num'>$0.0350</td><td>Ordinary product folder: 2 real, 2 disclosed, 0 false</td></tr><tr><td>Flask + Werkzeug Cross-Repo (875K, 453 files)</td><td>full_context</td><td class='num'>875,387</td><td class='num'>100.0%</td><td class='num'>16 (13 real)</td><td class='num'>$0.1123</td><td>0 truncated; multi-turn --agent 99.84% cached (5.89x cheaper); 10 repro-confirmed, 7 fix-verified</td></tr><tr><td>Benchmark v2 Full Context (1.38M)</td><td>full_context</td><td class='num'>1,380,384</td><td class='num'>0.0%</td><td class='num'>12 (12 real)</td><td class='num'>$0.0178</td><td>369 files (329 distractors): 8/20 &amp; 12/20 (13/20 union; alias 6/10)</td></tr><tr><td>Intel SEC Full Context (1.57M, 14 filings)</td><td>full_context</td><td class='num'>1,573,685</td><td class='num'>100.0%</td><td class='num'>5 (4 real)</td><td class='num'>$0.2058</td><td>0 truncated; Pass 2 99.997% cached; --agent R2 99.90% cached (Board Chair verified)</td></tr><tr><td>Ford SEC Full Context (1.75M, 14 filings)</td><td>full_context</td><td class='num'>1,749,852</td><td class='num'>100.0%</td><td class='num'>1 (1 real)</td><td class='num'>$0.3122</td><td>0 truncated; Pass 2 99.995% cached; --agent R1 99.93% cached (2026 proxy date error)</td></tr><tr><td>Celery Full Context (1.76M, 646 files)</td><td>full_context</td><td class='num'>1,759,854</td><td class='num'>100.0%</td><td class='num'>11 (10 real)</td><td class='num'>$0.2696</td><td>--passes 4: 99.99% cached P2-P4; 3-&gt;7-&gt;8-&gt;11 verified (10 real); 6 repro-confirmed, 6/6 fix-verified</td></tr><tr><td>Planted v1 Explicit (2.35M)</td><td>full_context</td><td class='num'>2,351,671</td><td class='num'>0.0%</td><td class='num'>20 (20 real)</td><td class='num'>$0.2381</td><td>20/20 verified recall across early/middle/late depths</td></tr><tr><td>Planted v1 Indirect (2.98M)</td><td>full_context</td><td class='num'>2,977,537</td><td class='num'>0.0%</td><td class='num'>15 (19 real)</td><td class='num'>$0.3004</td><td>19/20 raw recall (15/20 verified; 4/5 misses caused by v1 CSV-on-MD verifier bug, disclosed)</td></tr><tr><td>Flagship VULTUR Final Pack (3.69M, 366 files)</td><td>full_context</td><td class='num'>3,686,068</td><td class='num'>0.0%</td><td class='num'>5 (5 real)</td><td class='num'>$0.3785</td><td>92% of 4M window (161K tokens above subq-bench&#x27;s 3.52M cap); 9/9 frozen 4-pass union; --replay 9/4/0</td></tr></table></div>
+</details>
 
 
 <h2>Public controlled ablation: celery/celery (1.76M full vs 128K BM25)</h2>
@@ -1299,8 +1901,10 @@ Model subq-savant-1.4, streaming request(s) with deterministic citation verifica
   var pSev = document.getElementById('p-severity');
   var pShown = document.getElementById('p-shown');
   var applyPub = wireFilter('.p-entry', function (e) {
+    var statusOk = !pStatus.value
+      || (pStatus.value === 'repro_confirmed' ? e.dataset.repro === 'confirmed' : e.dataset.pstatus === pStatus.value);
     return (!pCorpus.value || e.dataset.corpus === pCorpus.value)
-      && (!pStatus.value || e.dataset.pstatus === pStatus.value)
+      && statusOk
       && (!pSev.value || e.dataset.pseverity === pSev.value);
   }, pShown);
   if (applyPub) {
