@@ -178,6 +178,26 @@ class MultiRootAndSarifTests(unittest.TestCase):
                     f"SVG text {text!r} at x={x} overflows viewBox width {vb_w}",
                 )
 
+    def test_interactive_simulator_payload_and_offline_contract(self):
+        docs_html = (ROOT / "docs" / "index.html").read_text()
+        m = re.search(
+            r'<script id="sim-data" type="application/json">(.*?)</script>',
+            docs_html, re.S,
+        )
+        self.assertIsNotNone(m, "missing embedded sim-data JSON in docs/index.html")
+        sim = json.loads(m.group(1).replace("<\\/", "</"))
+        for key in ("flask_werkzeug", "celery_passes4", "sec_intc", "sec_ford", "vultur"):
+            self.assertIn(key, sim)
+            steps = sim[key]["steps"]
+            self.assertEqual(len(steps), 5)
+            for st in steps:
+                self.assertTrue(st["title"])
+                self.assertTrue(st["metrics"])
+                self.assertTrue(st["detail"])
+        # Confirm zero external script/stylesheet CDN dependencies for offline use.
+        self.assertNotRegex(docs_html, r'<script[^>]+src=["\']https?://')
+        self.assertNotRegex(docs_html, r'<link[^>]+href=["\']https?://')
+
 
 if __name__ == "__main__":
     unittest.main()

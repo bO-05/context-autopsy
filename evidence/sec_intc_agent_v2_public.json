@@ -1,0 +1,211 @@
+{
+  "run": "Intel Corp (INTC) multi-turn --agent follow-up with read-only verifier hints (seeded from evidence/sec_intc_public.json)",
+  "entity": "INTEL CORP",
+  "ticker": "INTC",
+  "cik": "0000050863",
+  "date": "2026-12-12",
+  "model": "subq-savant-1.4",
+  "reasoning": "low",
+  "seed_evidence": "evidence/sec_intc_public.json",
+  "agent_summary": {
+    "max_rounds": 2,
+    "rounds_completed": 2,
+    "stop_reason": "max_rounds_reached",
+    "initial_verified": 3,
+    "final_verified": 5,
+    "agent_new_verified": 2,
+    "agent_usage": {
+      "prompt_tokens": 3151133,
+      "completion_tokens": 20645,
+      "total_tokens": 3171778,
+      "prompt_tokens_details": {
+        "cached_tokens": 1574272
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 19054
+      }
+    },
+    "agent_cost_usd_list": 0.183751,
+    "combined_usage": {
+      "prompt_tokens": 3151133,
+      "completion_tokens": 20645,
+      "total_tokens": 3171778,
+      "prompt_tokens_details": {
+        "cached_tokens": 1574272
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 19054
+      }
+    },
+    "combined_cost_usd_list": 0.183751,
+    "rounds": [
+      {
+        "round": 1,
+        "status": "completed",
+        "attempts": [
+          {
+            "attempt": 1,
+            "status": "ok",
+            "usage": {
+              "prompt_tokens": 1575257,
+              "completion_tokens": 12897,
+              "total_tokens": 1588154,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 12107
+              }
+            }
+          }
+        ],
+        "questions": [
+          "Following up on the verified numeric drift across INTC-2026-01-23-10-K.txt, INTC-2026-03-23-DEF14A.txt (The 2026 proxy statement says Intel retained a 49% minority interest in Altera, while the 2026 Form 10-K investment note says Intel's owners): check whether related tables, thresholds, targets, or summary claims elsewhere in the corpus repeat either conflicting figure or contradict adjacent quantities.",
+          "Following up on the verified numeric drift across INTC-2025-01-31-10-K.txt, INTC-2026-01-23-10-K.txt (Intel Foundry external revenue for fiscal 2024 is reported as $385 million in the FY2024 Form 10-K, but the FY2025 Form 10-K reports externa): check whether related tables, thresholds, targets, or summary claims elsewhere in the corpus repeat either conflicting figure or contradict adjacent quantities.",
+          "Following up on the verified numeric drift across INTC-2020-01-24-10-K.txt, INTC-2021-01-22-10-K.txt (R&D and MG&A as a percentage of revenue for fiscal 2019 is stated as 27.1% in the FY2019 Form 10-K but 27.4% for the same year in the FY2020): check whether related tables, thresholds, targets, or summary claims elsewhere in the corpus repeat either conflicting figure or contradict adjacent quantities.",
+          "Re-verify the rejected candidate across INTC-2026-01-23-10-K.txt, INTC-2026-03-23-DEF14A.txt (Headcount is reported as approximately 125,000 employees in the 2026 proxy statement, but the 2026 Form 10-K reports 85,100 people as of Dec) using exact filenames, `N|` line numbers, and verbatim quotes from the corpus, and surface any additional cross-file contradictions on related topics."
+        ],
+        "usage": {
+          "prompt_tokens": 1575257,
+          "completion_tokens": 12897,
+          "total_tokens": 1588154,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 12107
+          }
+        },
+        "cached_tokens": 0,
+        "cost_usd_list": 0.163974,
+        "verified_returned": 1,
+        "new_verified": 1,
+        "rejected": 2,
+        "error": null
+      },
+      {
+        "round": 2,
+        "status": "completed",
+        "attempts": [
+          {
+            "attempt": 1,
+            "status": "ok",
+            "usage": {
+              "prompt_tokens": 1575876,
+              "completion_tokens": 7748,
+              "total_tokens": 1583624,
+              "prompt_tokens_details": {
+                "cached_tokens": 1574272
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 6947
+              }
+            }
+          }
+        ],
+        "questions": [
+          "Following up on the verified numeric drift across INTC-2025-01-31-10-K.txt, INTC-2026-01-23-10-K.txt (Intel Foundry external revenue for fiscal 2023 is reported as $953 million in the FY2024 Form 10-K, but the FY2025 Form 10-K reports externa): check whether related tables, thresholds, targets, or summary claims elsewhere in the corpus repeat either conflicting figure or contradict adjacent quantities.",
+          "Re-verify the rejected candidate across INTC-2020-01-24-10-K.txt, INTC-2025-03-27-DEF14A.txt, INTC-2026-03-23-DEF14A.txt (The 2026 proxy states Intel has had an independent Board Chair for 'well more than a decade', but the filings record a non-independent Execu) using exact filenames, `N|` line numbers, and verbatim quotes from the corpus, and surface any additional cross-file contradictions on related topics.",
+          "Re-verify the rejected candidate across INTC-2026-01-23-10-K.txt, INTC-2026-03-23-DEF14A.txt (Headcount is stated as approximately 125,000 employees in the 2026 proxy statement, but the 2026 Form 10-K reports 85,100 worldwide employee) using exact filenames, `N|` line numbers, and verbatim quotes from the corpus, and surface any additional cross-file contradictions on related topics.",
+          "Re-verify the rejected candidate across INTC-2024-03-28-DEF14A.txt, INTC-2025-03-27-DEF14A.txt, INTC-2026-03-23-DEF14A.txt (The 2026 proxy states that Intel has had an independent Board Chair for 'well more than a decade', but the 2025 proxy records that Frank Yea) using exact filenames, `N|` line numbers, and verbatim quotes from the corpus, and surface any additional cross-file contradictions on related topics."
+        ],
+        "usage": {
+          "prompt_tokens": 1575876,
+          "completion_tokens": 7748,
+          "total_tokens": 1583624,
+          "prompt_tokens_details": {
+            "cached_tokens": 1574272
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 6947
+          }
+        },
+        "cached_tokens": 1574272,
+        "cost_usd_list": 0.019777,
+        "verified_returned": 1,
+        "new_verified": 1,
+        "rejected": 1,
+        "error": null
+      }
+    ]
+  },
+  "round_2_cache_hit_pct": 99.9,
+  "new_verified_findings": [
+    {
+      "label": "real",
+      "discovered_in": "agent_round_1",
+      "severity": "medium",
+      "type": "number_drift",
+      "claim": "Intel Foundry external revenue for fiscal 2023 is reported as $953 million in the FY2024 Form 10-K, but the FY2025 Form 10-K reports external foundry revenue of $547 million for 2023. No packed file records a restatement or reclassification of the external revenue amounts.",
+      "citations": [
+        {
+          "path": "INTC-2025-01-31-10-K.txt",
+          "line": 486,
+          "quote": "External revenue was $953 million, up $479 million from 2022",
+          "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086325000009/intc-20241228.htm"
+        },
+        {
+          "path": "INTC-2026-01-23-10-K.txt",
+          "line": 1313,
+          "quote": "$547 million in 2023",
+          "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000011/intc-20251227.htm"
+        }
+      ],
+      "hand_check_note": "FY2024 10-K:486 reports FY2023 Intel Foundry external revenue of $953M while FY2025 10-K:1313 reports $547M with no reconciliation note (separate FY2023 line corroborating the FY2024 $385M vs $159M shift)."
+    },
+    {
+      "label": "real",
+      "discovered_in": "agent_round_2",
+      "severity": "medium",
+      "type": "status_conflict",
+      "claim": "The 2026 proxy states that Intel has had an independent Board Chair for 'well more than a decade', but the record shows non-independent chairs within that window: the 2025 proxy says Frank Yeary served as Interim Executive Chair from December 2024 and was not deemed independent during that service, and the 2022 proxy records that Andy Bryant served as Executive Chair from 2012 until January 2020 as a former Intel executive.",
+      "citations": [
+        {
+          "path": "INTC-2026-03-23-DEF14A.txt",
+          "line": 835,
+          "quote": "For well more than a decade, Intel has had an independent Board Chair.",
+          "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000061/proxy2026.htm"
+        },
+        {
+          "path": "INTC-2025-03-27-DEF14A.txt",
+          "line": 1242,
+          "quote": "Frank D. Yeary previously served as our Interim Executive Chair and was not deemed to be independent during the period he served in that role.",
+          "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086325000054/intc-20250327.htm"
+        },
+        {
+          "path": "INTC-2025-03-27-DEF14A.txt",
+          "line": 996,
+          "quote": "in December 2024, upon the departure of our prior CEO, the Board appointed Mr. Yeary Interim Executive Chair",
+          "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086325000054/intc-20250327.htm"
+        },
+        {
+          "path": "INTC-2022-03-30-DEF14A.txt",
+          "line": 1077,
+          "quote": "as was the case with Mr. Andy Bryant, who served as Executive Chair from 2012 until January 2020",
+          "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086322000011/proxy2022.htm"
+        }
+      ],
+      "hand_check_note": "2026 DEF 14A:835 claims Intel has had an independent Board Chair 'for well more than a decade', directly contradicted by 2020 10-K (Andy Bryant Executive Chairman until Jan 2020 when independent Dr. Ishrak was elected) and 2025 DEF 14A:1242 (Frank D. Yeary served as non-independent Interim Executive Chair Dec 2024 - Mar 2025). Recovered in cached Round 2 (99.90% cache hit, $0.0198) via read-only verifier line-context diagnostic hint."
+    }
+  ],
+  "combined_verified_total": 5,
+  "combined_hand_check": {
+    "real": 4,
+    "disclosed_or_intentional": 1,
+    "false": 0
+  },
+  "autopsy_kb": {
+    "notes_count": 5,
+    "files": [
+      "2026-12-12-01-the-2026-proxy-statement-says-intel-retained.md",
+      "2026-12-12-02-intel-foundry-external-revenue-for-fiscal-20.md",
+      "2026-12-12-03-r-d-and-mg-a-as-a-percentage-of-revenue-for.md",
+      "2026-12-12-04-intel-foundry-external-revenue-for-fiscal-20.md",
+      "2026-12-12-05-the-2026-proxy-states-that-intel-has-had-an.md",
+      "INDEX.md",
+      "LEDGER.md"
+    ]
+  },
+  "paid_usd": 0.0,
+  "paid_note": "Inside SubQ free window through 2026-12-13; list cost computed from API usage."
+}

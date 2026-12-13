@@ -1,0 +1,770 @@
+{
+  "run": "celery/celery live --passes 4 accumulation curve audit",
+  "repo": "https://github.com/celery/celery",
+  "commit_sha": "72e1579830b3a475ae17a9109dab4a6fbb095adb",
+  "date": "2026-12-12",
+  "command": "python3 context_autopsy.py /tmp/repro-targets/celery --passes 4 --budget 2800000 --max-cost 1.20",
+  "model": "subq-savant-1.4",
+  "reasoning": "low",
+  "files_included": 646,
+  "est_tokens_used": 2799945,
+  "budget_tokens": 2800000,
+  "passes_summary": {
+    "passes_requested": 4,
+    "passes_completed": 4,
+    "passes_failed": 0,
+    "max_retries_per_pass": 2,
+    "feed_rejections": false,
+    "dedupe_rule": ">=2 shared normalized (path, line) anchors, OR >=1 shared anchor with matching canonical entity_id/tic_id",
+    "total_usage": {
+      "prompt_tokens": 7039416,
+      "completion_tokens": 81656,
+      "total_tokens": 7121072,
+      "prompt_tokens_details": {
+        "cached_tokens": 5279232
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 76519
+      }
+    },
+    "total_cost_usd_list": 0.269639,
+    "union_counts": {
+      "verified": 11,
+      "rejected": 5
+    },
+    "per_pass": [
+      {
+        "pass": 1,
+        "status": "completed",
+        "attempts": [
+          {
+            "attempt": 1,
+            "status": "ok",
+            "usage": {
+              "prompt_tokens": 1759854,
+              "completion_tokens": 7163,
+              "total_tokens": 1767017,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 6149
+              }
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1759854,
+          "completion_tokens": 7163,
+          "total_tokens": 1767017,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 6149
+          }
+        },
+        "cached_tokens": 0,
+        "cost_usd_list": 0.179567,
+        "counts": {
+          "verified": 3,
+          "rejected": 1
+        },
+        "error": null
+      },
+      {
+        "pass": 2,
+        "status": "completed",
+        "attempts": [
+          {
+            "attempt": 1,
+            "status": "ok",
+            "usage": {
+              "prompt_tokens": 1759854,
+              "completion_tokens": 22301,
+              "total_tokens": 1782155,
+              "prompt_tokens_details": {
+                "cached_tokens": 1759744
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 21345
+              }
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1759854,
+          "completion_tokens": 22301,
+          "total_tokens": 1782155,
+          "prompt_tokens_details": {
+            "cached_tokens": 1759744
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 21345
+          }
+        },
+        "cached_tokens": 1759744,
+        "cost_usd_list": 0.028759,
+        "counts": {
+          "verified": 5,
+          "rejected": 1
+        },
+        "error": null
+      },
+      {
+        "pass": 3,
+        "status": "completed",
+        "attempts": [
+          {
+            "attempt": 1,
+            "status": "ok",
+            "usage": {
+              "prompt_tokens": 1759854,
+              "completion_tokens": 35450,
+              "total_tokens": 1795304,
+              "prompt_tokens_details": {
+                "cached_tokens": 1759744
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 33875
+              }
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1759854,
+          "completion_tokens": 35450,
+          "total_tokens": 1795304,
+          "prompt_tokens_details": {
+            "cached_tokens": 1759744
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 33875
+          }
+        },
+        "cached_tokens": 1759744,
+        "cost_usd_list": 0.035333,
+        "counts": {
+          "verified": 6,
+          "rejected": 2
+        },
+        "error": null
+      },
+      {
+        "pass": 4,
+        "status": "completed",
+        "attempts": [
+          {
+            "attempt": 1,
+            "status": "ok",
+            "usage": {
+              "prompt_tokens": 1759854,
+              "completion_tokens": 16742,
+              "total_tokens": 1776596,
+              "prompt_tokens_details": {
+                "cached_tokens": 1759744
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 15150
+              }
+            }
+          }
+        ],
+        "usage": {
+          "prompt_tokens": 1759854,
+          "completion_tokens": 16742,
+          "total_tokens": 1776596,
+          "prompt_tokens_details": {
+            "cached_tokens": 1759744
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 15150
+          }
+        },
+        "cached_tokens": 1759744,
+        "cost_usd_list": 0.025979,
+        "counts": {
+          "verified": 6,
+          "rejected": 1
+        },
+        "error": null
+      }
+    ]
+  },
+  "accumulation_curve": [
+    {
+      "pass": 1,
+      "prompt_tokens": 1759854,
+      "cached_tokens": 0,
+      "completion_tokens": 7163,
+      "marginal_cost_usd_list": 0.179567,
+      "cumulative_cost_usd_list": 0.179567,
+      "pass_verified": 3,
+      "new_unique_verified": 3,
+      "cumulative_unique_verified": 3,
+      "new_real": 3,
+      "cumulative_real": 3
+    },
+    {
+      "pass": 2,
+      "prompt_tokens": 1759854,
+      "cached_tokens": 1759744,
+      "completion_tokens": 22301,
+      "marginal_cost_usd_list": 0.028759,
+      "cumulative_cost_usd_list": 0.208326,
+      "pass_verified": 5,
+      "new_unique_verified": 4,
+      "cumulative_unique_verified": 7,
+      "new_real": 3,
+      "cumulative_real": 6
+    },
+    {
+      "pass": 3,
+      "prompt_tokens": 1759854,
+      "cached_tokens": 1759744,
+      "completion_tokens": 35450,
+      "marginal_cost_usd_list": 0.035333,
+      "cumulative_cost_usd_list": 0.243659,
+      "pass_verified": 6,
+      "new_unique_verified": 1,
+      "cumulative_unique_verified": 8,
+      "new_real": 1,
+      "cumulative_real": 7
+    },
+    {
+      "pass": 4,
+      "prompt_tokens": 1759854,
+      "cached_tokens": 1759744,
+      "completion_tokens": 16742,
+      "marginal_cost_usd_list": 0.025979,
+      "cumulative_cost_usd_list": 0.269638,
+      "pass_verified": 6,
+      "new_unique_verified": 3,
+      "cumulative_unique_verified": 11,
+      "new_real": 3,
+      "cumulative_real": 10
+    }
+  ],
+  "union_counts": {
+    "verified": 11,
+    "rejected": 5
+  },
+  "hand_check": {
+    "real": 10,
+    "disclosed_or_intentional": 1,
+    "false": 0
+  },
+  "repro_counts": {
+    "repro-confirmed": 4,
+    "repro-failed": 3,
+    "not-runnable": 4
+  },
+  "paid_usd": 0.0,
+  "paid_note": "Inside SubQ free window through 2026-12-13; list cost shown from API usage.",
+  "findings": [
+    {
+      "label": "real",
+      "severity": "medium",
+      "type": "number_drift",
+      "found_in_passes": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "first_seen_pass": 1,
+      "verification_scope": "full",
+      "warnings": [],
+      "repro_status": "repro-confirmed",
+      "repro_summary": "REPRO_CONFIRMED: Python literal version ['3.10'] at setup.py:151 conflicts with ['3.11'] at README.rst:125",
+      "claim": "The minimum supported Python version is stated three different ways: README says Celery 5.7.x runs on Python 3.11+, setup.py declares python_requires='>=3.10', and requirements/README.rst still says the default requirements are for Python 3.8+.",
+      "citations": [
+        {
+          "path": "README.rst",
+          "line": 125,
+          "quote": "Python (3.11+)",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/README.rst#L125"
+        },
+        {
+          "path": "setup.py",
+          "line": 151,
+          "quote": "python_requires=\">=3.10\",",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/setup.py#L151"
+        },
+        {
+          "path": "requirements/README.rst",
+          "line": 11,
+          "quote": "Default requirements for Python 3.8+.",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/requirements/README.rst#L11"
+        }
+      ],
+      "hand_check_note": "README.rst:125 says Python 3.11+, setup.py:151 declares >=3.10, requirements/README.rst:11 says 3.8+."
+    },
+    {
+      "label": "real",
+      "severity": "medium",
+      "type": "duplicate_or_stale_record",
+      "found_in_passes": [
+        1,
+        3,
+        4
+      ],
+      "first_seen_pass": 1,
+      "verification_scope": "full",
+      "warnings": [],
+      "repro_status": "not-runnable",
+      "repro_summary": "no Python source file cited (prose/document-only finding)",
+      "claim": "SECURITY.md still lists 5.4.x as the supported release and everything older as unsupported, while the project documents 5.7.0 as the current version, so the security-support table is stale by three minor series.",
+      "citations": [
+        {
+          "path": "SECURITY.md",
+          "line": 7,
+          "quote": "| 5.4.x   | :white_check_mark: |",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/SECURITY.md#L7"
+        },
+        {
+          "path": "README.rst",
+          "line": 5,
+          "quote": ":Version: 5.7.0 (Collider)",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/README.rst#L5"
+        }
+      ],
+      "hand_check_note": "SECURITY.md:7 marks only 5.4.x supported while README.rst:5 lists current release 5.7.0."
+    },
+    {
+      "label": "real",
+      "severity": "medium",
+      "type": "code_vs_docs",
+      "found_in_passes": [
+        1,
+        3,
+        4
+      ],
+      "first_seen_pass": 1,
+      "verification_scope": "full",
+      "warnings": [
+        "[entity_single_file] entity_id worker-heartbeat appears in cited lines of only 1 distinct file (documented single-file exception: named in claim, citations span >=2 files)"
+      ],
+      "repro_status": "repro-failed",
+      "repro_summary": "exit code 1",
+      "claim": "The worker-heartbeat interval disagrees between docs and code: the monitoring guide says a heartbeat is sent every minute and a worker is offline after 2 minutes, but the Heart implementation defaults to one heartbeat every 2.0 seconds.",
+      "citations": [
+        {
+          "path": "docs/userguide/monitoring.rst",
+          "line": 830,
+          "quote": "worker-heartbeat",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/monitoring.rst#L830"
+        },
+        {
+          "path": "docs/userguide/monitoring.rst",
+          "line": 836,
+          "quote": "Sent every minute, if the worker hasn't sent a heartbeat in 2 minutes,",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/monitoring.rst#L836"
+        },
+        {
+          "path": "celery/worker/heartbeat.py",
+          "line": 28,
+          "quote": "self.interval = float(interval or 2.0)",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/worker/heartbeat.py#L28"
+        }
+      ],
+      "hand_check_note": "docs/userguide/monitoring.rst:836 says worker-heartbeat is sent every minute; celery/worker/heartbeat.py:28 defaults to 2.0s."
+    },
+    {
+      "label": "real",
+      "severity": "high",
+      "type": "other",
+      "found_in_passes": [
+        2,
+        3
+      ],
+      "first_seen_pass": 2,
+      "verification_scope": "full",
+      "warnings": [],
+      "repro_status": "not-runnable",
+      "repro_summary": "no Python source file cited (prose/document-only finding)",
+      "claim": "Security reports are directed to different contacts: SECURITY.md gives two personal maintainer email addresses, while CONTRIBUTING.rst says sensitive bugs must be emailed to security@celeryproject.org.",
+      "citations": [
+        {
+          "path": "SECURITY.md",
+          "line": 15,
+          "quote": "Please reach out to tomer.nosrati@gmail.com or auvipy@gmail.com for reporting security concerns via email.",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/SECURITY.md#L15"
+        },
+        {
+          "path": "CONTRIBUTING.rst",
+          "line": 126,
+          "quote": "Instead sensitive bugs must be sent by email to ``security@celeryproject.org``.",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/CONTRIBUTING.rst#L126"
+        }
+      ],
+      "hand_check_note": "SECURITY.md:15 directs reports to two personal Gmail addresses while CONTRIBUTING.rst:126 directs to security@celeryproject.org."
+    },
+    {
+      "label": "real",
+      "severity": "medium",
+      "type": "code_vs_docs",
+      "found_in_passes": [
+        2,
+        3
+      ],
+      "first_seen_pass": 2,
+      "verification_scope": "full",
+      "warnings": [
+        "[entity_single_file] entity_id CouchDB appears in cited lines of only 1 distinct file (documented single-file exception: named in claim, citations span >=2 files)"
+      ],
+      "repro_status": "repro-confirmed",
+      "repro_summary": "REPRO_CONFIRMED: Python AST numeric values [5984.0] at celery/backends/couchdb.py:32 conflict with [8091.0] at docs/userguide/configuration.rst:2908",
+      "claim": "The documented default CouchDB port is 8091, but the CouchDB backend code defaults to 5984.",
+      "citations": [
+        {
+          "path": "docs/userguide/configuration.rst",
+          "line": 2908,
+          "quote": "The port the CouchDB server is listening to. Defaults to ``8091``.",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/configuration.rst#L2908"
+        },
+        {
+          "path": "celery/backends/couchdb.py",
+          "line": 32,
+          "quote": "port = 5984",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/backends/couchdb.py#L32"
+        }
+      ],
+      "hand_check_note": "docs/userguide/configuration.rst:2908 says CouchDB default port is 8091 (Couchbase port); celery/backends/couchdb.py:32 sets port = 5984."
+    },
+    {
+      "label": "real",
+      "severity": "medium",
+      "type": "code_vs_docs",
+      "found_in_passes": [
+        2
+      ],
+      "first_seen_pass": 2,
+      "verification_scope": "full",
+      "warnings": [],
+      "repro_status": "repro-failed",
+      "repro_summary": "exit code 1",
+      "claim": "The worker direct queue suffix is documented as .dq but the code builds worker direct queue names with .dq2.",
+      "citations": [
+        {
+          "path": "docs/userguide/configuration.rst",
+          "line": 3189,
+          "quote": "w1@example.com.dq",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/configuration.rst#L3189"
+        },
+        {
+          "path": "celery/utils/nodenames.py",
+          "line": 17,
+          "quote": "WORKER_DIRECT_QUEUE_FORMAT = '{hostname}.dq2'",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/utils/nodenames.py#L17"
+        }
+      ],
+      "hand_check_note": "docs/userguide/configuration.rst:3189 shows direct queue name w1@example.com.dq; celery/utils/nodenames.py:17 uses WORKER_DIRECT_QUEUE_FORMAT = '{hostname}.dq2'."
+    },
+    {
+      "label": "disclosed_or_intentional",
+      "severity": "medium",
+      "type": "code_vs_docs",
+      "found_in_passes": [
+        2
+      ],
+      "first_seen_pass": 2,
+      "verification_scope": "full",
+      "warnings": [],
+      "repro_status": "repro-failed",
+      "repro_summary": "exit code 1",
+      "claim": "Task priority range is documented as 0-255 in the calling guide, while the Task code describes priority as a number between 0 and 9.",
+      "citations": [
+        {
+          "path": "docs/userguide/calling.rst",
+          "line": 931,
+          "quote": "A number between `0` and `255`, where `255` is the highest priority.",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/calling.rst#L931"
+        },
+        {
+          "path": "celery/app/task.py",
+          "line": 408,
+          "quote": "A number between 0 and 9, where the",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/app/task.py#L408"
+        }
+      ],
+      "hand_check_note": "docs/userguide/calling.rst:931 gives 0-255 (RabbitMQ) while celery/app/task.py:408 gives 0-9 (Redis default); broker-specific ranges are disclosed in the routing guide."
+    },
+    {
+      "label": "real",
+      "severity": "low",
+      "type": "number_drift",
+      "found_in_passes": [
+        3
+      ],
+      "first_seen_pass": 3,
+      "verification_scope": "full",
+      "warnings": [],
+      "repro_status": "repro-confirmed",
+      "repro_summary": "REPRO_CONFIRMED: Python AST numeric values [6899.0] at celery/contrib/rdb.py:56 conflict with [6900.0] at docs/userguide/debugging.rst:39",
+      "claim": "The remote-debugging guide gives 6900 as the default base port, while the RDB implementation sets DEFAULT_PORT to 6899.",
+      "citations": [
+        {
+          "path": "docs/userguide/debugging.rst",
+          "line": 39,
+          "quote": "available port, starting from the base port (6900 by default).",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/debugging.rst#L39"
+        },
+        {
+          "path": "celery/contrib/rdb.py",
+          "line": 56,
+          "quote": "DEFAULT_PORT = 6899",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/contrib/rdb.py#L56"
+        }
+      ],
+      "hand_check_note": "docs/userguide/debugging.rst:39 says remote debugger base port is 6900; celery/contrib/rdb.py:56 sets DEFAULT_PORT = 6899."
+    },
+    {
+      "label": "real",
+      "severity": "medium",
+      "type": "number_drift",
+      "found_in_passes": [
+        4
+      ],
+      "first_seen_pass": 4,
+      "verification_scope": "full",
+      "warnings": [],
+      "repro_status": "not-runnable",
+      "repro_summary": "no Python source file cited (prose/document-only finding)",
+      "claim": "The minimum Billiard version is 4.3.2 in requirements/default.txt, but the 5.7 release notes and changelog say 4.3.1.",
+      "citations": [
+        {
+          "path": "requirements/default.txt",
+          "line": 1,
+          "quote": "billiard>=4.3.2",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/requirements/default.txt#L1"
+        },
+        {
+          "path": "docs/history/whatsnew-5.7.rst",
+          "line": 381,
+          "quote": "The minimum Billiard dependency is updated to ``4.3.1``.",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/history/whatsnew-5.7.rst#L381"
+        },
+        {
+          "path": "docs/history/changelog-5.7.rst",
+          "line": 318,
+          "quote": "Update the ``billiard`` dependency to 4.3.1 or later (#10802)",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/history/changelog-5.7.rst#L318"
+        }
+      ],
+      "hand_check_note": "requirements/default.txt:1 pins billiard>=4.3.2 while whatsnew-5.7.rst:381 and changelog-5.7.rst:318 say 4.3.1."
+    },
+    {
+      "label": "real",
+      "severity": "medium",
+      "type": "code_vs_docs",
+      "found_in_passes": [
+        4
+      ],
+      "first_seen_pass": 4,
+      "verification_scope": "full",
+      "warnings": [],
+      "repro_status": "repro-confirmed",
+      "repro_summary": "REPRO_CONFIRMED: Python AST order ['time_limit', 'soft_time_limit'] reverses documented order (soft, hard)",
+      "claim": "The protocol reference documents the timelimit header as (soft, hard), while the task request documentation and the AMQP message code use (hard, soft).",
+      "citations": [
+        {
+          "path": "docs/internals/protocol.rst",
+          "line": 48,
+          "quote": "'timelimit': (soft, hard),",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/internals/protocol.rst#L48"
+        },
+        {
+          "path": "docs/userguide/tasks.rst",
+          "line": 351,
+          "quote": "A 2-item sequence ``(hard, soft)`` of the current time limits",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/tasks.rst#L351"
+        },
+        {
+          "path": "celery/app/amqp.py",
+          "line": 425,
+          "quote": "'timelimit': [time_limit, soft_time_limit],",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/app/amqp.py#L425"
+        }
+      ],
+      "hand_check_note": "docs/internals/protocol.rst:48 specifies 'timelimit': (soft, hard); celery/app/amqp.py:425 sends [time_limit, soft_time_limit] = (hard, soft)."
+    },
+    {
+      "label": "real",
+      "severity": "medium",
+      "type": "duplicate_or_stale_record",
+      "found_in_passes": [
+        4
+      ],
+      "first_seen_pass": 4,
+      "verification_scope": "full",
+      "warnings": [],
+      "repro_status": "not-runnable",
+      "repro_summary": "no Python source file cited (prose/document-only finding)",
+      "claim": "The Riak result backend is still advertised as an available Celery bundle in README.rst and the installation include, although the 5.0 release notes say it was removed.",
+      "citations": [
+        {
+          "path": "README.rst",
+          "line": 401,
+          "quote": "for using Riak as a result backend.",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/README.rst#L401"
+        },
+        {
+          "path": "docs/includes/installation.txt",
+          "line": 92,
+          "quote": "for using Riak as a result backend.",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/includes/installation.txt#L92"
+        },
+        {
+          "path": "docs/history/whatsnew-5.0.rst",
+          "line": 253,
+          "quote": "The Riak result backend has been removed as the database is no longer maintained.",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/history/whatsnew-5.0.rst#L253"
+        }
+      ],
+      "hand_check_note": "README.rst:401 and installation.txt:92 still advertise the Riak backend removed in 5.0 (whatsnew-5.0.rst:253)."
+    }
+  ],
+  "rejected": [
+    {
+      "claim": "The minimum Billiard version is given as 4.3.0+, 4.3.1, and 4.3.2 in different files, so the dependency floor is not stated consistently.",
+      "reasons": [
+        "Changelog.rst:318 quote does not match the cited line",
+        "entity_id billiard appears in cited lines of only 1 distinct file and is not named in the claim; needs >=2 distinct cited files or the documented single-file exception"
+      ],
+      "found_in_passes": [
+        1
+      ],
+      "citations": [
+        {
+          "path": "requirements/default.txt",
+          "line": 1,
+          "quote": "billiard>=4.3.2",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/requirements/default.txt#L1"
+        },
+        {
+          "path": "docs/history/whatsnew-5.7.rst",
+          "line": 185,
+          "quote": "Minimum required version is now 4.3.0+.",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/history/whatsnew-5.7.rst#L185"
+        },
+        {
+          "path": "Changelog.rst",
+          "line": 318,
+          "quote": "Update the ``billiard`` dependency to 4.3.1 or later",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/Changelog.rst#L318"
+        },
+        {
+          "path": "docs/history/whatsnew-5.7.rst",
+          "line": 381,
+          "quote": "The minimum Billiard dependency is updated to ``4.3.1``.",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/history/whatsnew-5.7.rst#L381"
+        }
+      ]
+    },
+    {
+      "claim": "The 5.7 changelog says the minimum boto3 requirement was updated to 1.43.113, but the DynamoDB extra still declares boto3>=1.26.143.",
+      "reasons": [
+        "Changelog.rst:207 quote does not match the cited line"
+      ],
+      "found_in_passes": [
+        2
+      ],
+      "citations": [
+        {
+          "path": "Changelog.rst",
+          "line": 207,
+          "quote": "- Update the minimum ``boto3`` requirement to 1.43.113 (#10820, #10869)",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/Changelog.rst#L207"
+        },
+        {
+          "path": "requirements/extras/dynamodb.txt",
+          "line": 1,
+          "quote": "boto3>=1.26.143",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/requirements/extras/dynamodb.txt#L1"
+        }
+      ]
+    },
+    {
+      "claim": "The worker_direct documentation says the generated direct-queue name uses a .dq suffix, but the code builds queue names with .dq2.",
+      "reasons": [
+        "entity_id worker_direct does not appear in any cited line"
+      ],
+      "found_in_passes": [
+        3
+      ],
+      "citations": [
+        {
+          "path": "docs/userguide/configuration.rst",
+          "line": 3184,
+          "quote": "the worker hostname and a ``.dq`` suffix, using the ``C.dq2`` exchange.",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/configuration.rst#L3184"
+        },
+        {
+          "path": "celery/utils/nodenames.py",
+          "line": 17,
+          "quote": "WORKER_DIRECT_QUEUE_FORMAT = '{hostname}.dq2'",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/utils/nodenames.py#L17"
+        }
+      ]
+    },
+    {
+      "claim": "The message protocol documents the timelimit field as (soft, hard), but task messages are created as [hard, soft] and the task request documents (hard, soft).",
+      "reasons": [
+        "celery/app/task.py:351 quote does not match the cited line"
+      ],
+      "found_in_passes": [
+        3
+      ],
+      "citations": [
+        {
+          "path": "docs/internals/protocol.rst",
+          "line": 48,
+          "quote": "'timelimit': (soft, hard),",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/internals/protocol.rst#L48"
+        },
+        {
+          "path": "celery/app/amqp.py",
+          "line": 425,
+          "quote": "'timelimit': [time_limit, soft_time_limit],",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/app/amqp.py#L425"
+        },
+        {
+          "path": "celery/app/task.py",
+          "line": 351,
+          "quote": ":timelimit: A 2-item sequence ``(hard, soft)`` of the current time limits",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/celery/app/task.py#L351"
+        }
+      ]
+    },
+    {
+      "claim": "The calling guide says task priority ranges from 0 to 255, while the task and routing guides describe the broker-supported range as 0 to 9.",
+      "reasons": [
+        "docs/userguide/tasks.rst:408 quote does not match the cited line"
+      ],
+      "found_in_passes": [
+        4
+      ],
+      "citations": [
+        {
+          "path": "docs/userguide/calling.rst",
+          "line": 931,
+          "quote": "A number between `0` and `255`, where `255` is the highest priority.",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/calling.rst#L931"
+        },
+        {
+          "path": "docs/userguide/tasks.rst",
+          "line": 408,
+          "quote": "A number between 0 and 9, where the",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/tasks.rst#L408"
+        },
+        {
+          "path": "docs/userguide/routing.rst",
+          "line": 267,
+          "quote": "With Redis, **priority 0 is the highest priority** and priority 9 is the",
+          "url": "https://github.com/celery/celery/blob/72e1579830b3a475ae17a9109dab4a6fbb095adb/docs/userguide/routing.rst#L267"
+        }
+      ]
+    }
+  ]
+}

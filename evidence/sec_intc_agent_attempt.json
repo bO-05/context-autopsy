@@ -1,0 +1,43 @@
+{
+  "run": "Intel Corp (INTC) --passes 1 --agent attempt prior to rejected-lead seeding fix",
+  "date": "2026-12-12",
+  "command": "python3 context_autopsy.py /tmp/sec-intc/filings --passes 1 --agent --agent-rounds 2 --budget 3400000 --max-cost 0.65",
+  "model": "subq-savant-1.4",
+  "reasoning": "low",
+  "usage": {
+    "prompt_tokens": 1573685,
+    "completion_tokens": 22026,
+    "total_tokens": 1595711,
+    "prompt_tokens_details": {
+      "cached_tokens": 0
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 21467
+    }
+  },
+  "cost_usd_list": 0.168381,
+  "paid_usd": 0.0,
+  "counts": {
+    "verified": 0,
+    "rejected": 2
+  },
+  "stop_reason": "no_seed_findings",
+  "diagnostic_lesson": "Pass 1 returned 0 verified / 2 rejected on off-by-N line slips; agent stopped before seeding from rejected leads. Motivated commit 9a784e7 (rejected-lead seeding) and diagnostic verifier hints.",
+  "rejected": [
+    {
+      "claim": "The latest 10-K reports 85,100 people in Intel's workforce as of the 2025 fiscal year-end, while the 2026 proxy's global-presence section says '~125 thousand' employees worldwide.",
+      "reasons": [
+        "INTC-2026-03-23-DEF14A.txt:247 quote does not match the cited line"
+      ]
+    },
+    {
+      "claim": "The 2022 10-K still lists George S. Davis with the current title 'Chief Financial Officer', while the 2022 proxy says he was 'Former Executive Vice President, Chief Financial Officer, and Principal Accounting Officer, through January 17, 2022'.",
+      "reasons": [
+        "INTC-2022-01-27-10-K.txt:1232 quote does not match the cited line",
+        "INTC-2022-01-27-10-K.txt:1233 quote does not match the cited line",
+        "INTC-2022-03-30-DEF14A.txt:1944 quote does not match the cited line",
+        "entity_id George S. Davis does not appear in any cited line"
+      ]
+    }
+  ]
+}

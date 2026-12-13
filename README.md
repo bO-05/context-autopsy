@@ -15,26 +15,75 @@ Archive, TOI, SPOC TCEs, SIMBAD, VSX, Kostov, ASAS-SN, Gaia DR4, and
 ephemeris layers. The candidates are candidates. The audit checks
 whether the project's records agree with each other.
 
-**Live interactive demo:** https://bo-05.github.io/context-autopsy/ (GitHub
+**Live interactive demo & offline simulator:** https://bo-05.github.io/context-autopsy/ (GitHub
 Pages, served from [`docs/index.html`](docs/index.html), identical to
-`demo/index.html` and works offline) ·
+`demo/index.html`, zero API key — includes an interactive 5-step Forensic
+Autopsy Simulator across five audited corpora including Intel & Ford SEC EDGAR) ·
 offline flagship replay: `python3 context_autopsy.py --replay`
 
 **Strongest verified evidence at a glance (judge 30-second summary):**
 
-- **Public cross-repo stack (`pallets/flask` + `pallets/werkzeug`, zero
-  truncation, SARIF 2.1.0):** packed both pinned repos whole in one request
-  (**453 files, 0 truncated, 875,387 prompt tokens/pass**). Automated
-  `--passes 2 --sarif` hit **99.99% pass-2 prompt caching** (875,264 cached,
-  $0.0217 marginal, **$0.1193 total**), emitted 7 SARIF 2.1.0 results, and
-  returned **7 verified / 0 rejected (7/7 real)** including a cross-repo
-  breaking import (`ImmutableOrderedMultiDict` recommended in Flask docs,
-  removed in Werkzeug 3.2; `evidence/flask_werkzeug_public.json`).
-- **Public OSS repo + controlled retrieval ablation (`celery/celery` @
-  `72e1579`):** 646 files, 1,759,854 prompt tokens/pass. Automated
-  `--passes 2` hit **99.99% pass-2 caching** (1,759,744 cached, $0.0225
-  marginal, **$0.2164 total**) and accumulated to **10 verified (9 real,
-  1 false context-misread), 2 rejected** (`evidence/celery_passes2_public.json`).
+- **Public cross-repo stack + multi-turn cached `--agent` + live behavioral
+  `--repro` + SARIF 2.1.0 (`pallets/flask` + `pallets/werkzeug`, zero
+  truncation):** packed both pinned repos whole in one request (**453 files,
+  0 truncated, 875,387 prompt tokens/pass**). Automated `--passes 2 --sarif`
+  hit **99.99% pass-2 caching** ($0.1193 total) and returned **7/7 real**
+  findings (`evidence/flask_werkzeug_public.json`). Bounded `--agent`
+  rounds expanded verified findings from **5 → 16** (**13 real including 3
+  cross-repo bugs**, 3 disclosed, 0 false, 1 rejected; **16 dated cited
+  notes in `autopsy-kb/`**; `evidence/flask_werkzeug_agent_public.json`).
+  Controlled A/B on multi-turn `[system, user(corpus), assistant, user]`
+  messages jumped agent Round 1 prefix caching from **0% ($0.0969) → 99.84%
+  (875,264 cached tokens, $0.0165/round, 5.89x cheaper)** with +4 new
+  verified / 0 rejected (`evidence/agent_multiturn_cache_ab.json`).
+- **Live behavioral + AST sandboxed repro execution (`--repro`, stdlib-only
+  isolated sandbox with automatic `bwrap` probe/fallback):** executes
+  isolated Python checks (no network, read-only corpus, stripped env, CPU/
+  mem/wall limits; probes `bwrap` usability and falls back automatically to
+  `restricted-subprocess` if user namespaces/loopback are blocked). Across
+  pinned Flask+Werkzeug (`--agent`) and Celery (`--passes 4`) checkouts:
+  **12 `repro-confirmed`** (**7 Flask+Werkzeug** — live `Response().set_data(None)`
+  & `iter([b'a'])` raising `TypeError`, live `SharedDataMiddleware`
+  `conditional=bool(None)==False`, live `Map.add` raising
+  `DuplicateRuleError`, live `ImportError` on removed
+  `ImmutableOrderedMultiDict`, `'400 Bad Request'` vs `'400 BAD REQUEST'`,
+  missing `Request.max_form_memory_parts`, PBKDF2 `1M vs 600K` — plus **5
+  Celery** — `python_requires >=3.10`, CouchDB `5984 vs 8091`, `.dq2 vs .dq`,
+  RDB `6899 vs 6900`, `timelimit` tuple swap), 6 `repro-failed`, 9
+  `not-runnable` (`evidence/repro_behavioral_public.json`; earlier AST baseline
+  preserved at `evidence/repro_public.json`).
+- **Public-domain Document Intelligence across TWO Fortune 100 SEC EDGAR
+  issuers (28 filings, 0 truncated, general folder preset + 128K BM25
+  ablation on BOTH):** 14 consecutive filings each (7 Form 10-Ks + 7 DEF 14A
+  proxies, 2020–2026) fetched directly from `sec.gov`, zero SEC-specific
+  prompt rules:
+  - **Intel Corp (`INTC`, CIK `0000050863`, 1.57M tok/pass):** **5 verified
+    (4 real, 1 disclosed)** across `--passes 2` (99.997% cache), Pass 3
+    `--feed-rejections`, and multi-turn `--agent` (Round 2 **99.90% cached**,
+    $0.0198, +5 `autopsy-kb/` notes) — including Intel's 2026 DEF 14A:835
+    claim of an independent Board Chair *"for well more than a decade"*
+    directly contradicted by 2025 DEF 14A:1242 (Frank D. Yeary non-independent
+    Interim Executive Chair) and 2022 DEF 14A:1077 (Andy Bryant Executive
+    Chair 2012–Jan 2020), plus FY2024/FY2023 Intel Foundry external revenue
+    drifts ($385M/$953M vs $159M/$547M) and FY2019 R&D+MG&A 27.1% vs 27.4% —
+    vs **0 verified / 0 rejected for 128K BM25** (`evidence/sec_intc_public.json`,
+    `evidence/sec_intc_agent_v2_public.json`).
+  - **Ford Motor Co (`F`, CIK `0000037996`, 1.75M tok/pass):** Pass 1–2
+    (99.995% cached) flagged 5 candidates rejected on off-by-N line slips
+    (recorded honestly); multi-turn `--agent` Round 1 (**99.93% cached**,
+    $0.0289) with read-only verifier hints recovered **1 verified real
+    published SEC proxy error** (Ford's 2026 DEF 14A:4279 cites `"February 1,
+    2025"` and `"$13.88, on January 30, 2025"`, failing to update 2025→2026,
+    contradicting 2025 DEF 14A:2148 `"$10.08, on January 31, 2025"`) vs
+    **0 verified / 0 rejected for 128K BM25** (`evidence/sec_ford_public.json`).
+- **Public OSS accumulation curve + controlled 128K BM25 ablation
+  (`celery/celery` @ `72e1579`):** 646 files, 1,759,854 prompt tokens/pass.
+  Automated `--passes 4` hit **99.99% caching on Passes 2, 3, and 4**
+  (5,279,232 cached tokens, $0.026–$0.035/pass, **$0.2696 total**) and
+  accumulated **3 → 7 → 8 → 11 unique verified (10 real, 1 disclosed, 0 false;
+  5 rejected kept)** (`evidence/celery_passes4_public.json`). Earlier
+  `--passes 2` hit 10 verified (9 real, 1 disclosed false context-misread on
+  `docs/faq.rst:552`, 2 rejected; `evidence/celery_passes2_public.json`).
   Against **128K BM25 retrieval** on the exact same commit (`--passes 2`,
   generic queries, 52/646 files, 4.50% chars, $0.0264): BM25 caught 5 real
   doc/policy conflicts but retrieved both sides of only **1/9** full-context
@@ -63,8 +112,9 @@ Python 3, standard library only. No install step.
 
 ```bash
 export SUBQ_API_KEY=...   # your own key, in your shell only
-python3 context_autopsy.py /path/to/your/folder --passes 2 --sarif
-python3 context_autopsy.py /path/to/repoA /path/to/repoB --passes 2 --sarif
+python3 context_autopsy.py /path/to/your/folder --passes 4 --repro --sarif
+python3 context_autopsy.py /path/to/repoA /path/to/repoB --passes 1 --agent --agent-rounds 2 --repro --sarif --max-cost 0.50
+python3 sec_corpus.py fetch --cik 0000050863 --ticker INTC --out /tmp/sec-intc && python3 context_autopsy.py /tmp/sec-intc/filings --passes 2
 python3 context_autopsy.py /path/to/your/folder --baseline baseline/verified.json --sarif --max-cost 0.50
 ```
 
@@ -91,7 +141,21 @@ Useful flags:
   introduced findings.
 - `--max-cost USD` enforces a fail-closed preflight ceiling on worst-case
   uncached input cost (`passes * est_tokens * $0.10 / 1M`), aborting with
-  exit code `2` before any API call if exceeded.
+  exit code `2` before any API call if exceeded; in `--agent` mode it also
+  caps cumulative actual + projected round cost before each follow-up round.
+- `--repro` executes Python-only, standard-library-only reproduction checks
+  for verified code findings inside an isolated sandbox (`repro.py`: no
+  network, read-only corpus access, stripped env with zero API keys, CPU/mem/
+  file-size/wall-time limits; uses `bwrap` when installed, restricted isolated
+  subprocess elsewhere), writing `repro_results.json` with explicit
+  `repro-confirmed`, `repro-failed`, or `not-runnable` labels and embedding
+  `repro_status` into `sarif.json`.
+- `--agent` (with `--agent-rounds R`, default 2, and optional `--kb-dir`)
+  runs bounded follow-up audit rounds after `--passes N`: generates targeted
+  follow-up questions from verified findings, runs additional passes while
+  enforcing `--max-cost` and no-new-findings early stopping, records every
+  round in `agent_ledger.json`, and writes dated, cross-linked, cited
+  Markdown notes plus `INDEX.md` and `LEDGER.md` to `autopsy-kb/`.
 - `--passes N` runs N Savant passes over the exact same packed prompt
   (so prompt caching applies at $0.01/M cached input), retries empty
   streams up to `--max-retries` times (default 2), and writes one
@@ -542,6 +606,35 @@ with RabbitMQ misreads the section scope. Both rejected findings stay in the
 record, including a real quote mismatch on `Changelog.rst:318`. Full record:
 `evidence/celery_passes2_public.json`.
 
+### Larger-N accumulation curve on `celery/celery` (`--passes 4`)
+
+To measure marginal yield and cost decay past two passes on the exact same
+`celery/celery@72e1579` commit (646 files, 1,759,854 prompt tokens/pass),
+`python3 context_autopsy.py /path/to/celery --passes 4 --budget 2800000 --max-cost 1.20`
+reused the identical prompt across four passes. Passes 2, 3, and 4 each hit
+**99.99% prompt caching** (5,279,232 cached tokens total; $0.026–$0.035
+marginal list cost per pass; **$0.2696 total list cost**, $0 paid).
+Evidence: `evidence/celery_passes4_public.json`.
+
+| Pass | Prompt tokens | Cached tokens | Completion | New unique | Cumulative verified (real) | Marginal cost | Cum. cost |
+| ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| 1 | 1,759,854 | 0 | 7,163 | +3 | 3 (3 real) | $0.1796 | $0.1796 |
+| 2 | 1,759,854 | 1,759,744 | 22,301 | +4 | 7 (6 real) | $0.0288 | $0.2083 |
+| 3 | 1,759,854 | 1,759,744 | 35,450 | +1 | 8 (7 real) | $0.0353 | $0.2437 |
+| 4 | 1,759,854 | 1,759,744 | 16,742 | +3 | **11 (10 real)** | $0.0260 | **$0.2696** |
+
+Hand-checking all 11 union findings in surrounding context: **10 real, 1
+disclosed** (task priority 0–255 vs 0–9, broker-specific), **0 false**;
+5 verifier rejections stay recorded. Passes 2–4 surfaced real code-vs-docs
+bugs missed in Pass 1: CouchDB default port `8091` in
+`docs/userguide/configuration.rst:2908` vs `port = 5984` in
+`celery/backends/couchdb.py:32`; direct queue suffix `.dq` (`configuration.rst:3189`)
+vs `.dq2` (`celery/utils/nodenames.py:17`); RDB port `6900` vs `6899`;
+Billiard `>=4.3.2` (`requirements/default.txt:1`) vs `4.3.1` (`whatsnew-5.7.rst:381`,
+`changelog-5.7.rst:318`); and `timelimit` tuple swap. Running `--repro` on
+the 11 union findings confirmed **4 `repro-confirmed`**, 3 `repro-failed`,
+and 4 `not-runnable`.
+
 ### Public controlled ablation on `celery/celery`: 1.76M full context vs 128K BM25
 
 To test long context against retrieval on a real public repository (not only
@@ -617,25 +710,152 @@ context: **7 real, 0 disclosed, 0 false**. Full record:
   [werkzeug/src/werkzeug/wrappers/response.py](https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/wrappers/response.py#L969)
   sets it inside `Response.apply_range`.
 
+### Bounded `--agent` loop, `autopsy-kb/`, and sandboxed `--repro`
+
+Running the same pinned `pallets/flask` + `pallets/werkzeug` stack with
+`python3 context_autopsy.py flask werkzeug --passes 1 --agent --agent-rounds 2 --repro --sarif --budget 2800000 --max-cost 0.50`
+demonstrated the bounded follow-up agent loop, dated knowledge-base writer,
+and isolated repro sandbox end to end (`evidence/flask_werkzeug_agent_public.json`):
+
+| Stage (`pallets/flask` + `pallets/werkzeug`) | Prompt tokens | Cached tokens | New verified | Rejected | List cost |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Initial Pass 1 (warm cache) | 875,387 | 875,264 | 5 | 0 | $0.0186 |
+| Agent Round 1 (4 follow-up Qs) | 876,243 | 0 | +6 | 0 | $0.0969 |
+| Agent Round 2 (4 follow-up Qs) | 876,696 | 0 | +5 | 1 | $0.1128 |
+| **Combined (`stop: max_rounds_reached`)** | **2,628,326** | **875,264** | **16** | **1** | **$0.2283** |
+
+Hand-checking all 16 verified findings in source context: **13 real
+(including 3 cross-repo bugs)**, **3 disclosed/intentional** (two
+illustrative historical tutorial outputs and Werkzeug's app-stack
+dependency statement in `README.md:30`), **0 false**, plus 1 verifier
+rejection kept (`entity_id` `flask.g` appeared on one side only).
+Agent rounds surfaced live Werkzeug 3.2 runtime/changelog bugs
+(`Response.set_data` accepting only `str|bytes` despite `CHANGES.rst:285`;
+`SharedDataMiddleware` passing `conditional=bool(self.cache)` with
+`cache=None` despite `CHANGES.rst:282`), a non-existent attribute
+`Request.max_form_memory_parts` in `flask/docs/config.rst:346`, cross-repo
+`eventlet` deployment advice conflicts, and a cross-repo interaction where
+`flask/docs/blueprints.rst:212-215` says unprefixed blueprint `/static` is
+shadowed while Werkzeug 3.2 `matcher.py:57` raises `DuplicateRuleError`.
+The run wrote **16 dated, cross-linked, cited Markdown notes + `INDEX.md` +
+`LEDGER.md`** to `autopsy-kb/` and emitted 16 SARIF 2.1.0 results.
+
+**Multi-turn `--agent` prefix-caching breakthrough (controlled A/B,
+`evidence/agent_multiturn_cache_ab.json`):** in the initial run above,
+appending follow-up questions to the user-message tail reported
+`cached_tokens=0` ($0.0969 and $0.1128). Switching `agent_loop.py` to
+multi-turn messages `[system, user(corpus), assistant(prior_json),
+user(questions)]` (keeping `msgs[0..1]` byte-identical to Pass 1) and adding
+read-only verifier line-context diagnostic hints jumped prefix caching across
+**three independent corpora**:
+
+| Corpus | Prompt tokens | Cached tokens | Cache hit % | Round cost | Comparison / Outcome |
+| --- | ---: | ---: | ---: | ---: | --- |
+| Flask + Werkzeug (old user-tail) | 876,243 | 0 | 0.00% | $0.0969 | Baseline arm (`flask_werkzeug_agent_public.json`) |
+| **Flask + Werkzeug (multi-turn)** | 876,670 | **875,264** | **99.84%** | **$0.0165** | **5.89x cheaper**, +4 new verified / 0 rejected (`agent_multiturn_cache_ab.json`) |
+| **Ford SEC (14 filings, multi-turn R1)** | 1,751,190 | **1,749,888** | **99.93%** | **$0.0289** | Recovered verified 2026 DEF 14A date/price error (`sec_ford_public.json`) |
+| **Intel SEC (14 filings, multi-turn R2)** | 1,575,876 | **1,574,272** | **99.90%** | **$0.0198** | Recovered verified 3-proxy Board Chair contradiction (`sec_intc_agent_v2_public.json`) |
+
+**Live behavioral + AST sandboxed repro execution (`--repro`, `repro.py`):**
+executes Python-only, standard-library-only repro scripts inside an isolated
+sandbox (no network, read-only corpus, stripped environment with zero API
+keys, CPU/memory/file-size/wall-time limits). `repro.py` probes `bwrap`
+usability on the host (and retries cleanly if `bwrap` fails startup at
+runtime, e.g. blocked user namespaces or `RTM_NEWADDR`), falling back
+automatically to `restricted-subprocess` while recording `bwrap_usable`,
+`bwrap_fallback_reason`, and `isolation_mode` honestly. Across pinned
+Flask+Werkzeug (`--agent`, 16 findings) and Celery (`--passes 4`, 11 findings)
+checkouts (`evidence/repro_behavioral_public.json`; earlier AST baseline at
+`evidence/repro_public.json`): **12 `repro-confirmed`** (**7 Flask+Werkzeug**:
+live `Response().set_data(None)` & `iter([b'a'])` raising `TypeError`, live
+`SharedDataMiddleware` `conditional=bool(self.cache)` evaluating `False` with
+`cache=None`, live `Map.add` raising `DuplicateRuleError` on duplicate
+`/static`, live `ImportError` on removed `ImmutableOrderedMultiDict`, live
+`'400 Bad Request'` vs `'400 BAD REQUEST'`, missing
+`Request.max_form_memory_parts`, PBKDF2 `1,000,000` vs `600000`; **5 Celery**:
+`python_requires >=3.10` vs `3.11+`, CouchDB `5984` vs `8091`, direct queue
+`.dq2` vs `.dq`, RDB `6899` vs `6900`, `timelimit` AST order swap), **6
+`repro-failed`**, and **9 `not-runnable`**.
+
+## Public document intelligence: 28 SEC EDGAR filings across Intel (`INTC`) & Ford (`F`)
+
+To prove Document Intelligence across multiple public-domain non-code issuers
+through the exact same **general folder preset** (`--preset folder`, zero
+SEC-specific prompt rules), `sec_corpus.py` fetched 14 consecutive filings
+each directly from `sec.gov` (7 Form 10-Ks + 7 Form DEF 14A proxies,
+2020–2026; **28 filings total, 0 truncated**) for **Intel Corp (`INTC`, CIK
+`0000050863`)** and **Ford Motor Co (`F`, CIK `0000037996`)**. Controlled
+128K BM25 ablations used 8 generic corporate-disclosure queries fixed before
+measuring coverage (zero company tokens). Evidence:
+`evidence/sec_intc_public.json`, `evidence/sec_intc_agent_v2_public.json`,
+`evidence/sec_intc_agent_attempt.json`, `evidence/sec_ford_public.json`.
+
+| Arm / Pass (Intel `INTC` & Ford `F`, 28 SEC filings, 2020–2026) | Files | Prompt tokens | Cached tokens | Verified / rej | List cost |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Intel Full Pass 1 + Pass 2 (99.997% cached) | 14 (0 trunc) | 3,147,370 | 1,573,632 | 2 / 3 | $0.2058 |
+| Intel Full Pass 3 (`--feed-rejections`) | 14 (0 trunc) | 1,574,243 | 0 | +1 / 2 | $0.1687 |
+| **Intel multi-turn `--agent` (R2 99.90% cached)** | **14 (0 trunc)** | **3,151,133** | **1,574,272** | **+2 → 5 ver (4 real, 1 disc)** | **$0.1838** |
+| Intel 128K BM25 (`--passes 2`, generic queries) | 8 (4.11% chars) | 115,380 | 57,600 | **0 / 0** | $0.0237 |
+| Ford Full Pass 1 + Pass 2 (99.995% cached) | 14 (0 trunc) | 3,499,704 | 1,749,760 | 0 / 5 (off-by-N lines) | $0.2318 |
+| **Ford multi-turn `--agent` (99.93% cached + verifier hints)** | **14 (0 trunc)** | **3,502,432** | **3,499,648** | **1 ver (1 real, 0 false)** | **$0.0593** |
+| Ford 128K BM25 (`--passes 2`, generic queries) | 11 (3.87% chars) | 131,172 | 65,536 | **0 / 0** | $0.0312 |
+
+Hand-checking all 6 verified SEC findings across both Fortune 100 issuers
+(every citation opens live on `sec.gov`):
+- **Intel — Real (`--agent` Round 2, 99.90% cached, $0.0198):** 2026 DEF 14A:835
+  asserts *"For well more than a decade, Intel has had an independent Board
+  Chair"*, directly contradicted by 2025 DEF 14A:1242 (Frank D. Yeary
+  served as non-independent Interim Executive Chair Dec 2024–Mar 2025) and
+  2022 DEF 14A:1077 (Andy Bryant served as Executive Chair 2012–Jan 2020).
+- **Intel — Real (Pass 2 + `--agent` Round 1):** FY2024 Form 10-K reports
+  Intel Foundry external revenue of `$385 million` (FY2024) and `$953 million`
+  (FY2023), while FY2025 Form 10-K reports `$159 million` (FY2024) and
+  `$547 million` (FY2023) with no reconciliation note.
+- **Intel — Real (Pass 3 `--feed-rejections`):** FY2019 Form 10-K states
+  R&D + MG&A was `27.1%` of 2019 revenue vs FY2020 Form 10-K `27.4%` (2019
+  MG&A moved from `$6,150M` to `$6,350M` without retraction).
+- **Intel — Disclosed (Pass 1):** 2026 proxy `49%` retained Altera interest
+  vs 2026 10-K Note 9 `48%` at Dec 27, 2025 (both explained in the same 10-K
+  paragraph). An earlier pre-fix Intel `--passes 1 --agent` run returned 0/2
+  ($0.1684, `evidence/sec_intc_agent_attempt.json`), motivating rejected-lead
+  seeding and read-only verifier line-context hints.
+- **Ford — Real (multi-turn `--agent` Round 1, 99.93% cached, $0.0289):**
+  Ford's live 2026 DEF 14A:4277–4279 cites `"as of February 1, 2025"` and
+  `"$13.88, on January 30, 2025"` (failing to update 2025 to 2026 when
+  inserting the 2026 closing price), contradicting Ford's 2025 DEF 14A:2148
+  (`"$10.08, on January 31, 2025"`). Honest disclosure: Ford Pass 1–2 had 0
+  verified / 5 rejected on off-by-N line slips in 5,000-line filings, and an
+  earlier pre-hint agent round returned 0/0 ($0.0212); adding read-only
+  verifier line-context hints recovered the verified finding while keeping
+  strict exact-line verification unchanged.
+
+Across **both Fortune 100 issuers (28 filings)**, controlled 128K BM25
+retrieved both sides of **0 of 6** verified full-context findings and
+returned **0 verified / 0 rejected** on both Intel and Ford.
+
 ## Architecture
 
 ```
-folder(s) / multi-repo ──> packer.py (secret scan, dedupe, line anchors, --max-cost)
-                                │
-                                v
-                       prompt.py taxonomy + JSON schema
-                                │
-                                v
-       Savant --passes N (cached streaming requests, bounded retries, reasoning low)
-                                │
-                                v
-                 verifier.py (resolved paths, quotes, CSV+MD tables,
-                              entity binding, truncation scope)
-                                │
-                                v
-      union dedupe + optional --baseline diff (exit 0 / 1 / 2) + --sarif 2.1.0
-                                │
-          verified register + rejected list + diff.json + sarif.json + report.md
+folder(s) / multi-repo / sec_corpus.py
+        │
+        v
+packer.py (secret scan, dedupe, line anchors, --max-cost)
+        │
+        v
+prompt.py taxonomy + JSON schema
+        │
+        v
+Savant --passes N (cached streaming, retries) ──> optional --agent loop (agent_loop.py)
+        │                                                 │
+        v                                                 v
+verifier.py (paths, lines, quotes, CSV+MD tables,    autopsy-kb/ dated cited notes
+             entity binding, truncation scope)       + INDEX.md + LEDGER.md
+        │
+        v
+optional --repro sandbox (repro.py: stdlib-only, no net, ro-corpus, bwrap/subprocess)
+        │
+        v
+union dedupe + optional --baseline diff (exit 0/1/2) + --sarif 2.1.0 + report.md
 ```
 
 Applied fixes drafted from the verified register sit in
@@ -712,13 +932,20 @@ The report prints the cost for each run from the API usage field.
 python3 -m unittest discover -s tests -v
 ```
 
-57 tests cover the packer anchors, multi-root cross-repo packing and
+72 tests cover the packer anchors, multi-root cross-repo packing and
 verification, directory-tree `--out` exclusion, truncation marking, secret
 scan, sample corpus pipeline, verifier semantic binding (CSV and Markdown
 pipe-table typed numeric checks, quote specificity, entity binding,
 truncation partial-scope warnings), `--passes N` deduplication/retries/caching,
-`--baseline` CI diffing and exit codes, `--sarif` 2.1.0 output, `--max-cost`
-preflight guard, `public_ablation.py`, demo HTML sync and SVG bounds, and
+`--agent` follow-up question generation, multi-turn prefix preservation,
+rejected-lead seeding with read-only verifier line-context diagnostic hints,
+`--max-cost` and no-new-findings stopping, and `autopsy-kb/` dated
+cross-linked notes, `--repro` static AST safety gate, `bwrap` usability
+probe + automatic `restricted-subprocess` fallback, and live behavioral
+runtime repros, `sec_corpus.py` HTML/iXBRL cleaner and non-leaky generic SEC
+queries, `--baseline` CI diffing and exit codes, `--sarif` 2.1.0 output,
+`--max-cost` preflight guard, `public_ablation.py`, demo HTML sync,
+5-corpus interactive offline simulator payload contract, SVG bounds, and
 cost math. An offline GitHub Actions workflow template sits at
 `examples/github-actions-offline-ci.yml` (ready to copy to
 `.github/workflows/test.yml`; runs with zero API key or network access).

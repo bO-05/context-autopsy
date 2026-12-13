@@ -1,0 +1,667 @@
+{
+  "run": "Public-domain SEC EDGAR multi-year archive (Intel Corp, INTC, CIK 0000050863) via general folder preset + controlled 128K BM25 ablation",
+  "entity": "INTEL CORP",
+  "ticker": "INTC",
+  "cik": "0000050863",
+  "date": "2026-12-12",
+  "preset": "folder",
+  "model": "subq-savant-1.4",
+  "reasoning": "low",
+  "filings_count": 14,
+  "files_truncated": 0,
+  "filings": [
+    {
+      "filename": "INTC-2020-01-24-10-K.txt",
+      "form": "10-K",
+      "filing_date": "2020-01-24",
+      "report_date": "2019-12-28",
+      "accession": "0000050863-20-000011",
+      "lines": 5823,
+      "sec_url": "https://www.sec.gov/Archives/edgar/data/50863/000005086320000011/a12282019q4-10kdocument.htm"
+    },
+    {
+      "filename": "INTC-2020-03-31-DEF14A.txt",
+      "form": "DEF 14A",
+      "filing_date": "2020-03-31",
+      "report_date": "2020-05-14",
+      "accession": "0001193125-20-091451",
+      "lines": 6269,
+      "sec_url": "https://www.sec.gov/Archives/edgar/data/50863/000119312520091451/d835759ddef14a.htm"
+    },
+    {
+      "filename": "INTC-2021-01-22-10-K.txt",
+      "form": "10-K",
+      "filing_date": "2021-01-22",
+      "report_date": "2020-12-26",
+      "accession": "0000050863-21-000010",
+      "lines": 2865,
+      "sec_url": "https://www.sec.gov/Archives/edgar/data/50863/000005086321000010/intc-20201226.htm"
+    },
+    {
+      "filename": "INTC-2021-03-30-DEF14A.txt",
+      "form": "DEF 14A",
+      "filing_date": "2021-03-30",
+      "report_date": "2021-05-13",
+      "accession": "0001193125-21-098458",
+      "lines": 6350,
+      "sec_url": "https://www.sec.gov/Archives/edgar/data/50863/000119312521098458/d86711ddef14a.htm"
+    },
+    {
+      "filename": "INTC-2022-01-27-10-K.txt",
+      "form": "10-K",
+      "filing_date": "2022-01-27",
+      "report_date": "2021-12-25",
+      "accession": "0000050863-22-000007",
+      "lines": 2772,
+      "sec_url": "https://www.sec.gov/Archives/edgar/data/50863/000005086322000007/intc-20211225.htm"
+    },
+    {
+      "filename": "INTC-2022-03-30-DEF14A.txt",
+      "form": "DEF 14A",
+      "filing_date": "2022-03-30",
+      "report_date": "2022-05-12",
+      "accession": "0000050863-22-000011",
+      "lines": 3985,
+      "sec_url": "https://www.sec.gov/Archives/edgar/data/50863/000005086322000011/proxy2022.htm"
+    },
+    {
+      "filename": "INTC-2023-01-27-10-K.txt",
+      "form": "10-K",
+      "filing_date": "2023-01-27",
+      "report_date": "2022-12-31",
+      "accession": "0000050863-23-000006",
+      "lines": 2790,
+      "sec_url": "https://www.sec.gov/Archives/edgar/data/50863/000005086323000006/intc-20221231.htm"
+    },
+    {
+      "filename": "INTC-2023-03-31-DEF14A.txt",
+      "form": "DEF 14A",
+      "filing_date": "2023-03-31",
+      "report_date": "",
+      "accession": "0000050863-23-000021",
+      "lines": 4207,
+      "sec_url": "https://www.sec.gov/Archives/edgar/data/50863/000005086323000021/intc-20230327.htm"
+    },
+    {
+      "filename": "INTC-2024-01-26-10-K.txt",
+      "form": "10-K",
+      "filing_date": "2024-01-26",
+      "report_date": "2023-12-30",
+      "accession": "0000050863-24-000010",
+      "lines": 2864,
+      "sec_url": "https://www.sec.gov/Archives/edgar/data/50863/000005086324000010/intc-20231230.htm"
+    },
+    {
+      "filename": "INTC-2024-03-28-DEF14A.txt",
+      "form": "DEF 14A",
+      "filing_date": "2024-03-28",
+      "report_date": "2024-03-27",
+      "accession": "0000050863-24-000057",
+      "lines": 4025,
+      "sec_url": "https://www.sec.gov/Archives/edgar/data/50863/000005086324000057/intc-20240327.htm"
+    },
+    {
+      "filename": "INTC-2025-01-31-10-K.txt",
+      "form": "10-K",
+      "filing_date": "2025-01-31",
+      "report_date": "2024-12-28",
+      "accession": "0000050863-25-000009",
+      "lines": 2851,
+      "sec_url": "https://www.sec.gov/Archives/edgar/data/50863/000005086325000009/intc-20241228.htm"
+    },
+    {
+      "filename": "INTC-2025-03-27-DEF14A.txt",
+      "form": "DEF 14A",
+      "filing_date": "2025-03-27",
+      "report_date": "2025-03-27",
+      "accession": "0000050863-25-000054",
+      "lines": 3488,
+      "sec_url": "https://www.sec.gov/Archives/edgar/data/50863/000005086325000054/intc-20250327.htm"
+    },
+    {
+      "filename": "INTC-2026-01-23-10-K.txt",
+      "form": "10-K",
+      "filing_date": "2026-01-23",
+      "report_date": "2025-12-27",
+      "accession": "0000050863-26-000011",
+      "lines": 2866,
+      "sec_url": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000011/intc-20251227.htm"
+    },
+    {
+      "filename": "INTC-2026-03-23-DEF14A.txt",
+      "form": "DEF 14A",
+      "filing_date": "2026-03-23",
+      "report_date": "2026-05-13",
+      "accession": "0000050863-26-000061",
+      "lines": 3452,
+      "sec_url": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000061/proxy2026.htm"
+    }
+  ],
+  "full_context_passes2": {
+    "command": "python3 context_autopsy.py /tmp/sec-intc/filings --passes 2 --budget 3400000 --max-cost 1.0",
+    "passes_summary": {
+      "passes_requested": 2,
+      "passes_completed": 2,
+      "passes_failed": 0,
+      "max_retries_per_pass": 2,
+      "feed_rejections": false,
+      "dedupe_rule": ">=2 shared normalized (path, line) anchors, OR >=1 shared anchor with matching canonical entity_id/tic_id",
+      "total_usage": {
+        "prompt_tokens": 3147370,
+        "completion_tokens": 65346,
+        "total_tokens": 3212716,
+        "prompt_tokens_details": {
+          "cached_tokens": 1573632
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 63777
+        }
+      },
+      "total_cost_usd_list": 0.205783,
+      "union_counts": {
+        "verified": 2,
+        "rejected": 3
+      },
+      "per_pass": [
+        {
+          "pass": 1,
+          "status": "completed",
+          "attempts": [
+            {
+              "attempt": 1,
+              "status": "ok",
+              "usage": {
+                "prompt_tokens": 1573685,
+                "completion_tokens": 19379,
+                "total_tokens": 1593064,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 18864
+                }
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 1573685,
+            "completion_tokens": 19379,
+            "total_tokens": 1593064,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 18864
+            }
+          },
+          "cached_tokens": 0,
+          "cost_usd_list": 0.167058,
+          "counts": {
+            "verified": 1,
+            "rejected": 1
+          },
+          "error": null
+        },
+        {
+          "pass": 2,
+          "status": "completed",
+          "attempts": [
+            {
+              "attempt": 1,
+              "status": "ok",
+              "usage": {
+                "prompt_tokens": 1573685,
+                "completion_tokens": 45967,
+                "total_tokens": 1619652,
+                "prompt_tokens_details": {
+                  "cached_tokens": 1573632
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 44913
+                }
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 1573685,
+            "completion_tokens": 45967,
+            "total_tokens": 1619652,
+            "prompt_tokens_details": {
+              "cached_tokens": 1573632
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 44913
+            }
+          },
+          "cached_tokens": 1573632,
+          "cost_usd_list": 0.038725,
+          "counts": {
+            "verified": 1,
+            "rejected": 2
+          },
+          "error": null
+        }
+      ]
+    },
+    "union_counts": {
+      "verified": 2,
+      "rejected": 3
+    }
+  },
+  "pass3_feed_rejections": {
+    "purpose": "Cached/prefix-preserved --feed-rejections pass feeding Pass 1-2 verifier rejections back after corpus text",
+    "usage": {
+      "prompt_tokens": 1574243,
+      "completion_tokens": 22564,
+      "total_tokens": 1596807,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 21689
+      }
+    },
+    "cached_tokens": 0,
+    "cost_usd_list": 0.168706,
+    "counts": {
+      "verified": 1,
+      "rejected": 2
+    }
+  },
+  "full_context_combined": {
+    "total_usage": {
+      "prompt_tokens": 4721613,
+      "completion_tokens": 87910,
+      "total_tokens": 4809523,
+      "prompt_tokens_details": {
+        "cached_tokens": 1573632
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 85466
+      }
+    },
+    "total_cost_usd_list": 0.374489,
+    "verified_total": 3,
+    "rejected_remaining": 2,
+    "hand_check": {
+      "real": 2,
+      "disclosed_or_intentional": 1,
+      "false": 0
+    }
+  },
+  "findings": [
+    {
+      "label": "disclosed_or_intentional",
+      "severity": "medium",
+      "type": "number_drift",
+      "found_in_passes": [
+        1
+      ],
+      "verification_scope": "full",
+      "warnings": [],
+      "claim": "The 2026 proxy statement says Intel retained a 49% minority interest in Altera, while the 2026 Form 10-K investment note says Intel's ownership interest in Altera was 48% as of December 27, 2025.",
+      "citations": [
+        {
+          "path": "INTC-2026-03-23-DEF14A.txt",
+          "line": 1420,
+          "quote": "We retained a 49% minority interest in Altera",
+          "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000061/proxy2026.htm"
+        },
+        {
+          "path": "INTC-2026-01-23-10-K.txt",
+          "line": 1790,
+          "quote": "our ownership interest was 48%",
+          "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000011/intc-20251227.htm"
+        }
+      ],
+      "hand_check_note": "Same paragraph in INTC-2026-01-23-10-K.txt:1790 states Intel retained 49% at Q3 2025 closing and held 48% as of Dec 27, 2025; disclosed post-close change, not an undisclosed contradiction."
+    },
+    {
+      "label": "real",
+      "severity": "medium",
+      "type": "number_drift",
+      "found_in_passes": [
+        2
+      ],
+      "verification_scope": "full",
+      "warnings": [],
+      "claim": "Intel Foundry external revenue for fiscal 2024 is reported as $385 million in the FY2024 Form 10-K, but the FY2025 Form 10-K reports external foundry revenue of $159 million for 2024 (and $547 million for 2023, versus $953 million implied by the earlier filing's 'down $568 million from 2023'). No packed file records a restatement or reclassification of these external revenue amounts.",
+      "citations": [
+        {
+          "path": "INTC-2025-01-31-10-K.txt",
+          "line": 484,
+          "quote": "External revenue was $385 million, down $568 million from 2023",
+          "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086325000009/intc-20241228.htm"
+        },
+        {
+          "path": "INTC-2026-01-23-10-K.txt",
+          "line": 1313,
+          "quote": "totaled $307 million in 2025, $159 million in 2024 and $547 million in 2023",
+          "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000011/intc-20251227.htm"
+        }
+      ],
+      "hand_check_note": "FY2024 10-K reports Intel Foundry external revenue of $385M (2024) and $953M (2023), while FY2025 10-K reports $159M (2024) and $547M (2023) without a reconciliation note explaining the prior-year restatement."
+    },
+    {
+      "label": "real",
+      "severity": "low",
+      "type": "number_drift",
+      "found_in_passes": [
+        3
+      ],
+      "verification_scope": "full",
+      "warnings": [],
+      "claim": "R&D and MG&A as a percentage of revenue for fiscal 2019 is stated as 27.1% in the FY2019 Form 10-K but 27.4% for the same year in the FY2020 Form 10-K (consistent with later restated MG&A amounts); the earlier 27.1% figure is never retracted.",
+      "citations": [
+        {
+          "path": "INTC-2020-01-24-10-K.txt",
+          "line": 1015,
+          "quote": "These expenses represented 27.1% of revenue for 2019 and 28.6% of revenue for 2018.",
+          "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086320000011/a12282019q4-10kdocument.htm"
+        },
+        {
+          "path": "INTC-2021-01-22-10-K.txt",
+          "line": 728,
+          "quote": "These expenses represented 25.3% of revenue for 2020 and 27.4% of revenue for 2019.",
+          "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086321000010/intc-20201226.htm"
+        }
+      ],
+      "hand_check_note": "FY2019 10-K:1015 states R&D+MG&A was 27.1% of 2019 revenue while FY2020 10-K:728 states 27.4% for 2019 (consistent with 2019 MG&A moving from $6,150M to $6,350M without retraction). Recovered by Pass 3 --feed-rejections after Pass 2 mistyped the filename."
+    }
+  ],
+  "rejected_pass1_2": [
+    {
+      "claim": "The 2026 proxy statement reports approximately 125 thousand employees worldwide, while the 2026 Form 10-K reports 85,100 people as of December 27, 2025.",
+      "reasons": [
+        "INTC-2026-03-23-DEF14A.txt:247 quote does not match the cited line",
+        "INTC-2026-03-23-DEF14A.txt:248 quote does not match the cited line"
+      ],
+      "citations": [
+        {
+          "path": "INTC-2026-03-23-DEF14A.txt",
+          "line": 247,
+          "quote": "~125 thousand",
+          "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000061/proxy2026.htm"
+        },
+        {
+          "path": "INTC-2026-03-23-DEF14A.txt",
+          "line": 248,
+          "quote": "employees worldwide",
+          "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000061/proxy2026.htm"
+        },
+        {
+          "path": "INTC-2026-01-23-10-K.txt",
+          "line": 304,
+          "quote": "85,1001 people as of December 27, 2025",
+          "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000011/intc-20251227.htm"
+        }
+      ]
+    },
+    {
+      "claim": "R&D plus MG&A expenses as a percentage of revenue for fiscal 2019 are stated as 27.1% in the FY2019 Form 10-K, but the FY2020 Form 10-K states 27.4% for the same year (driven by the 2019 MG&A line moving from $6,150 million to $6,350 million). The earlier 27.1% figure is not retracted anywhere in the corpus.",
+      "reasons": [
+        "cited path not found in corpus: INTC-2021-01-24-10-K.txt",
+        "INTC-2022-01-27-10-K.txt:728 quote does not match the cited line"
+      ],
+      "citations": [
+        {
+          "path": "INTC-2021-01-24-10-K.txt",
+          "line": 1015,
+          "quote": "These expenses represented 27.1% of revenue for 2019 and 28.6% of revenue for 2018."
+        },
+        {
+          "path": "INTC-2022-01-27-10-K.txt",
+          "line": 728,
+          "quote": "These expenses represented 25.3% of revenue for 2020 and 27.4% of revenue for 2019.",
+          "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086322000007/intc-20211225.htm"
+        }
+      ]
+    },
+    {
+      "claim": "The 2026 proxy states that Intel has had an independent Board Chair for 'well more than a decade', but the filings record periods with a non-independent chair: Andy Bryant served as Executive Chairman until January 2020 (when Dr. Ishrak, an independent director, was elected Chairman), and Frank Yeary was not independent while serving as Interim Executive Chair from December 2024 to March 2025. The span from January 2020 to March 2026 is about six years, not 'well more than a decade'.",
+      "reasons": [
+        "cited path not found in corpus: INTC-2021-01-24-10-K.txt"
+      ],
+      "citations": [
+        {
+          "path": "INTC-2026-03-23-DEF14A.txt",
+          "line": 835,
+          "quote": "For well more than a decade, Intel has had an independent Board Chair.",
+          "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000061/proxy2026.htm"
+        },
+        {
+          "path": "INTC-2021-01-24-10-K.txt",
+          "line": 1049,
+          "quote": "in January 2020 elected Dr. Ishrak, an independent director, as Chairman of the Board"
+        },
+        {
+          "path": "INTC-2025-03-27-DEF14A.txt",
+          "line": 1242,
+          "quote": "Frank D. Yeary previously served as our Interim Executive Chair and was not deemed to be independent during the period he served in that role.",
+          "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086325000054/intc-20250327.htm"
+        }
+      ]
+    }
+  ],
+  "rejected_pass3": [
+    {
+      "claim": "Headcount is reported as approximately 125,000 employees in the 2026 proxy statement, but the 2026 Form 10-K reports 85,100 people as of December 27, 2025 for the same workforce.",
+      "reasons": [
+        "INTC-2026-03-23-DEF14A.txt:367 quote does not match the cited line"
+      ],
+      "citations": [
+        {
+          "path": "INTC-2026-03-23-DEF14A.txt",
+          "line": 367,
+          "quote": "approximately 125,000 employees",
+          "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000061/proxy2026.htm"
+        },
+        {
+          "path": "INTC-2026-01-23-10-K.txt",
+          "line": 304,
+          "quote": "comprised of 85,100",
+          "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000011/intc-20251227.htm"
+        }
+      ]
+    },
+    {
+      "claim": "The 2026 proxy states Intel has had an independent Board Chair for 'well more than a decade', but the filings record a non-independent Executive Chairman (Andy Bryant) until January 2020 and a non-independent Interim Executive Chair (Frank Yeary) from December 2024 to March 2025, so the continuous independent-chair span is far shorter than a decade.",
+      "reasons": [
+        "INTC-2020-01-24-10-K.txt:1050 quote does not match the cited line"
+      ],
+      "citations": [
+        {
+          "path": "INTC-2026-03-23-DEF14A.txt",
+          "line": 835,
+          "quote": "For well more than a decade, Intel has had an independent Board Chair.",
+          "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086326000061/proxy2026.htm"
+        },
+        {
+          "path": "INTC-2025-03-27-DEF14A.txt",
+          "line": 1242,
+          "quote": "was not deemed to be independent during the period he served in that role",
+          "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086325000054/intc-20250327.htm"
+        },
+        {
+          "path": "INTC-2020-01-24-10-K.txt",
+          "line": 1050,
+          "quote": "in January 2020 elected Dr. Ishrak, an independent director, as Chairman of the Board.",
+          "url": "https://www.sec.gov/Archives/edgar/data/50863/000005086320000011/a12282019q4-10kdocument.htm"
+        }
+      ]
+    }
+  ],
+  "bm25_128k": {
+    "command": "python3 sec_corpus.py ablation /tmp/sec-intc/filings --passes 2",
+    "subset_stats": {
+      "budget_tokens": 128000,
+      "est_tokens_used": 127760,
+      "chunks_total": 688,
+      "chunks_selected": 13,
+      "files_covered": 8,
+      "char_fraction": 0.0411,
+      "queries": [
+        "reportable segments operating segment reorganization financial reporting",
+        "quarterly cash dividend suspended reduced capital allocation policy",
+        "long-term target guidance production schedule roadmap timeline delayed",
+        "executive compensation performance metric annual bonus incentive target",
+        "restructuring plan workforce reduction headcount cost savings target",
+        "divestiture spin-off strategic transaction acquisition subsidiary sale",
+        "risk factor litigation regulatory compliance material weakness disclosure",
+        "capital expenditures gross margin revenue outlook fiscal year commitment"
+      ]
+    },
+    "reference_coverage": {
+      "verified_reference_total": 3,
+      "both_sides_retrieved": 0,
+      "one_side_retrieved": 1,
+      "neither_side_retrieved": 2,
+      "details": [
+        {
+          "claim": "The 2026 proxy statement says Intel retained a 49% minority interest in Altera, while the 2026 Form 10-K investment note",
+          "label": "disclosed_or_intentional",
+          "status": "neither",
+          "hit_files": [],
+          "cited_files": [
+            "INTC-2026-01-23-10-K.txt",
+            "INTC-2026-03-23-DEF14A.txt"
+          ]
+        },
+        {
+          "claim": "Intel Foundry external revenue for fiscal 2024 is reported as $385 million in the FY2024 Form 10-K, but the FY2025 Form ",
+          "label": "real",
+          "status": "one_side",
+          "hit_files": [
+            "INTC-2026-01-23-10-K.txt"
+          ],
+          "cited_files": [
+            "INTC-2025-01-31-10-K.txt",
+            "INTC-2026-01-23-10-K.txt"
+          ]
+        },
+        {
+          "claim": "R&D and MG&A as a percentage of revenue for fiscal 2019 is stated as 27.1% in the FY2019 Form 10-K but 27.4% for the sam",
+          "label": "real",
+          "status": "neither",
+          "hit_files": [],
+          "cited_files": [
+            "INTC-2020-01-24-10-K.txt",
+            "INTC-2021-01-22-10-K.txt"
+          ]
+        }
+      ]
+    },
+    "passes_summary": {
+      "passes_requested": 2,
+      "passes_completed": 2,
+      "passes_failed": 0,
+      "max_retries_per_pass": 2,
+      "feed_rejections": false,
+      "dedupe_rule": ">=2 shared normalized (path, line) anchors, OR >=1 shared anchor with matching canonical entity_id/tic_id",
+      "total_usage": {
+        "prompt_tokens": 115380,
+        "completion_tokens": 34773,
+        "total_tokens": 150153,
+        "prompt_tokens_details": {
+          "cached_tokens": 57600
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 34424
+        }
+      },
+      "total_cost_usd_list": 0.023741,
+      "union_counts": {
+        "verified": 0,
+        "rejected": 0
+      },
+      "per_pass": [
+        {
+          "pass": 1,
+          "status": "completed",
+          "attempts": [
+            {
+              "attempt": 1,
+              "status": "ok",
+              "usage": {
+                "prompt_tokens": 57690,
+                "completion_tokens": 21905,
+                "total_tokens": 79595,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 21793
+                }
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 57690,
+            "completion_tokens": 21905,
+            "total_tokens": 79595,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 21793
+            }
+          },
+          "cached_tokens": 0,
+          "cost_usd_list": 0.016722,
+          "counts": {
+            "verified": 0,
+            "rejected": 0
+          },
+          "error": null
+        },
+        {
+          "pass": 2,
+          "status": "completed",
+          "attempts": [
+            {
+              "attempt": 1,
+              "status": "ok",
+              "usage": {
+                "prompt_tokens": 57690,
+                "completion_tokens": 12868,
+                "total_tokens": 70558,
+                "prompt_tokens_details": {
+                  "cached_tokens": 57600
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 12631
+                }
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 57690,
+            "completion_tokens": 12868,
+            "total_tokens": 70558,
+            "prompt_tokens_details": {
+              "cached_tokens": 57600
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 12631
+            }
+          },
+          "cached_tokens": 57600,
+          "cost_usd_list": 0.007019,
+          "counts": {
+            "verified": 0,
+            "rejected": 0
+          },
+          "error": null
+        }
+      ]
+    },
+    "union_counts": {
+      "verified": 0,
+      "rejected": 0
+    },
+    "verified": [],
+    "rejected": []
+  },
+  "paid_usd": 0.0,
+  "paid_note": "Inside SubQ free window through 2026-12-13; list cost computed from API usage."
+}

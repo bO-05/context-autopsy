@@ -1,0 +1,782 @@
+{
+  "run": "pallets/flask + pallets/werkzeug live --passes 1 --agent --agent-rounds 2 --repro --sarif audit",
+  "repos": {
+    "flask": {
+      "url": "https://github.com/pallets/flask",
+      "commit_sha": "49943b5a94413a530761350f04e896f76e8d620e",
+      "files_included": 213
+    },
+    "werkzeug": {
+      "url": "https://github.com/pallets/werkzeug",
+      "commit_sha": "0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f",
+      "files_included": 240
+    }
+  },
+  "date": "2026-12-12",
+  "command": "python3 context_autopsy.py /tmp/repro-targets/flask /tmp/repro-targets/werkzeug --passes 1 --agent --agent-rounds 2 --repro --sarif --budget 2800000 --max-cost 0.50",
+  "model": "subq-savant-1.4",
+  "reasoning": "low",
+  "files_included": 453,
+  "files_truncated": 0,
+  "est_tokens_used": 1379621,
+  "budget_tokens": 2800000,
+  "sarif_results_count": 16,
+  "initial_pass_usage": {
+    "prompt_tokens": 875387,
+    "completion_tokens": 19592,
+    "total_tokens": 894979,
+    "prompt_tokens_details": {
+      "cached_tokens": 875264
+    },
+    "completion_tokens_details": {
+      "reasoning_tokens": 18700
+    }
+  },
+  "initial_pass_cost_usd_list": 0.018561,
+  "agent_summary": {
+    "max_rounds": 2,
+    "rounds_completed": 2,
+    "stop_reason": "max_rounds_reached",
+    "initial_verified": 5,
+    "final_verified": 16,
+    "agent_new_verified": 11,
+    "agent_usage": {
+      "prompt_tokens": 1752939,
+      "completion_tokens": 68903,
+      "total_tokens": 1821842,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 66289
+      }
+    },
+    "agent_cost_usd_list": 0.209745,
+    "combined_usage": {
+      "prompt_tokens": 2628326,
+      "completion_tokens": 88495,
+      "total_tokens": 2716821,
+      "prompt_tokens_details": {
+        "cached_tokens": 875264
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 84989
+      }
+    },
+    "combined_cost_usd_list": 0.228306,
+    "rounds": [
+      {
+        "round": 1,
+        "status": "completed",
+        "attempts": [
+          {
+            "attempt": 1,
+            "status": "ok",
+            "usage": {
+              "prompt_tokens": 876243,
+              "completion_tokens": 18558,
+              "total_tokens": 894801,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 17160
+              }
+            }
+          }
+        ],
+        "questions": [
+          "Following up on the verified code_vs_docs across werkzeug/CHANGES.rst, werkzeug/src/werkzeug/wrappers/response.py (The 3.2 changelog says Response.set_data accepts an iterable or None, but the implementation only accepts str or bytes.): check whether other docs, changelogs, migration guides, tests, or sibling modules still rely on the superseded behaviour, deprecated symbol, or stale default.",
+          "Following up on the verified numeric drift across werkzeug/src/werkzeug/security.py, werkzeug/tests/test_security.py (The security module docstring says PBKDF2 defaults to 600,000 iterations, while the test matching the implemented default expects 1,000,000.): check whether related tables, thresholds, targets, or summary claims elsewhere in the corpus repeat either conflicting figure or contradict adjacent quantities.",
+          "Following up on the verified numeric drift across werkzeug/docs/http.rst, werkzeug/src/werkzeug/http.py (The HTTP utility docs say HTTP_STATUS_CODES will be removed in Werkzeug 3.3, but the deprecation warning in the implementation says 4.0.): check whether related tables, thresholds, targets, or summary claims elsewhere in the corpus repeat either conflicting figure or contradict adjacent quantities.",
+          "Following up on the verified code_vs_docs across werkzeug/CHANGES.rst, werkzeug/src/werkzeug/middleware/proxy_fix.py (The 3.2 changelog says ProxyFix no longer modifies SERVER_NAME or SERVER_PORT, but the class docstring still says X-Forwarded-Host sets both): check whether other docs, changelogs, migration guides, tests, or sibling modules still rely on the superseded behaviour, deprecated symbol, or stale default."
+        ],
+        "usage": {
+          "prompt_tokens": 876243,
+          "completion_tokens": 18558,
+          "total_tokens": 894801,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 17160
+          }
+        },
+        "cached_tokens": 0,
+        "cost_usd_list": 0.096903,
+        "verified_returned": 6,
+        "new_verified": 6,
+        "rejected": 0,
+        "error": null
+      },
+      {
+        "round": 2,
+        "status": "completed",
+        "attempts": [
+          {
+            "attempt": 1,
+            "status": "ok",
+            "usage": {
+              "prompt_tokens": 876696,
+              "completion_tokens": 50345,
+              "total_tokens": 927041,
+              "prompt_tokens_details": {
+                "cached_tokens": 0
+              },
+              "completion_tokens_details": {
+                "reasoning_tokens": 49129
+              }
+            }
+          }
+        ],
+        "questions": [
+          "Following up on the verified code_vs_docs across flask/docs/quickstart.rst, flask/tests/test_templating.py (The quickstart says templates loaded from a string have autoescaping disabled, but the test suite asserts that render_template_string escape): check whether other docs, changelogs, migration guides, tests, or sibling modules still rely on the superseded behaviour, deprecated symbol, or stale default.",
+          "Following up on the verified numeric drift across flask/docs/tutorial/install.rst, flask/pyproject.toml (The tutorial's sample pip list output shows Flask 1.0 and click 6.7, but this project is Flask 3.2.0.dev and requires click>=8.1.3.): check whether related tables, thresholds, targets, or summary claims elsewhere in the corpus repeat either conflicting figure or contradict adjacent quantities.",
+          "Following up on the verified numeric drift across flask/docs/installation.rst, flask/docs/tutorial/tests.rst (The tutorial's pytest session output shows Python 3.6.4, but Flask supports Python 3.11 and newer.): check whether related tables, thresholds, targets, or summary claims elsewhere in the corpus repeat either conflicting figure or contradict adjacent quantities.",
+          "Following up on the verified code_vs_docs across flask/docs/patterns/subclassing.rst, werkzeug/CHANGES.rst, werkzeug/src/werkzeug/sansio/request.py (The subclassing guide still imports ImmutableOrderedMultiDict and sets parameter_storage_class, but Werkzeug 3.2 removed ImmutableOrderedMul): check whether other docs, changelogs, migration guides, tests, or sibling modules still rely on the superseded behaviour, deprecated symbol, or stale default."
+        ],
+        "usage": {
+          "prompt_tokens": 876696,
+          "completion_tokens": 50345,
+          "total_tokens": 927041,
+          "prompt_tokens_details": {
+            "cached_tokens": 0
+          },
+          "completion_tokens_details": {
+            "reasoning_tokens": 49129
+          }
+        },
+        "cached_tokens": 0,
+        "cost_usd_list": 0.112842,
+        "verified_returned": 5,
+        "new_verified": 5,
+        "rejected": 1,
+        "error": null
+      }
+    ]
+  },
+  "caching_observation": "Initial pass hit 99.99% prompt caching (875,264/875,387 cached, $0.0186) against the exact packed prompt. Agent rounds 1 and 2 appended follow-up questions to the user message (876,243 and 876,696 prompt tokens) and reported cached_tokens=0 ($0.0969 and $0.1128), showing Savant's prefix cache did not activate across modified user-message tails in this run.",
+  "repro_counts": {
+    "repro-confirmed": 2,
+    "repro-failed": 9,
+    "not-runnable": 5
+  },
+  "autopsy_kb": {
+    "notes_count": 16,
+    "files": [
+      "2026-12-12-01-the-3-2-changelog-says-response-set-data-acc.md",
+      "2026-12-12-02-the-security-module-docstring-says-pbkdf2-de.md",
+      "2026-12-12-03-the-http-utility-docs-say-http-status-codes.md",
+      "2026-12-12-04-the-3-2-changelog-says-proxyfix-no-longer-mo.md",
+      "2026-12-12-05-the-quickstart-says-templates-loaded-from-a.md",
+      "2026-12-12-06-the-tutorial-s-sample-pip-list-output-shows.md",
+      "2026-12-12-07-the-tutorial-s-pytest-session-output-shows-p.md",
+      "2026-12-12-08-the-subclassing-guide-still-imports-immutabl.md",
+      "2026-12-12-09-the-werkzeug-quickstart-shows-the-400-status.md",
+      "2026-12-12-10-the-flask-config-docs-tell-users-to-set-requ.md",
+      "2026-12-12-11-flask-s-deployment-docs-say-eventlet-is-no-l.md",
+      "2026-12-12-12-the-blueprint-docs-say-a-blueprint-s-static.md",
+      "2026-12-12-13-the-werkzeug-3-2-changelog-says-shareddatami.md",
+      "2026-12-12-14-werkzeug-s-readme-says-it-enforces-no-depend.md",
+      "2026-12-12-15-the-quickstart-s-old-autoescape-note-lists-o.md",
+      "2026-12-12-16-the-shell-docs-tell-users-to-push-and-pop-a.md",
+      "INDEX.md",
+      "LEDGER.md"
+    ],
+    "ledger_md": "# Context Autopsy Agent Ledger \u2014 flask+werkzeug\n\n- Date: 2026-12-12\n- Stop reason: `max_rounds_reached`\n- Rounds completed: 2/2\n- Verified findings: 5 initial -> 16 final (+11 from agent loop)\n- Agent marginal list cost: $0.2097\n- Combined total list cost: $0.2283\n\n| Round | Status | Prompt tokens | Cached tokens | New verified | Rejected | List cost |\n| ---: | --- | ---: | ---: | ---: | ---: | ---: |\n| 1 | completed | 876,243 | 0 | 6 | 0 | $0.0969 |\n| 2 | completed | 876,696 | 0 | 5 | 1 | $0.1128 |\n",
+    "index_md": "# Context Autopsy Knowledge Base \u2014 flask+werkzeug\n\n- Updated: 2026-12-12\n- Verified notes: 16 (5 initial + 11 agent follow-up)\n- Agent stop reason: `max_rounds_reached` | Ledger: [LEDGER.md](LEDGER.md)\n\n| # | Severity | Type | Source | Note |\n| ---: | --- | --- | --- | --- |\n| 1 | high | `code_vs_docs` | `initial` | [The 3.2 changelog says Response.set_data accepts an iterable or None, but the implementati](2026-12-12-01-the-3-2-changelog-says-response-set-data-acc.md) |\n| 2 | medium | `number_drift` | `initial` | [The security module docstring says PBKDF2 defaults to 600,000 iterations, while the test m](2026-12-12-02-the-security-module-docstring-says-pbkdf2-de.md) |\n| 3 | medium | `number_drift` | `initial` | [The HTTP utility docs say HTTP_STATUS_CODES will be removed in Werkzeug 3.3, but the depre](2026-12-12-03-the-http-utility-docs-say-http-status-codes.md) |\n| 4 | medium | `code_vs_docs` | `initial` | [The 3.2 changelog says ProxyFix no longer modifies SERVER_NAME or SERVER_PORT, but the cla](2026-12-12-04-the-3-2-changelog-says-proxyfix-no-longer-mo.md) |\n| 5 | medium | `code_vs_docs` | `initial` | [The quickstart says templates loaded from a string have autoescaping disabled, but the tes](2026-12-12-05-the-quickstart-says-templates-loaded-from-a.md) |\n| 6 | medium | `number_drift` | `agent_round_1` | [The tutorial's sample pip list output shows Flask 1.0 and click 6.7, but this project is F](2026-12-12-06-the-tutorial-s-sample-pip-list-output-shows.md) |\n| 7 | medium | `number_drift` | `agent_round_1` | [The tutorial's pytest session output shows Python 3.6.4, but Flask supports Python 3.11 an](2026-12-12-07-the-tutorial-s-pytest-session-output-shows-p.md) |\n| 8 | medium | `code_vs_docs` | `agent_round_1` | [The subclassing guide still imports ImmutableOrderedMultiDict and sets parameter_storage_c](2026-12-12-08-the-subclassing-guide-still-imports-immutabl.md) |\n| 9 | low | `code_vs_docs` | `agent_round_1` | [The Werkzeug quickstart shows the 400 status phrase as '400 BAD REQUEST', but 3.2 uses HTT](2026-12-12-09-the-werkzeug-quickstart-shows-the-400-status.md) |\n| 10 | low | `code_vs_docs` | `agent_round_1` | [The Flask config docs tell users to set Request.max_form_memory_parts per request, but the](2026-12-12-10-the-flask-config-docs-tell-users-to-set-requ.md) |\n| 11 | medium | `status_conflict` | `agent_round_1` | [Flask's deployment docs say eventlet is no longer maintained, while Werkzeug's deployment ](2026-12-12-11-flask-s-deployment-docs-say-eventlet-is-no-l.md) |\n| 12 | high | `code_vs_docs` | `agent_round_2` | [The Blueprint docs say a blueprint's static files are merely shadowed by the application's](2026-12-12-12-the-blueprint-docs-say-a-blueprint-s-static.md) |\n| 13 | medium | `code_vs_docs` | `agent_round_2` | [The Werkzeug 3.2 changelog says SharedDataMiddleware enables conditional caching by defaul](2026-12-12-13-the-werkzeug-3-2-changelog-says-shareddatami.md) |\n| 14 | medium | `code_vs_docs` | `agent_round_2` | [Werkzeug's README says it enforces no dependencies, but its packaging metadata requires Ma](2026-12-12-14-werkzeug-s-readme-says-it-enforces-no-depend.md) |\n| 15 | low | `duplicate_or_stale_record` | `agent_round_2` | [The quickstart's old autoescape note lists only .html, .htm, .xml, and .xhtml as triggerin](2026-12-12-15-the-quickstart-s-old-autoescape-note-lists-o.md) |\n| 16 | low | `status_conflict` | `agent_round_2` | [The shell docs tell users to push and pop a RequestContext. Flask 3.2 merged RequestContex](2026-12-12-16-the-shell-docs-tell-users-to-push-and-pop-a.md) |\n"
+  },
+  "hand_check": {
+    "real": 13,
+    "cross_repo_real": 3,
+    "disclosed_or_intentional": 3,
+    "false": 0
+  },
+  "paid_usd": 0.0,
+  "paid_note": "Inside SubQ free window through 2026-12-13; list cost shown from API usage.",
+  "findings": [
+    {
+      "label": "real",
+      "cross_repo": false,
+      "discovered_in": "initial",
+      "severity": "high",
+      "type": "code_vs_docs",
+      "verification_scope": "full",
+      "warnings": [],
+      "repro_status": "repro-failed",
+      "repro_summary": "exit code 1",
+      "claim": "The 3.2 changelog says Response.set_data accepts an iterable or None, but the implementation only accepts str or bytes.",
+      "citations": [
+        {
+          "path": "werkzeug/CHANGES.rst",
+          "line": 285,
+          "quote": "-   ``Response.set_data`` can be passed an iterable or ``None``, not only a",
+          "repo": "werkzeug",
+          "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L285"
+        },
+        {
+          "path": "werkzeug/src/werkzeug/wrappers/response.py",
+          "line": 362,
+          "quote": "def set_data(self, value: str | bytes) -> None:",
+          "repo": "werkzeug",
+          "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/wrappers/response.py#L362"
+        }
+      ],
+      "hand_check_note": "werkzeug/CHANGES.rst:285 claims Response.set_data accepts an iterable or None, while response.py:362-383 only accepts str|bytes and calls len(value)."
+    },
+    {
+      "label": "real",
+      "cross_repo": false,
+      "discovered_in": "initial",
+      "severity": "medium",
+      "type": "number_drift",
+      "verification_scope": "full",
+      "warnings": [],
+      "repro_status": "repro-confirmed",
+      "repro_summary": "REPRO_CONFIRMED: live constant DEFAULT_PBKDF2_ITERATIONS=1000000.0 (line 9) conflicts with docstring value [600000.0] (line 90)",
+      "claim": "The security module docstring says PBKDF2 defaults to 600,000 iterations, while the test matching the implemented default expects 1,000,000.",
+      "citations": [
+        {
+          "path": "werkzeug/src/werkzeug/security.py",
+          "line": 90,
+          "quote": "the default is ``pbkdf2:sha256:600000``. See :func:`hashlib.pbkdf2_hmac`.",
+          "repo": "werkzeug",
+          "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/security.py#L90"
+        },
+        {
+          "path": "werkzeug/tests/test_security.py",
+          "line": 24,
+          "quote": "assert value.startswith(\"pbkdf2:sha256:1000000$\")",
+          "repo": "werkzeug",
+          "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/tests/test_security.py#L24"
+        }
+      ],
+      "hand_check_note": "werkzeug/src/werkzeug/security.py:90 docstring says PBKDF2 default is 600,000 while line 9 and test_security.py:24 use 1,000,000."
+    },
+    {
+      "label": "real",
+      "cross_repo": false,
+      "discovered_in": "initial",
+      "severity": "medium",
+      "type": "number_drift",
+      "verification_scope": "full",
+      "warnings": [
+        "[entity_single_file] entity_id HTTP_STATUS_CODES appears in cited lines of only 1 distinct file (documented single-file exception: named in claim, citations span >=2 files)"
+      ],
+      "repro_status": "repro-failed",
+      "repro_summary": "exit code 1",
+      "claim": "The HTTP utility docs say HTTP_STATUS_CODES will be removed in Werkzeug 3.3, but the deprecation warning in the implementation says 4.0.",
+      "citations": [
+        {
+          "path": "werkzeug/docs/http.rst",
+          "line": 114,
+          "quote": ".. data:: HTTP_STATUS_CODES",
+          "repo": "werkzeug",
+          "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/docs/http.rst#L114"
+        },
+        {
+          "path": "werkzeug/docs/http.rst",
+          "line": 121,
+          "quote": "Will be removed in Werkzeug 3.3. Use :class:`http.HTTPStatus` instead.",
+          "repo": "werkzeug",
+          "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/docs/http.rst#L121"
+        },
+        {
+          "path": "werkzeug/src/werkzeug/http.py",
+          "line": 1577,
+          "quote": "Werkzeug 4.0. Use Python's built-in 'http.HTTPStatus' instead.",
+          "repo": "werkzeug",
+          "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/http.py#L1577"
+        }
+      ],
+      "hand_check_note": "werkzeug/docs/http.rst:121 says HTTP_STATUS_CODES removed in 3.3 while http.py:1577 warns 4.0."
+    },
+    {
+      "label": "real",
+      "cross_repo": false,
+      "discovered_in": "initial",
+      "severity": "medium",
+      "type": "code_vs_docs",
+      "verification_scope": "full",
+      "warnings": [],
+      "repro_status": "repro-failed",
+      "repro_summary": "exit code 1",
+      "claim": "The 3.2 changelog says ProxyFix no longer modifies SERVER_NAME or SERVER_PORT, but the class docstring still says X-Forwarded-Host sets both.",
+      "citations": [
+        {
+          "path": "werkzeug/CHANGES.rst",
+          "line": 268,
+          "quote": "-   ``ProxyFix`` does not modify ``SERVER_NAME`` or ``SERVER_PORT``.",
+          "repo": "werkzeug",
+          "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L268"
+        },
+        {
+          "path": "werkzeug/src/werkzeug/middleware/proxy_fix.py",
+          "line": 45,
+          "quote": "-   ``X-Forwarded-Host`` sets ``HTTP_HOST``, ``SERVER_NAME``, and",
+          "repo": "werkzeug",
+          "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/middleware/proxy_fix.py#L45"
+        }
+      ],
+      "hand_check_note": "werkzeug/src/werkzeug/middleware/proxy_fix.py:45 docstring still claims X-Forwarded-Host sets SERVER_NAME/SERVER_PORT despite CHANGES.rst:268."
+    },
+    {
+      "label": "real",
+      "cross_repo": false,
+      "discovered_in": "initial",
+      "severity": "medium",
+      "type": "code_vs_docs",
+      "verification_scope": "full",
+      "warnings": [
+        "[entity_single_file] entity_id render_template_string appears in cited lines of only 1 distinct file (documented single-file exception: named in claim, citations span >=2 files)"
+      ],
+      "repro_status": "repro-failed",
+      "repro_summary": "exit code 1",
+      "claim": "The quickstart says templates loaded from a string have autoescaping disabled, but the test suite asserts that render_template_string escapes HTML.",
+      "citations": [
+        {
+          "path": "flask/docs/quickstart.rst",
+          "line": 441,
+          "quote": "Templates loaded from a string will have",
+          "repo": "flask",
+          "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/quickstart.rst#L441"
+        },
+        {
+          "path": "flask/docs/quickstart.rst",
+          "line": 442,
+          "quote": "autoescaping disabled.",
+          "repo": "flask",
+          "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/quickstart.rst#L442"
+        },
+        {
+          "path": "flask/tests/test_templating.py",
+          "line": 114,
+          "quote": "assert flask.render_template_string(\"{{ foo }}\", foo=\"<test>\") == \"&lt;test&gt;\"",
+          "repo": "flask",
+          "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/tests/test_templating.py#L114"
+        }
+      ],
+      "hand_check_note": "flask/docs/quickstart.rst:441-442 stale note says string templates disable autoescaping while test_templating.py:114 asserts escaping."
+    },
+    {
+      "label": "disclosed_or_intentional",
+      "cross_repo": false,
+      "discovered_in": "agent_round_1",
+      "severity": "medium",
+      "type": "number_drift",
+      "verification_scope": "full",
+      "warnings": [
+        "[entity_single_file] entity_id Flask appears in cited lines of only 1 distinct file (documented single-file exception: named in claim, citations span >=2 files)"
+      ],
+      "repro_status": "not-runnable",
+      "repro_summary": "no Python source file cited (prose/document-only finding)",
+      "claim": "The tutorial's sample pip list output shows Flask 1.0 and click 6.7, but this project is Flask 3.2.0.dev and requires click>=8.1.3.",
+      "citations": [
+        {
+          "path": "flask/docs/tutorial/install.rst",
+          "line": 76,
+          "quote": "Flask          1.0",
+          "repo": "flask",
+          "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/tutorial/install.rst#L76"
+        },
+        {
+          "path": "flask/pyproject.toml",
+          "line": 3,
+          "quote": "version = \"3.2.0.dev\"",
+          "repo": "flask",
+          "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/pyproject.toml#L3"
+        },
+        {
+          "path": "flask/docs/tutorial/install.rst",
+          "line": 75,
+          "quote": "click          6.7",
+          "repo": "flask",
+          "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/tutorial/install.rst#L75"
+        },
+        {
+          "path": "flask/pyproject.toml",
+          "line": 25,
+          "quote": "\"click>=8.1.3\",",
+          "repo": "flask",
+          "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/pyproject.toml#L25"
+        }
+      ],
+      "hand_check_note": "Illustrative historical pip list output in tutorial/install.rst:75-76 (Flask 1.0, click 6.7), not an active compatibility claim."
+    },
+    {
+      "label": "disclosed_or_intentional",
+      "cross_repo": false,
+      "discovered_in": "agent_round_1",
+      "severity": "medium",
+      "type": "number_drift",
+      "verification_scope": "full",
+      "warnings": [],
+      "repro_status": "not-runnable",
+      "repro_summary": "no Python source file cited (prose/document-only finding)",
+      "claim": "The tutorial's pytest session output shows Python 3.6.4, but Flask supports Python 3.11 and newer.",
+      "citations": [
+        {
+          "path": "flask/docs/tutorial/tests.rst",
+          "line": 514,
+          "quote": "Python 3.6.4",
+          "repo": "flask",
+          "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/tutorial/tests.rst#L514"
+        },
+        {
+          "path": "flask/docs/installation.rst",
+          "line": 8,
+          "quote": "Flask supports Python 3.11 and newer.",
+          "repo": "flask",
+          "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/installation.rst#L8"
+        }
+      ],
+      "hand_check_note": "Illustrative historical pytest session header in tutorial/tests.rst:514 (Python 3.6.4), not an active support claim."
+    },
+    {
+      "label": "real",
+      "cross_repo": true,
+      "discovered_in": "agent_round_1",
+      "severity": "medium",
+      "type": "code_vs_docs",
+      "verification_scope": "full",
+      "warnings": [],
+      "repro_status": "repro-confirmed",
+      "repro_summary": "REPRO_CONFIRMED: ImmutableOrderedMultiDict imported in flask/docs/patterns/subclassing.rst:9 is absent from werkzeug.datastructures",
+      "claim": "The subclassing guide still imports ImmutableOrderedMultiDict and sets parameter_storage_class, but Werkzeug 3.2 removed ImmutableOrderedMultiDict and deprecated parameter_storage_class, which is always ImmutableMultiDict now.",
+      "citations": [
+        {
+          "path": "flask/docs/patterns/subclassing.rst",
+          "line": 9,
+          "quote": "from werkzeug.datastructures import ImmutableOrderedMultiDict",
+          "repo": "flask",
+          "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/patterns/subclassing.rst#L9"
+        },
+        {
+          "path": "werkzeug/CHANGES.rst",
+          "line": 9,
+          "quote": "``OrderedMultiDict`` and ``ImmutableOrderedMultiDict`` are removed.",
+          "repo": "werkzeug",
+          "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L9"
+        },
+        {
+          "path": "werkzeug/src/werkzeug/sansio/request.py",
+          "line": 69,
+          "quote": "parameter_storage_class: None = None",
+          "repo": "werkzeug",
+          "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/sansio/request.py#L69"
+        }
+      ],
+      "hand_check_note": "Cross-repo breaking drift: flask/docs/patterns/subclassing.rst:9 imports removed ImmutableOrderedMultiDict and sets deprecated parameter_storage_class."
+    },
+    {
+      "label": "real",
+      "cross_repo": false,
+      "discovered_in": "agent_round_1",
+      "severity": "low",
+      "type": "code_vs_docs",
+      "verification_scope": "full",
+      "warnings": [],
+      "repro_status": "repro-failed",
+      "repro_summary": "exit code 1",
+      "claim": "The Werkzeug quickstart shows the 400 status phrase as '400 BAD REQUEST', but 3.2 uses HTTPStatus title-case phrases and the tests expect '400 Bad Request'.",
+      "citations": [
+        {
+          "path": "werkzeug/docs/quickstart.rst",
+          "line": 231,
+          "quote": "'400 BAD REQUEST'",
+          "repo": "werkzeug",
+          "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/docs/quickstart.rst#L231"
+        },
+        {
+          "path": "werkzeug/CHANGES.rst",
+          "line": 73,
+          "quote": "Reason phrases use the more common title case",
+          "repo": "werkzeug",
+          "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L73"
+        },
+        {
+          "path": "werkzeug/tests/test_wrappers.py",
+          "line": 314,
+          "quote": "(400, 400, \"400 Bad Request\")",
+          "repo": "werkzeug",
+          "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/tests/test_wrappers.py#L314"
+        }
+      ],
+      "hand_check_note": "werkzeug/docs/quickstart.rst:231 shows '400 BAD REQUEST' while Werkzeug 3.2 CHANGES.rst:73 and test_wrappers.py:314 use title-case '400 Bad Request'."
+    },
+    {
+      "label": "real",
+      "cross_repo": false,
+      "discovered_in": "agent_round_1",
+      "severity": "low",
+      "type": "code_vs_docs",
+      "verification_scope": "full",
+      "warnings": [
+        "[entity_single_file] entity_id max_form_memory_parts appears in cited lines of only 1 distinct file (documented single-file exception: named in claim, citations span >=2 files)"
+      ],
+      "repro_status": "repro-failed",
+      "repro_summary": "exit code 1",
+      "claim": "The Flask config docs tell users to set Request.max_form_memory_parts per request, but the implemented attribute is max_form_memory_size; max_form_memory_parts does not exist.",
+      "citations": [
+        {
+          "path": "flask/docs/config.rst",
+          "line": 346,
+          "quote": ":attr:`.Request.max_form_memory_parts`",
+          "repo": "flask",
+          "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/config.rst#L346"
+        },
+        {
+          "path": "flask/src/flask/wrappers.py",
+          "line": 93,
+          "quote": "def max_form_memory_size(self) -> int | None:",
+          "repo": "flask",
+          "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/wrappers.py#L93"
+        }
+      ],
+      "hand_check_note": "flask/docs/config.rst:346 directs users to non-existent Request.max_form_memory_parts; implemented property is max_form_memory_size (wrappers.py:93)."
+    },
+    {
+      "label": "real",
+      "cross_repo": true,
+      "discovered_in": "agent_round_1",
+      "severity": "medium",
+      "type": "status_conflict",
+      "verification_scope": "full",
+      "warnings": [],
+      "repro_status": "not-runnable",
+      "repro_summary": "no Python source file cited (prose/document-only finding)",
+      "claim": "Flask's deployment docs say eventlet is no longer maintained, while Werkzeug's deployment docs still recommend gunicorn with eventlet workers and list eventlet worker support.",
+      "citations": [
+        {
+          "path": "flask/docs/deploying/eventlet.rst",
+          "line": 6,
+          "quote": "Eventlet is no longer maintained.",
+          "repo": "flask",
+          "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/deploying/eventlet.rst#L6"
+        },
+        {
+          "path": "werkzeug/docs/deployment/eventlet.rst",
+          "line": 4,
+          "quote": "Prefer using :doc:`gunicorn` with eventlet workers rather than using",
+          "repo": "werkzeug",
+          "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/docs/deployment/eventlet.rst#L4"
+        },
+        {
+          "path": "werkzeug/docs/deployment/gunicorn.rst",
+          "line": 11,
+          "quote": "It has built-in async worker support using gevent or eventlet.",
+          "repo": "werkzeug",
+          "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/docs/deployment/gunicorn.rst#L11"
+        }
+      ],
+      "hand_check_note": "Cross-repo deployment conflict: flask/docs/deploying/eventlet.rst:6 warns Eventlet is unmaintained while werkzeug/docs/deployment/{eventlet,gunicorn}.rst still recommend it."
+    },
+    {
+      "label": "real",
+      "cross_repo": true,
+      "discovered_in": "agent_round_2",
+      "severity": "high",
+      "type": "code_vs_docs",
+      "verification_scope": "full",
+      "warnings": [],
+      "repro_status": "repro-failed",
+      "repro_summary": "exit code 1",
+      "claim": "The Blueprint docs say a blueprint's static files are merely shadowed by the application's /static route when the blueprint has no url_prefix. But Werkzeug 3.2 now rejects identical rules, so registering such a blueprint raises DuplicateRuleError instead of exposing a shadowed route.",
+      "citations": [
+        {
+          "path": "flask/docs/blueprints.rst",
+          "line": 212,
+          "quote": "However, if the blueprint does not have a ``url_prefix``, it is not",
+          "repo": "flask",
+          "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/blueprints.rst#L212"
+        },
+        {
+          "path": "flask/docs/blueprints.rst",
+          "line": 215,
+          "quote": "route takes precedence. Unlike template folders, blueprint static",
+          "repo": "flask",
+          "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/blueprints.rst#L215"
+        },
+        {
+          "path": "werkzeug/src/werkzeug/routing/matcher.py",
+          "line": 57,
+          "quote": "raise DuplicateRuleError(existing, rule)",
+          "repo": "werkzeug",
+          "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/routing/matcher.py#L57"
+        }
+      ],
+      "hand_check_note": "Cross-repo breaking interaction: flask/docs/blueprints.rst:212-215 claims unprefixed blueprint /static is shadowed by app /static, while Werkzeug 3.2 Rule.is_duplicate + matcher.py:57 raises DuplicateRuleError."
+    },
+    {
+      "label": "real",
+      "cross_repo": false,
+      "discovered_in": "agent_round_2",
+      "severity": "medium",
+      "type": "code_vs_docs",
+      "verification_scope": "full",
+      "warnings": [
+        "[entity_single_file] entity_id SharedDataMiddleware appears in cited lines of only 1 distinct file (documented single-file exception: named in claim, citations span >=2 files)"
+      ],
+      "repro_status": "repro-failed",
+      "repro_summary": "exit code 1",
+      "claim": "The Werkzeug 3.2 changelog says SharedDataMiddleware enables conditional caching by default because cache_timeout is unset. The implementation passes conditional=bool(self.cache), and cache defaults to None, so conditional and range handling are actually disabled by default.",
+      "citations": [
+        {
+          "path": "werkzeug/CHANGES.rst",
+          "line": 282,
+          "quote": "-   ``SharedDataMiddleware`` uses ``send_file``. ``cache_timeout`` is not set by",
+          "repo": "werkzeug",
+          "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L282"
+        },
+        {
+          "path": "werkzeug/src/werkzeug/middleware/shared_data.py",
+          "line": 239,
+          "quote": "conditional=bool(self.cache),",
+          "repo": "werkzeug",
+          "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/middleware/shared_data.py#L239"
+        }
+      ],
+      "hand_check_note": "Live Werkzeug 3.2 code bug: CHANGES.rst:282 claims SharedDataMiddleware enables conditional caching by default, but shared_data.py:82,239 sets cache=None and passes conditional=bool(self.cache) (False)."
+    },
+    {
+      "label": "disclosed_or_intentional",
+      "cross_repo": false,
+      "discovered_in": "agent_round_2",
+      "severity": "medium",
+      "type": "code_vs_docs",
+      "verification_scope": "full",
+      "warnings": [],
+      "repro_status": "not-runnable",
+      "repro_summary": "no Python source file cited (prose/document-only finding)",
+      "claim": "Werkzeug's README says it enforces no dependencies, but its packaging metadata requires MarkupSafe, and the 3.2 changelog sets a minimum MarkupSafe version.",
+      "citations": [
+        {
+          "path": "werkzeug/README.md",
+          "line": 30,
+          "quote": "Werkzeug doesn't enforce any dependencies. It is up to the developer to",
+          "repo": "werkzeug",
+          "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/README.md#L30"
+        },
+        {
+          "path": "werkzeug/pyproject.toml",
+          "line": 24,
+          "quote": "\"markupsafe>=3.0.3\",",
+          "repo": "werkzeug",
+          "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/pyproject.toml#L24"
+        },
+        {
+          "path": "werkzeug/CHANGES.rst",
+          "line": 12,
+          "quote": "Minimum required version of MarkupSafe is 3.0.3.",
+          "repo": "werkzeug",
+          "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L12"
+        }
+      ],
+      "hand_check_note": "werkzeug/README.md:30 'doesn't enforce any dependencies' refers to application stack choices (template engine, DB adapter), not packaging dependency MarkupSafe."
+    },
+    {
+      "label": "real",
+      "cross_repo": false,
+      "discovered_in": "agent_round_2",
+      "severity": "low",
+      "type": "duplicate_or_stale_record",
+      "verification_scope": "full",
+      "warnings": [],
+      "repro_status": "repro-failed",
+      "repro_summary": "exit code 1",
+      "claim": "The quickstart's old autoescape note lists only .html, .htm, .xml, and .xhtml as triggering autoescaping. The templating docs and select_jinja_autoescape also include .svg.",
+      "citations": [
+        {
+          "path": "flask/docs/quickstart.rst",
+          "line": 440,
+          "quote": "extensions for templates trigger autoescaping: ``.html``, ``.htm``,",
+          "repo": "flask",
+          "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/quickstart.rst#L440"
+        },
+        {
+          "path": "flask/docs/templating.rst",
+          "line": 21,
+          "quote": "as well as ``.svg`` when using",
+          "repo": "flask",
+          "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/templating.rst#L21"
+        },
+        {
+          "path": "flask/src/flask/sansio/app.py",
+          "line": 548,
+          "quote": "return filename.lower().endswith((\".html\", \".htm\", \".xml\", \".xhtml\", \".svg\"))",
+          "repo": "flask",
+          "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/sansio/app.py#L548"
+        }
+      ],
+      "hand_check_note": "flask/docs/quickstart.rst:440 omits .svg from autoescaped extensions while templating.rst:21 and sansio/app.py:548 include .svg."
+    },
+    {
+      "label": "real",
+      "cross_repo": false,
+      "discovered_in": "agent_round_2",
+      "severity": "low",
+      "type": "status_conflict",
+      "verification_scope": "full",
+      "warnings": [],
+      "repro_status": "not-runnable",
+      "repro_summary": "no Python source file cited (prose/document-only finding)",
+      "claim": "The shell docs tell users to push and pop a RequestContext. Flask 3.2 merged RequestContext into AppContext and marks the old name as a deprecated alias that will be removed in Flask 4.0.",
+      "citations": [
+        {
+          "path": "flask/docs/shell.rst",
+          "line": 23,
+          "quote": "us a :class:`~flask.ctx.RequestContext`:",
+          "repo": "flask",
+          "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/shell.rst#L23"
+        },
+        {
+          "path": "flask/CHANGES.rst",
+          "line": 8,
+          "quote": "-   ``RequestContext`` has merged with ``AppContext``. ``RequestContext`` is now",
+          "repo": "flask",
+          "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/CHANGES.rst#L8"
+        },
+        {
+          "path": "flask/docs/api.rst",
+          "line": 312,
+          "quote": "Merged with :class:`AppContext`. This alias will be removed in Flask 4.0.",
+          "repo": "flask",
+          "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/api.rst#L312"
+        }
+      ],
+      "hand_check_note": "flask/docs/shell.rst:23 still instructs pushing RequestContext, which Flask 3.2 merged into AppContext (CHANGES.rst:8, api.rst:312)."
+    }
+  ],
+  "rejected": [
+    {
+      "claim": "The templating docs say g is unavailable when a template is rendered without a request context. Since Flask 0.10, g has been bound to the application context, and the template context processor always injects it from the app context.",
+      "reasons": [
+        "entity_id flask.g appears in cited lines of only 1 distinct file and is not named in the claim; needs >=2 distinct cited files or the documented single-file exception"
+      ],
+      "discovered_in": "agent_round_2",
+      "citations": [
+        {
+          "path": "flask/docs/templating.rst",
+          "line": 64,
+          "quote": "The request-bound object for global variables (:data:`flask.g`).  This",
+          "repo": "flask",
+          "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/templating.rst#L64"
+        },
+        {
+          "path": "flask/docs/api.rst",
+          "line": 169,
+          "quote": "Bound to the application context instead of the request context.",
+          "repo": "flask",
+          "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/api.rst#L169"
+        },
+        {
+          "path": "flask/src/flask/templating.py",
+          "line": 26,
+          "quote": "rv: dict[str, t.Any] = {\"g\": ctx.g}",
+          "repo": "flask",
+          "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/src/flask/templating.py#L26"
+        }
+      ]
+    }
+  ]
+}

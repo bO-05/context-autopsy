@@ -31,6 +31,7 @@ from pathlib import Path, PurePosixPath
 
 import packer
 import prompt as prompt_mod
+import repro as repro_mod
 import savant_client
 import verifier
 
@@ -479,7 +480,8 @@ def run_passes(
 def write_report(out: Path, root: Path, manifest: dict, report: dict,
                  usage: dict | None, model: str,
                  passes_summary: dict | None = None,
-                 diff_summary: dict | None = None) -> Path:
+                 diff_summary: dict | None = None,
+                 repro_summary: dict | None = None) -> Path:
     req_label = (
         f"{passes_summary['passes_completed']}/"
         f"{passes_summary['passes_requested']} streaming passes (union), "
@@ -562,6 +564,17 @@ def write_report(out: Path, root: Path, manifest: dict, report: dict,
                 lines.append("")
     if report.get("audit_summary"):
         lines += ["## Audit summary", "", report["audit_summary"], ""]
+    if repro_summary is not None:
+        rc = repro_summary.get("counts") or {}
+        lines += [
+            "## Sandboxed repro results",
+            "",
+            f"- `repro-confirmed`: {rc.get('repro-confirmed', 0)}",
+            f"- `repro-failed`: {rc.get('repro-failed', 0)}",
+            f"- `not-runnable`: {rc.get('not-runnable', 0)}",
+            f"- Bubblewrap available: {repro_summary.get('bwrap_available', False)}",
+            "",
+        ]
     for title, key in (("Verified findings", "verified"),
                        ("Rejected by the verifier", "rejected")):
         lines += [f"## {title}", ""]
@@ -584,6 +597,12 @@ def write_report(out: Path, root: Path, manifest: dict, report: dict,
             if entry.get("verification_scope") == "partial":
                 lines.append(
                     "- Verification scope: partial (cites a truncated file)")
+            if entry.get("repro"):
+                rinfo = entry["repro"]
+                lines.append(
+                    f"- Repro: `{rinfo.get('status')}` "
+                    f"({rinfo.get('isolation_mode')}: {rinfo.get('reason')})"
+                )
             if entry.get("reasons"):
                 lines.append(f"- Rejection: {'; '.join(entry['reasons'])}")
             for w in entry.get("warnings") or []:
@@ -674,6 +693,7 @@ def build_sarif(report: dict, diff_summary: dict | None = None) -> dict:
                 "verification_scope": entry.get("verification_scope", "full"),
                 "found_in_passes": entry.get("found_in_passes") or [1],
                 "warnings": entry.get("warnings") or [],
+                "repro_status": (entry.get("repro") or {}).get("status"),
             },
         }
         if related:
@@ -757,6 +777,19 @@ def main(argv=None) -> int:
                     help="preflight cap in USD on worst-case uncached list "
                          "input cost; aborts with exit code 2 before any API "
                          "call if exceeded")
+    ap.add_argument("--repro", action="store_true",
+                    help="run isolated Python stdlib-only repros on verified "
+                         "code findings and write repro_results.json")
+    ap.add_argument("--agent", action="store_true",
+                    help="after --passes N, generate follow-up audit questions "
+                         "from verified findings, run bounded cached follow-up "
+                         "passes, and write dated cited notes to autopsy-kb/")
+    ap.add_argument("--agent-rounds", type=int, default=2,
+                    help="maximum follow-up agent rounds when --agent is set "
+                         "(default 2)")
+    ap.add_argument("--kb-dir", default=None,
+                    help="directory for dated cited knowledge notes in --agent "
+                         "mode (default <out>/autopsy-kb)")
     a = ap.parse_args(argv)
 
     if a.passes < 1:
@@ -765,6 +798,8 @@ def main(argv=None) -> int:
         ap.error("--max-retries must be >= 0")
     if a.max_cost is not None and a.max_cost < 0:
         ap.error("--max-cost must be >= 0")
+    if a.agent_rounds < 0:
+        ap.error("--agent-rounds must be >= 0")
 
     if a.replay:
         import replay
@@ -903,6 +938,89 @@ def main(argv=None) -> int:
         if dc["new_at_or_above_fail_on"] > 0:
             exit_code = EXIT_NEW_FINDINGS
 
+    agent_summary = None
+    kb_summary = None
+    if a.agent:
+        import agent_loop
+        if a.mock:
+            agent_summary = {
+                "max_rounds": a.agent_rounds,
+                "rounds_completed": 0,
+                "stop_reason": "mock_mode_no_api",
+                "initial_verified": len(report.get("verified") or []),
+                "final_verified": len(report.get("verified") or []),
+                "agent_new_verified": 0,
+                "agent_usage": sum_usages([]),
+                "agent_cost_usd_list": 0.0,
+                "combined_usage": sum_usages([]),
+                "combined_cost_usd_list": 0.0,
+                "rounds": [],
+            }
+        else:
+            agent_out = agent_loop.run_agent_loop(
+                verify_root,
+                result.corpus_text,
+                report,
+                manifest=manifest,
+                initial_usage=usage,
+                preset=a.preset,
+                model=a.model,
+                reasoning=a.reasoning,
+                max_rounds=a.agent_rounds,
+                max_retries=a.max_retries,
+                max_cost_usd=a.max_cost,
+                est_tokens_used=manifest["est_tokens_used"],
+            )
+            report = agent_out["combined_report"]
+            agent_summary = agent_out["agent_summary"]
+            usage = agent_summary["combined_usage"]
+            (out / "api_usage.json").write_text(json.dumps(usage, indent=2))
+        (out / "agent_ledger.json").write_text(
+            json.dumps(agent_summary, indent=2) + "\n")
+        print(
+            f"agent loop: {agent_summary['rounds_completed']}/"
+            f"{agent_summary['max_rounds']} round(s), "
+            f"+{agent_summary['agent_new_verified']} new verified "
+            f"(stop: {agent_summary['stop_reason']})"
+        )
+
+    repro_summary = None
+    if a.repro:
+        repro_summary = repro_mod.run_repros_for_report(report, verify_root)
+        (out / "repro_results.json").write_text(
+            json.dumps(repro_summary, indent=2) + "\n")
+        for ritem in repro_summary["results"]:
+            idx = ritem["finding_index"]
+            if 0 <= idx < len(report["verified"]):
+                report["verified"][idx]["repro"] = {
+                    "status": ritem["status"],
+                    "isolation_mode": ritem["isolation_mode"],
+                    "reason": ritem["reason"],
+                    "elapsed_s": ritem["elapsed_s"],
+                }
+        rc = repro_summary["counts"]
+        print(
+            f"repro: {rc['repro-confirmed']} repro-confirmed, "
+            f"{rc['repro-failed']} repro-failed, "
+            f"{rc['not-runnable']} not-runnable"
+        )
+
+    if a.agent:
+        import agent_loop
+        kb_target = Path(a.kb_dir).resolve() if a.kb_dir else (out / "autopsy-kb")
+        corpus_label = (
+            "+".join(manifest["roots"].keys())
+            if manifest.get("mode") == "multi-folder"
+            else root_paths[0].name
+        )
+        kb_summary = agent_loop.write_knowledge_base(
+            kb_target, corpus_label, report, agent_summary
+        )
+        print(
+            f"autopsy-kb: wrote {kb_summary['notes_count']} dated note(s) "
+            f"+ INDEX.md + LEDGER.md to {kb_summary['kb_dir']}"
+        )
+
     (out / "verified.json").write_text(json.dumps(report, indent=2))
     if a.sarif is not None:
         sarif_path = (out / a.sarif) if not Path(a.sarif).is_absolute() \
@@ -913,7 +1031,8 @@ def main(argv=None) -> int:
         print(f"sarif: {sarif_path}")
     report_path = write_report(out, report_root, manifest, report, usage,
                                a.model, passes_summary=passes_summary,
-                               diff_summary=diff_summary)
+                               diff_summary=diff_summary,
+                               repro_summary=repro_summary)
     print(f"findings: {report['counts']['verified']} verified, "
           f"{report['counts']['rejected']} rejected")
     for entry in report["verified"]:

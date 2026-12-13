@@ -1,0 +1,769 @@
+{
+  "run": "Second public-domain SEC EDGAR multi-year archive (Ford Motor Co, F, CIK 0000037996) via general folder preset + multi-turn cached --agent + controlled 128K BM25 ablation",
+  "entity": "FORD MOTOR CO",
+  "ticker": "F",
+  "cik": "0000037996",
+  "date": "2026-12-12",
+  "preset": "folder",
+  "model": "subq-savant-1.4",
+  "reasoning": "low",
+  "filings_count": 14,
+  "files_truncated": 0,
+  "filings": [
+    {
+      "filename": "F-2020-02-05-10-K.txt",
+      "form": "10-K",
+      "filing_date": "2020-02-05",
+      "report_date": "2019-12-31",
+      "accession": "0000037996-20-000010",
+      "lines": 9133,
+      "sec_url": "https://www.sec.gov/Archives/edgar/data/37996/000003799620000010/f1231201910-k.htm"
+    },
+    {
+      "filename": "F-2020-04-03-DEF14A.txt",
+      "form": "DEF 14A",
+      "filing_date": "2020-04-03",
+      "report_date": "2020-05-14",
+      "accession": "0001047469-20-002039",
+      "lines": 4074,
+      "sec_url": "https://www.sec.gov/Archives/edgar/data/37996/000104746920002039/a2240860zdef14a.htm"
+    },
+    {
+      "filename": "F-2021-02-05-10-K.txt",
+      "form": "10-K",
+      "filing_date": "2021-02-05",
+      "report_date": "2020-12-31",
+      "accession": "0000037996-21-000012",
+      "lines": 4014,
+      "sec_url": "https://www.sec.gov/Archives/edgar/data/37996/000003799621000012/f-20201231.htm"
+    },
+    {
+      "filename": "F-2021-04-01-DEF14A.txt",
+      "form": "DEF 14A",
+      "filing_date": "2021-04-01",
+      "report_date": "2021-05-13",
+      "accession": "0001047469-21-000813",
+      "lines": 4799,
+      "sec_url": "https://www.sec.gov/Archives/edgar/data/37996/000104746921000813/a2243092zdef14a.htm"
+    },
+    {
+      "filename": "F-2022-02-04-10-K.txt",
+      "form": "10-K",
+      "filing_date": "2022-02-04",
+      "report_date": "2021-12-31",
+      "accession": "0000037996-22-000013",
+      "lines": 3963,
+      "sec_url": "https://www.sec.gov/Archives/edgar/data/37996/000003799622000013/f-20211231.htm"
+    },
+    {
+      "filename": "F-2022-04-01-DEF14A.txt",
+      "form": "DEF 14A",
+      "filing_date": "2022-04-01",
+      "report_date": "2022-05-12",
+      "accession": "0001104659-22-041499",
+      "lines": 4012,
+      "sec_url": "https://www.sec.gov/Archives/edgar/data/37996/000110465922041499/tm2130881-4_def14a.htm"
+    },
+    {
+      "filename": "F-2023-02-03-10-K.txt",
+      "form": "10-K",
+      "filing_date": "2023-02-03",
+      "report_date": "2022-12-31",
+      "accession": "0000037996-23-000012",
+      "lines": 3961,
+      "sec_url": "https://www.sec.gov/Archives/edgar/data/37996/000003799623000012/f-20221231.htm"
+    },
+    {
+      "filename": "F-2023-03-31-DEF14A.txt",
+      "form": "DEF 14A",
+      "filing_date": "2023-03-31",
+      "report_date": "",
+      "accession": "0001558370-23-005203",
+      "lines": 4061,
+      "sec_url": "https://www.sec.gov/Archives/edgar/data/37996/000155837023005203/f-20230511xdef14a.htm"
+    },
+    {
+      "filename": "F-2024-02-07-10-K.txt",
+      "form": "10-K",
+      "filing_date": "2024-02-07",
+      "report_date": "2023-12-31",
+      "accession": "0000037996-24-000009",
+      "lines": 3884,
+      "sec_url": "https://www.sec.gov/Archives/edgar/data/37996/000003799624000009/f-20231231.htm"
+    },
+    {
+      "filename": "F-2024-03-29-DEF14A.txt",
+      "form": "DEF 14A",
+      "filing_date": "2024-03-29",
+      "report_date": "2024-05-09",
+      "accession": "0001104659-24-040871",
+      "lines": 3787,
+      "sec_url": "https://www.sec.gov/Archives/edgar/data/37996/000110465924040871/tm2318496-d4_def14a.htm"
+    },
+    {
+      "filename": "F-2025-02-06-10-K.txt",
+      "form": "10-K",
+      "filing_date": "2025-02-06",
+      "report_date": "2024-12-31",
+      "accession": "0000037996-25-000013",
+      "lines": 3905,
+      "sec_url": "https://www.sec.gov/Archives/edgar/data/37996/000003799625000013/f-20241231.htm"
+    },
+    {
+      "filename": "F-2025-03-28-DEF14A.txt",
+      "form": "DEF 14A",
+      "filing_date": "2025-03-28",
+      "report_date": "2025-05-08",
+      "accession": "0001104659-25-029100",
+      "lines": 4423,
+      "sec_url": "https://www.sec.gov/Archives/edgar/data/37996/000110465925029100/tm2416981-6_def14a.htm"
+    },
+    {
+      "filename": "F-2026-02-11-10-K.txt",
+      "form": "10-K",
+      "filing_date": "2026-02-11",
+      "report_date": "2025-12-31",
+      "accession": "0000037996-26-000015",
+      "lines": 3882,
+      "sec_url": "https://www.sec.gov/Archives/edgar/data/37996/000003799626000015/f-20251231.htm"
+    },
+    {
+      "filename": "F-2026-03-27-DEF14A.txt",
+      "form": "DEF 14A",
+      "filing_date": "2026-03-27",
+      "report_date": "2026-05-14",
+      "accession": "0001552781-26-000164",
+      "lines": 7940,
+      "sec_url": "https://www.sec.gov/Archives/edgar/data/37996/000155278126000164/e26003_f-def14a.htm"
+    }
+  ],
+  "full_context_passes2": {
+    "command": "python3 context_autopsy.py /tmp/sec-ford/filings --passes 2 --budget 3400000 --max-cost 0.80",
+    "passes_summary": {
+      "passes_requested": 2,
+      "passes_completed": 2,
+      "passes_failed": 0,
+      "max_retries_per_pass": 2,
+      "feed_rejections": false,
+      "dedupe_rule": ">=2 shared normalized (path, line) anchors, OR >=1 shared anchor with matching canonical entity_id/tic_id",
+      "total_usage": {
+        "prompt_tokens": 3499704,
+        "completion_tokens": 78537,
+        "total_tokens": 3578241,
+        "prompt_tokens_details": {
+          "cached_tokens": 1749760
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 77117
+        }
+      },
+      "total_cost_usd_list": 0.231761,
+      "union_counts": {
+        "verified": 0,
+        "rejected": 5
+      },
+      "per_pass": [
+        {
+          "pass": 1,
+          "status": "completed",
+          "attempts": [
+            {
+              "attempt": 1,
+              "status": "ok",
+              "usage": {
+                "prompt_tokens": 1749852,
+                "completion_tokens": 46121,
+                "total_tokens": 1795973,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 45259
+                }
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 1749852,
+            "completion_tokens": 46121,
+            "total_tokens": 1795973,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 45259
+            }
+          },
+          "cached_tokens": 0,
+          "cost_usd_list": 0.198046,
+          "counts": {
+            "verified": 0,
+            "rejected": 3
+          },
+          "error": null
+        },
+        {
+          "pass": 2,
+          "status": "completed",
+          "attempts": [
+            {
+              "attempt": 1,
+              "status": "ok",
+              "usage": {
+                "prompt_tokens": 1749852,
+                "completion_tokens": 32416,
+                "total_tokens": 1782268,
+                "prompt_tokens_details": {
+                  "cached_tokens": 1749760
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 31858
+                }
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 1749852,
+            "completion_tokens": 32416,
+            "total_tokens": 1782268,
+            "prompt_tokens_details": {
+              "cached_tokens": 1749760
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 31858
+            }
+          },
+          "cached_tokens": 1749760,
+          "cost_usd_list": 0.033715,
+          "counts": {
+            "verified": 0,
+            "rejected": 2
+          },
+          "error": null
+        }
+      ]
+    },
+    "union_counts": {
+      "verified": 0,
+      "rejected": 5
+    }
+  },
+  "agent_v1_no_hint": {
+    "note": "Multi-turn --agent before adding read-only verifier line-context diagnostic hints; hit 99.94% cache ($0.0212) and stopped early at no_new_findings (0 new).",
+    "agent_summary": {
+      "max_rounds": 2,
+      "rounds_completed": 1,
+      "stop_reason": "no_new_findings",
+      "initial_verified": 0,
+      "final_verified": 0,
+      "agent_new_verified": 0,
+      "agent_usage": {
+        "prompt_tokens": 1750850,
+        "completion_tokens": 7152,
+        "total_tokens": 1758002,
+        "prompt_tokens_details": {
+          "cached_tokens": 1749760
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 6913
+        }
+      },
+      "agent_cost_usd_list": 0.021183,
+      "combined_usage": {
+        "prompt_tokens": 5250554,
+        "completion_tokens": 85689,
+        "total_tokens": 5336243,
+        "prompt_tokens_details": {
+          "cached_tokens": 3499520
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 84030
+        }
+      },
+      "combined_cost_usd_list": 0.252943,
+      "rounds": [
+        {
+          "round": 1,
+          "status": "completed",
+          "attempts": [
+            {
+              "attempt": 1,
+              "status": "ok",
+              "usage": {
+                "prompt_tokens": 1750850,
+                "completion_tokens": 7152,
+                "total_tokens": 1758002,
+                "prompt_tokens_details": {
+                  "cached_tokens": 1749760
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 6913
+                }
+              }
+            }
+          ],
+          "questions": [
+            "Re-verify the rejected candidate across F-2025-02-06-10-K.txt, F-2025-03-28-DEF14A.txt (Headcount for year-end 2024 conflicts: the FY2024 Form 10-K states about 171,000 employees worldwide, while the proxy statement filed weeks ) using exact filenames, `N|` line numbers, and verbatim quotes from the corpus, and surface any additional cross-file contradictions on related topics.",
+            "Re-verify the rejected candidate across F-2023-02-03-10-K.txt, F-2024-02-07-10-K.txt (Ford Credit's stated leverage target changed between filings without a reconciliation: the FY2022 10-K gives a managed leverage target of 8:) using exact filenames, `N|` line numbers, and verbatim quotes from the corpus, and surface any additional cross-file contradictions on related topics.",
+            "Re-verify the rejected candidate across F-2025-03-28-DEF14A.txt, F-2026-03-27-DEF14A.txt (The two proxies report incompatible closing prices for the same late-January 2025 measurement date used in the beneficial ownership disclosu) using exact filenames, `N|` line numbers, and verbatim quotes from the corpus, and surface any additional cross-file contradictions on related topics.",
+            "Re-verify the rejected candidate across F-2025-02-06-10-K.txt, F-2025-03-28-DEF14A.txt (The 2025 proxy's equity compensation table reports 8,451,414 options outstanding, while the 2024 Form 10-K reports 4.7 million options outst) using exact filenames, `N|` line numbers, and verbatim quotes from the corpus, and surface any additional cross-file contradictions on related topics."
+          ],
+          "usage": {
+            "prompt_tokens": 1750850,
+            "completion_tokens": 7152,
+            "total_tokens": 1758002,
+            "prompt_tokens_details": {
+              "cached_tokens": 1749760
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 6913
+            }
+          },
+          "cached_tokens": 1749760,
+          "cost_usd_list": 0.021183,
+          "verified_returned": 0,
+          "new_verified": 0,
+          "rejected": 0,
+          "error": null
+        }
+      ]
+    }
+  },
+  "agent_v2_with_diagnostic_hint": {
+    "note": "Multi-turn --agent with read-only verifier line-context hints; hit 99.93% cache ($0.0289 Round 1, $0.0303 Round 2) and recovered 1 verified real published SEC proxy error.",
+    "agent_summary": {
+      "max_rounds": 2,
+      "rounds_completed": 2,
+      "stop_reason": "no_new_findings",
+      "initial_verified": 0,
+      "final_verified": 1,
+      "agent_new_verified": 1,
+      "agent_usage": {
+        "prompt_tokens": 3502432,
+        "completion_tokens": 47963,
+        "total_tokens": 3550395,
+        "prompt_tokens_details": {
+          "cached_tokens": 3499648
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 47025
+        }
+      },
+      "agent_cost_usd_list": 0.059256,
+      "combined_usage": {
+        "prompt_tokens": 7002136,
+        "completion_tokens": 126500,
+        "total_tokens": 7128636,
+        "prompt_tokens_details": {
+          "cached_tokens": 5249408
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 124142
+        }
+      },
+      "combined_cost_usd_list": 0.291017,
+      "rounds": [
+        {
+          "round": 1,
+          "status": "completed",
+          "attempts": [
+            {
+              "attempt": 1,
+              "status": "ok",
+              "usage": {
+                "prompt_tokens": 1751190,
+                "completion_tokens": 22613,
+                "total_tokens": 1773803,
+                "prompt_tokens_details": {
+                  "cached_tokens": 1749888
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 22154
+                }
+              }
+            }
+          ],
+          "questions": [
+            "Re-verify the rejected candidate across F-2025-02-06-10-K.txt, F-2025-03-28-DEF14A.txt (Headcount for year-end 2024 conflicts: the FY2024 Form 10-K states about 171,000 employees worldwide, while the proxy statement filed weeks ) using exact filenames, `N|` line numbers, and verbatim quotes from the corpus, and surface any additional cross-file contradictions on related topics.",
+            "Re-verify the rejected candidate across F-2023-02-03-10-K.txt, F-2024-02-07-10-K.txt (Ford Credit's stated leverage target changed between filings without a reconciliation: the FY2022 10-K gives a managed leverage target of 8:) using exact filenames, `N|` line numbers, and verbatim quotes from the corpus, and surface any additional cross-file contradictions on related topics.",
+            "Re-verify the rejected candidate across F-2025-03-28-DEF14A.txt, F-2026-03-27-DEF14A.txt (The two proxies report incompatible closing prices for the same late-January 2025 measurement date used in the beneficial ownership disclosu) using exact filenames, `N|` line numbers, and verbatim quotes from the corpus, and surface any additional cross-file contradictions on related topics.",
+            "Re-verify the rejected candidate across F-2025-02-06-10-K.txt, F-2025-03-28-DEF14A.txt (The 2025 proxy's equity compensation table reports 8,451,414 options outstanding, while the 2024 Form 10-K reports 4.7 million options outst) using exact filenames, `N|` line numbers, and verbatim quotes from the corpus, and surface any additional cross-file contradictions on related topics."
+          ],
+          "usage": {
+            "prompt_tokens": 1751190,
+            "completion_tokens": 22613,
+            "total_tokens": 1773803,
+            "prompt_tokens_details": {
+              "cached_tokens": 1749888
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 22154
+            }
+          },
+          "cached_tokens": 1749888,
+          "cost_usd_list": 0.028936,
+          "verified_returned": 1,
+          "new_verified": 1,
+          "rejected": 0,
+          "error": null
+        },
+        {
+          "round": 2,
+          "status": "completed",
+          "attempts": [
+            {
+              "attempt": 1,
+              "status": "ok",
+              "usage": {
+                "prompt_tokens": 1751242,
+                "completion_tokens": 25350,
+                "total_tokens": 1776592,
+                "prompt_tokens_details": {
+                  "cached_tokens": 1749760
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 24871
+                }
+              }
+            }
+          ],
+          "questions": [
+            "Following up on the verified numeric drift across F-2025-03-28-DEF14A.txt, F-2026-03-27-DEF14A.txt (The 2025 and 2026 proxy statements give incompatible closing prices for the same February 1, 2025 beneficial-ownership snapshot of Mr. Farle): check whether related tables, thresholds, targets, or summary claims elsewhere in the corpus repeat either conflicting figure or contradict adjacent quantities.",
+            "Re-verify the rejected candidate across F-2024-02-07-10-K.txt, F-2024-03-29-DEF14A.txt (The 2023 Form 10-K lists Michael Amend as Chief Enterprise Technology Officer with a Held Since date of September 2021, but the 2024 proxy s) using exact filenames, `N|` line numbers, and verbatim quotes from the corpus, and surface any additional cross-file contradictions on related topics."
+          ],
+          "usage": {
+            "prompt_tokens": 1751242,
+            "completion_tokens": 25350,
+            "total_tokens": 1776592,
+            "prompt_tokens_details": {
+              "cached_tokens": 1749760
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 24871
+            }
+          },
+          "cached_tokens": 1749760,
+          "cost_usd_list": 0.030321,
+          "verified_returned": 0,
+          "new_verified": 0,
+          "rejected": 1,
+          "error": null
+        }
+      ]
+    }
+  },
+  "full_context_combined": {
+    "total_usage": {
+      "prompt_tokens": 8752986,
+      "completion_tokens": 133652,
+      "total_tokens": 8886638,
+      "prompt_tokens_details": {
+        "cached_tokens": 6999168
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 131055
+      }
+    },
+    "total_cost_usd_list": 0.312199,
+    "verified_total": 1,
+    "rejected_total": 6,
+    "hand_check": {
+      "real": 1,
+      "disclosed_or_intentional": 0,
+      "false": 0
+    }
+  },
+  "findings": [
+    {
+      "label": "real",
+      "discovered_in": "agent_round_1",
+      "severity": "medium",
+      "type": "number_drift",
+      "verification_scope": "full",
+      "warnings": [],
+      "claim": "The 2025 and 2026 proxy statements give incompatible closing prices for the same February 1, 2025 beneficial-ownership snapshot of Mr. Farley's Ford stock (the price used to compute his holdings-to-salary multiple): the 2025 proxy uses $10.08 (January 31, 2025) and reports over 30x salary, while the 2026 proxy uses $13.88 (January 30, 2025) and reports over 50x salary. A ~38% move between adjacent trading days is impossible, so at least one figure is wrong.",
+      "citations": [
+        {
+          "path": "F-2025-03-28-DEF14A.txt",
+          "line": 2148,
+          "quote": "$10.08, on January 31, 2025",
+          "url": "https://www.sec.gov/Archives/edgar/data/37996/000110465925029100/tm2416981-6_def14a.htm"
+        },
+        {
+          "path": "F-2026-03-27-DEF14A.txt",
+          "line": 4279,
+          "quote": "$13.88, on January 30, 2025",
+          "url": "https://www.sec.gov/Archives/edgar/data/37996/000155278126000164/e26003_f-def14a.htm"
+        }
+      ],
+      "hand_check_note": "Verified real published date/price contradiction in Ford's 2026 DEF 14A (lines 4277-4279): cites 'as of February 1, 2025' and '$13.88, on January 30, 2025' (forgetting to update 2025 to 2026), directly conflicting with Ford's 2025 DEF 14A:2148 ('$10.08, on January 31, 2025')."
+    }
+  ],
+  "rejected": [
+    {
+      "claim": "Headcount for year-end 2024 conflicts: the FY2024 Form 10-K states about 171,000 employees worldwide, while the proxy statement filed weeks later states about 169,000 people worldwide (the figure used for 2025).",
+      "reasons": [
+        "F-2025-03-28-DEF14A.txt:548 quote does not match the cited line"
+      ],
+      "discovered_in": "initial",
+      "citations": [
+        {
+          "path": "F-2025-02-06-10-K.txt",
+          "line": 132,
+          "quote": "With about 171,000 employees worldwide",
+          "url": "https://www.sec.gov/Archives/edgar/data/37996/000003799625000013/f-20241231.htm"
+        },
+        {
+          "path": "F-2025-03-28-DEF14A.txt",
+          "line": 548,
+          "quote": "Ford employs about 169,000 people worldwide",
+          "url": "https://www.sec.gov/Archives/edgar/data/37996/000110465925029100/tm2416981-6_def14a.htm"
+        }
+      ]
+    },
+    {
+      "claim": "Ford Credit's stated leverage target changed between filings without a reconciliation: the FY2022 10-K gives a managed leverage target of 8:1 to 9:1, while the FY2023 10-K gives a financial statement leverage target of 9:1 to 10:1.",
+      "reasons": [
+        "F-2023-02-03-10-K.txt:1197 quote does not match the cited line"
+      ],
+      "discovered_in": "initial",
+      "citations": [
+        {
+          "path": "F-2023-02-03-10-K.txt",
+          "line": 1197,
+          "quote": "Target managed leverage of 8:1 to 9:1",
+          "url": "https://www.sec.gov/Archives/edgar/data/37996/000003799623000012/f-20221231.htm"
+        },
+        {
+          "path": "F-2024-02-07-10-K.txt",
+          "line": 1090,
+          "quote": "Target financial statement leverage of 9:1 to 10:1",
+          "url": "https://www.sec.gov/Archives/edgar/data/37996/000003799624000009/f-20231231.htm"
+        }
+      ]
+    },
+    {
+      "claim": "The two proxies report incompatible closing prices for the same late-January 2025 measurement date used in the beneficial ownership disclosure: the 2025 proxy cites $10.08 (January 31, 2025) and the 2026 proxy cites $13.88 (January 30, 2025), yielding different statements of Mr. Farley's holdings as a multiple of salary (30x vs 50x).",
+      "reasons": [
+        "F-2026-03-27-DEF14A.txt:4278 quote does not match the cited line"
+      ],
+      "discovered_in": "initial",
+      "citations": [
+        {
+          "path": "F-2025-03-28-DEF14A.txt",
+          "line": 2148,
+          "quote": "$10.08, on January 31, 2025",
+          "url": "https://www.sec.gov/Archives/edgar/data/37996/000110465925029100/tm2416981-6_def14a.htm"
+        },
+        {
+          "path": "F-2026-03-27-DEF14A.txt",
+          "line": 4278,
+          "quote": "$13.88, on January 30, 2025",
+          "url": "https://www.sec.gov/Archives/edgar/data/37996/000155278126000164/e26003_f-def14a.htm"
+        }
+      ]
+    },
+    {
+      "claim": "The 2025 proxy's equity compensation table reports 8,451,414 options outstanding, while the 2024 Form 10-K reports 4.7 million options outstanding at December 31, 2024; the proxy figure matches the prior-year 8.4 million count instead.",
+      "reasons": [
+        "F-2025-03-28-DEF14A.txt:2779 quote does not match the cited line"
+      ],
+      "discovered_in": "initial",
+      "citations": [
+        {
+          "path": "F-2025-03-28-DEF14A.txt",
+          "line": 2779,
+          "quote": "This is the weighted-average exercise price of 8,451,414 options outstanding under the 2008 Long-Term Incentive Plan and 2018 Long-Term Incentive Plan.",
+          "url": "https://www.sec.gov/Archives/edgar/data/37996/000110465925029100/tm2416981-6_def14a.htm"
+        },
+        {
+          "path": "F-2025-02-06-10-K.txt",
+          "line": 2468,
+          "quote": "stock options outstanding were 8.4 million and 4.7 million, respectively.",
+          "url": "https://www.sec.gov/Archives/edgar/data/37996/000003799625000013/f-20241231.htm"
+        }
+      ]
+    },
+    {
+      "claim": "The 2023 Form 10-K lists Michael Amend as Chief Enterprise Technology Officer with a Held Since date of September 2021, but the 2024 proxy states he joined as Chief Digital and Information Officer in September 2021 and only became Chief Enterprise Technology Officer on March 1, 2022.",
+      "reasons": [
+        "F-2024-03-29-DEF14A.txt:1748 quote does not match the cited line"
+      ],
+      "discovered_in": "initial",
+      "citations": [
+        {
+          "path": "F-2024-02-07-10-K.txt",
+          "line": 470,
+          "quote": "Michael Amend | Chief Enterprise Technology Officer | September 2021 | 46",
+          "url": "https://www.sec.gov/Archives/edgar/data/37996/000003799624000009/f-20231231.htm"
+        },
+        {
+          "path": "F-2024-03-29-DEF14A.txt",
+          "line": 1748,
+          "quote": "Effective March 1, 2022, his title was updated to Chief Enterprise Technology Officer",
+          "url": "https://www.sec.gov/Archives/edgar/data/37996/000110465924040871/tm2318496-d4_def14a.htm"
+        }
+      ]
+    },
+    {
+      "claim": "The General Counsel record conflicts across annual reports: the FY2023 Form 10-K lists John F. Mellen as General Counsel with a 'Held Since' date of August 2020, while the FY2024 Form 10-K lists Steven P. Croley as Chief Policy Officer and General Counsel with a 'Held Since' date of July 2021. If Croley has held the General Counsel role since July 2021, the Mellen record is stale, and the two filings disagree on who held the office and since when.",
+      "reasons": [
+        "F-2024-02-07-10-K.txt:455 quote does not match the cited line"
+      ],
+      "discovered_in": "agent_round_2",
+      "citations": [
+        {
+          "path": "F-2024-02-07-10-K.txt",
+          "line": 455,
+          "quote": "John F. Mellen | General Counsel | August 2020 | 65",
+          "url": "https://www.sec.gov/Archives/edgar/data/37996/000003799624000009/f-20231231.htm"
+        },
+        {
+          "path": "F-2025-02-06-10-K.txt",
+          "line": 490,
+          "quote": "Steven P. Croley | Chief Policy Officer and General Counsel | July 2021 | 59",
+          "url": "https://www.sec.gov/Archives/edgar/data/37996/000003799625000013/f-20241231.htm"
+        }
+      ]
+    }
+  ],
+  "bm25_128k": {
+    "command": "python3 sec_corpus.py ablation /tmp/sec-ford/filings --passes 2",
+    "subset_stats": {
+      "budget_tokens": 128000,
+      "est_tokens_used": 126968,
+      "chunks_total": 830,
+      "chunks_selected": 29,
+      "files_covered": 11,
+      "char_fraction": 0.0387,
+      "queries": [
+        "reportable segments operating segment reorganization financial reporting",
+        "quarterly cash dividend suspended reduced capital allocation policy",
+        "long-term target guidance production schedule roadmap timeline delayed",
+        "executive compensation performance metric annual bonus incentive target",
+        "restructuring plan workforce reduction headcount cost savings target",
+        "divestiture spin-off strategic transaction acquisition subsidiary sale",
+        "risk factor litigation regulatory compliance material weakness disclosure",
+        "capital expenditures gross margin revenue outlook fiscal year commitment"
+      ]
+    },
+    "reference_coverage": {
+      "verified_reference_total": 1,
+      "both_sides_retrieved": 0,
+      "one_side_retrieved": 0,
+      "neither_side_retrieved": 1
+    },
+    "passes_summary": {
+      "passes_requested": 2,
+      "passes_completed": 2,
+      "passes_failed": 0,
+      "max_retries_per_pass": 2,
+      "feed_rejections": false,
+      "dedupe_rule": ">=2 shared normalized (path, line) anchors, OR >=1 shared anchor with matching canonical entity_id/tic_id",
+      "total_usage": {
+        "prompt_tokens": 131172,
+        "completion_tokens": 47938,
+        "total_tokens": 179110,
+        "prompt_tokens_details": {
+          "cached_tokens": 65536
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 47615
+        }
+      },
+      "total_cost_usd_list": 0.031188,
+      "union_counts": {
+        "verified": 0,
+        "rejected": 0
+      },
+      "per_pass": [
+        {
+          "pass": 1,
+          "status": "completed",
+          "attempts": [
+            {
+              "attempt": 1,
+              "status": "ok",
+              "usage": {
+                "prompt_tokens": 65586,
+                "completion_tokens": 21587,
+                "total_tokens": 87173,
+                "prompt_tokens_details": {
+                  "cached_tokens": 0
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 21441
+                }
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 65586,
+            "completion_tokens": 21587,
+            "total_tokens": 87173,
+            "prompt_tokens_details": {
+              "cached_tokens": 0
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 21441
+            }
+          },
+          "cached_tokens": 0,
+          "cost_usd_list": 0.017352,
+          "counts": {
+            "verified": 0,
+            "rejected": 0
+          },
+          "error": null
+        },
+        {
+          "pass": 2,
+          "status": "completed",
+          "attempts": [
+            {
+              "attempt": 1,
+              "status": "ok",
+              "usage": {
+                "prompt_tokens": 65586,
+                "completion_tokens": 26351,
+                "total_tokens": 91937,
+                "prompt_tokens_details": {
+                  "cached_tokens": 65536
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 26174
+                }
+              }
+            }
+          ],
+          "usage": {
+            "prompt_tokens": 65586,
+            "completion_tokens": 26351,
+            "total_tokens": 91937,
+            "prompt_tokens_details": {
+              "cached_tokens": 65536
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 26174
+            }
+          },
+          "cached_tokens": 65536,
+          "cost_usd_list": 0.013836,
+          "counts": {
+            "verified": 0,
+            "rejected": 0
+          },
+          "error": null
+        }
+      ]
+    },
+    "union_counts": {
+      "verified": 0,
+      "rejected": 0
+    },
+    "verified": [],
+    "rejected": []
+  },
+  "paid_usd": 0.0,
+  "paid_note": "Inside SubQ free window through 2026-12-13; list cost computed from API usage."
+}

@@ -1,0 +1,363 @@
+{
+  "experiment": "Controlled A/B test of --agent prefix caching on pallets/flask + pallets/werkzeug (453 files, 0 truncated): user-tail append vs multi-turn [system, user(corpus), assistant, user(questions)]",
+  "date": "2026-12-12",
+  "model": "subq-savant-1.4",
+  "reasoning": "low",
+  "arm_a_user_tail_append": {
+    "source_evidence": "evidence/flask_werkzeug_agent_public.json",
+    "round_1_prompt_tokens": 876243,
+    "round_1_cached_tokens": 0,
+    "round_1_cache_hit_pct": 0.0,
+    "round_1_cost_usd_list": 0.096903
+  },
+  "arm_b_multiturn_prefix_preserved": {
+    "command": "python3 context_autopsy.py /tmp/repro-targets/flask /tmp/repro-targets/werkzeug --passes 1 --agent --agent-rounds 1 --repro --sarif --budget 2800000 --max-cost 0.35",
+    "initial_pass_usage": {
+      "prompt_tokens": 875387,
+      "completion_tokens": 16572,
+      "total_tokens": 891959,
+      "prompt_tokens_details": {
+        "cached_tokens": 0
+      },
+      "completion_tokens_details": {
+        "reasoning_tokens": 15486
+      }
+    },
+    "initial_pass_cost_usd_list": 0.095825,
+    "agent_summary": {
+      "max_rounds": 1,
+      "rounds_completed": 1,
+      "stop_reason": "max_rounds_reached",
+      "initial_verified": 3,
+      "final_verified": 7,
+      "agent_new_verified": 4,
+      "agent_usage": {
+        "prompt_tokens": 876670,
+        "completion_tokens": 15123,
+        "total_tokens": 891793,
+        "prompt_tokens_details": {
+          "cached_tokens": 875264
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 14248
+        }
+      },
+      "agent_cost_usd_list": 0.016455,
+      "combined_usage": {
+        "prompt_tokens": 1752057,
+        "completion_tokens": 31695,
+        "total_tokens": 1783752,
+        "prompt_tokens_details": {
+          "cached_tokens": 875264
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 29734
+        }
+      },
+      "combined_cost_usd_list": 0.112279,
+      "rounds": [
+        {
+          "round": 1,
+          "status": "completed",
+          "attempts": [
+            {
+              "attempt": 1,
+              "status": "ok",
+              "usage": {
+                "prompt_tokens": 876670,
+                "completion_tokens": 15123,
+                "total_tokens": 891793,
+                "prompt_tokens_details": {
+                  "cached_tokens": 875264
+                },
+                "completion_tokens_details": {
+                  "reasoning_tokens": 14248
+                }
+              }
+            }
+          ],
+          "questions": [
+            "Following up on the verified numeric drift across werkzeug/docs/http.rst, werkzeug/src/werkzeug/http.py (Werkzeug's docs say HTTP_STATUS_CODES is removed in 3.3, but the code's deprecation warning says 4.0.): check whether related tables, thresholds, targets, or summary claims elsewhere in the corpus repeat either conflicting figure or contradict adjacent quantities.",
+            "Following up on the verified code_vs_docs across werkzeug/CHANGES.rst, werkzeug/src/werkzeug/wrappers/response.py (The 3.2 changelog says Response.set_data accepts an iterable or None, but the implementation signature only accepts str or bytes.): check whether other docs, changelogs, migration guides, tests, or sibling modules still rely on the superseded behaviour, deprecated symbol, or stale default.",
+            "Following up on the verified status_conflict across flask/docs/patterns/subclassing.rst, werkzeug/CHANGES.rst (Werkzeug 3.2 removes ImmutableOrderedMultiDict, while the Flask subclassing pattern still imports and uses it.): check whether other docs, changelogs, migration guides, tests, or sibling modules still rely on the superseded behaviour, deprecated symbol, or stale default.",
+            "Re-verify the rejected candidate across werkzeug/CHANGES.rst, werkzeug/src/werkzeug/security.py (The generate_password_hash docstring says PBKDF2 defaults to 600,000 iterations, but the constant and changelog say 1,000,000.) using exact filenames, `N|` line numbers, and verbatim quotes from the corpus, and surface any additional cross-file contradictions on related topics."
+          ],
+          "usage": {
+            "prompt_tokens": 876670,
+            "completion_tokens": 15123,
+            "total_tokens": 891793,
+            "prompt_tokens_details": {
+              "cached_tokens": 875264
+            },
+            "completion_tokens_details": {
+              "reasoning_tokens": 14248
+            }
+          },
+          "cached_tokens": 875264,
+          "cost_usd_list": 0.016455,
+          "verified_returned": 4,
+          "new_verified": 4,
+          "rejected": 0,
+          "error": null
+        }
+      ]
+    },
+    "round_1_prompt_tokens": 876670,
+    "round_1_cached_tokens": 875264,
+    "round_1_cache_hit_pct": 99.84,
+    "round_1_corpus_prefix_cache_pct": 99.99,
+    "round_1_cost_usd_list": 0.016455,
+    "cost_reduction_factor": 5.89,
+    "repro_counts": {
+      "repro-confirmed": 3,
+      "repro-failed": 2,
+      "not-runnable": 2
+    },
+    "findings": [
+      {
+        "label": "real",
+        "discovered_in": "initial",
+        "severity": "medium",
+        "type": "number_drift",
+        "repro_status": "repro-failed",
+        "claim": "Werkzeug's docs say HTTP_STATUS_CODES is removed in 3.3, but the code's deprecation warning says 4.0.",
+        "citations": [
+          {
+            "path": "werkzeug/docs/http.rst",
+            "line": 121,
+            "quote": "Will be removed in Werkzeug 3.3.",
+            "repo": "werkzeug",
+            "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/docs/http.rst#L121"
+          },
+          {
+            "path": "werkzeug/src/werkzeug/http.py",
+            "line": 1576,
+            "quote": "The 'HTTP_STATUS_CODES' data is deprecated and will be removed in",
+            "repo": "werkzeug",
+            "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/http.py#L1576"
+          },
+          {
+            "path": "werkzeug/src/werkzeug/http.py",
+            "line": 1577,
+            "quote": "Werkzeug 4.0.",
+            "repo": "werkzeug",
+            "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/http.py#L1577"
+          }
+        ]
+      },
+      {
+        "label": "real",
+        "discovered_in": "initial",
+        "severity": "medium",
+        "type": "code_vs_docs",
+        "repro_status": "repro-confirmed",
+        "claim": "The 3.2 changelog says Response.set_data accepts an iterable or None, but the implementation signature only accepts str or bytes.",
+        "citations": [
+          {
+            "path": "werkzeug/CHANGES.rst",
+            "line": 285,
+            "quote": "``Response.set_data`` can be passed an iterable or ``None``, not only a",
+            "repo": "werkzeug",
+            "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L285"
+          },
+          {
+            "path": "werkzeug/src/werkzeug/wrappers/response.py",
+            "line": 362,
+            "quote": "def set_data(self, value: str | bytes) -> None:",
+            "repo": "werkzeug",
+            "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/wrappers/response.py#L362"
+          }
+        ]
+      },
+      {
+        "label": "real",
+        "discovered_in": "initial",
+        "severity": "high",
+        "type": "status_conflict",
+        "repro_status": "repro-confirmed",
+        "claim": "Werkzeug 3.2 removes ImmutableOrderedMultiDict, while the Flask subclassing pattern still imports and uses it.",
+        "citations": [
+          {
+            "path": "werkzeug/CHANGES.rst",
+            "line": 9,
+            "quote": "``OrderedMultiDict`` and ``ImmutableOrderedMultiDict`` are removed.",
+            "repo": "werkzeug",
+            "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L9"
+          },
+          {
+            "path": "flask/docs/patterns/subclassing.rst",
+            "line": 9,
+            "quote": "from werkzeug.datastructures import ImmutableOrderedMultiDict",
+            "repo": "flask",
+            "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/patterns/subclassing.rst#L9"
+          }
+        ]
+      },
+      {
+        "label": "real",
+        "discovered_in": "agent_round_1",
+        "severity": "medium",
+        "type": "number_drift",
+        "repro_status": "repro-confirmed",
+        "claim": "PBKDF2's documented default is 600,000 iterations, but the constant, changelog, and test all use 1,000,000.",
+        "citations": [
+          {
+            "path": "werkzeug/src/werkzeug/security.py",
+            "line": 90,
+            "quote": "the default is ``pbkdf2:sha256:600000``. See :func:`hashlib.pbkdf2_hmac`.",
+            "repo": "werkzeug",
+            "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/security.py#L90"
+          },
+          {
+            "path": "werkzeug/CHANGES.rst",
+            "line": 483,
+            "quote": "-   Increase default work factor for PBKDF2 to 1,000,000 iterations.",
+            "repo": "werkzeug",
+            "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L483"
+          },
+          {
+            "path": "werkzeug/tests/test_security.py",
+            "line": 24,
+            "quote": "assert value.startswith(\"pbkdf2:sha256:1000000$\")",
+            "repo": "werkzeug",
+            "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/tests/test_security.py#L24"
+          }
+        ]
+      },
+      {
+        "label": "real",
+        "discovered_in": "agent_round_1",
+        "severity": "medium",
+        "type": "status_conflict",
+        "repro_status": "repro-failed",
+        "claim": "Flask's subclassing guide tells users to set Request.parameter_storage_class, but Werkzeug 3.2 deprecates that attribute and plans to remove it in 4.0.",
+        "citations": [
+          {
+            "path": "flask/docs/patterns/subclassing.rst",
+            "line": 12,
+            "quote": "parameter_storage_class = ImmutableOrderedMultiDict",
+            "repo": "flask",
+            "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/patterns/subclassing.rst#L12"
+          },
+          {
+            "path": "werkzeug/CHANGES.rst",
+            "line": 54,
+            "quote": "-   The ``Request.parameter_storage_class``, ``dict_storage_class`` and",
+            "repo": "werkzeug",
+            "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L54"
+          },
+          {
+            "path": "werkzeug/src/werkzeug/sansio/request.py",
+            "line": 69,
+            "quote": "parameter_storage_class: None = None",
+            "repo": "werkzeug",
+            "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/sansio/request.py#L69"
+          }
+        ]
+      },
+      {
+        "label": "real",
+        "discovered_in": "agent_round_1",
+        "severity": "low",
+        "type": "code_vs_docs",
+        "repro_status": "not-runnable",
+        "claim": "Werkzeug's routing docs still demonstrate Map.bind_to_environ, while the 3.2 changelog says it is deprecated in favor of bind_to_request.",
+        "citations": [
+          {
+            "path": "werkzeug/docs/routing.rst",
+            "line": 287,
+            "quote": "urls = url_map.bind_to_environ(request, server_name=\"app.example\")",
+            "repo": "werkzeug",
+            "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/docs/routing.rst#L287"
+          },
+          {
+            "path": "werkzeug/CHANGES.rst",
+            "line": 178,
+            "quote": "-   The ``Map.bind_to_environ`` method is deprecated. Use the new",
+            "repo": "werkzeug",
+            "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L178"
+          }
+        ]
+      },
+      {
+        "label": "real",
+        "discovered_in": "agent_round_1",
+        "severity": "low",
+        "type": "duplicate_or_stale_record",
+        "repro_status": "not-runnable",
+        "claim": "The quickstart still shows the If-None-Match representation as ETags, but 3.2 renamed the class to ETagSet and kept ETags only as a deprecated alias.",
+        "citations": [
+          {
+            "path": "werkzeug/docs/quickstart.rst",
+            "line": 176,
+            "quote": "<ETags '\"e51c9-1e5d-46356dc86c640\"'>",
+            "repo": "werkzeug",
+            "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/docs/quickstart.rst#L176"
+          },
+          {
+            "path": "werkzeug/CHANGES.rst",
+            "line": 100,
+            "quote": "-   ``ETags`` has been renamed to ``ETagSet``. The old name is deprecated.",
+            "repo": "werkzeug",
+            "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L100"
+          }
+        ]
+      }
+    ],
+    "rejected": [
+      {
+        "claim": "The generate_password_hash docstring says PBKDF2 defaults to 600,000 iterations, but the constant and changelog say 1,000,000.",
+        "reasons": [
+          "entity_id DEFAULT_PBKDF2_ITERATIONS appears in cited lines of only 1 distinct file and is not named in the claim; needs >=2 distinct cited files or the documented single-file exception"
+        ],
+        "citations": [
+          {
+            "path": "werkzeug/src/werkzeug/security.py",
+            "line": 90,
+            "quote": "the default is ``pbkdf2:sha256:600000``",
+            "repo": "werkzeug",
+            "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/security.py#L90"
+          },
+          {
+            "path": "werkzeug/src/werkzeug/security.py",
+            "line": 9,
+            "quote": "DEFAULT_PBKDF2_ITERATIONS = 1_000_000",
+            "repo": "werkzeug",
+            "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/src/werkzeug/security.py#L9"
+          },
+          {
+            "path": "werkzeug/CHANGES.rst",
+            "line": 483,
+            "quote": "Increase default work factor for PBKDF2 to 1,000,000 iterations.",
+            "repo": "werkzeug",
+            "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/CHANGES.rst#L483"
+          }
+        ]
+      },
+      {
+        "claim": "Flask's deployment docs say Eventlet is no longer maintained and point to gevent, while Werkzeug's deployment docs recommend Gunicorn with Eventlet workers.",
+        "reasons": [
+          "entity_id eventlet appears in cited lines of only 1 distinct file and is not named in the claim; needs >=2 distinct cited files or the documented single-file exception"
+        ],
+        "citations": [
+          {
+            "path": "flask/docs/deploying/eventlet.rst",
+            "line": 6,
+            "quote": "Eventlet is no longer maintained.",
+            "repo": "flask",
+            "url": "https://github.com/pallets/flask/blob/49943b5a94413a530761350f04e896f76e8d620e/docs/deploying/eventlet.rst#L6"
+          },
+          {
+            "path": "werkzeug/docs/deployment/eventlet.rst",
+            "line": 4,
+            "quote": "Prefer using :doc:`gunicorn` with eventlet workers rather than using",
+            "repo": "werkzeug",
+            "url": "https://github.com/pallets/werkzeug/blob/0f43c6ebd426039e4b99ec22535c2c8a2ec2f69f/docs/deployment/eventlet.rst#L4"
+          }
+        ]
+      }
+    ]
+  },
+  "paid_usd": 0.0,
+  "paid_note": "Inside SubQ free window through 2026-12-13; list cost computed from API usage."
+}
