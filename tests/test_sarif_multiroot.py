@@ -204,6 +204,13 @@ class MultiRootAndSarifTests(unittest.TestCase):
         ledger_pos = docs_html.find("<h2>The ledger</h2>")
         self.assertGreater(story_pos, 0, "missing story-section")
         self.assertGreater(ledger_pos, story_pos, "story-section must precede The ledger")
+        # Visible GitHub repo link in header (before story) and footer
+        repo_link = '<a href="https://github.com/bO-05/context-autopsy">'
+        self.assertIn(repo_link, docs_html)
+        self.assertLess(docs_html.find(repo_link), story_pos,
+                        "repo link must appear in header before story")
+        self.assertGreater(docs_html.rfind(repo_link), ledger_pos,
+                           "repo link must also appear in footer")
         story_block = docs_html[story_pos:ledger_pos]
         # All three public proof stories + Copy proof buttons + plain BM25 + caching + 1-min verify present
         for needle in (

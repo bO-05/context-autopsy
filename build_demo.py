@@ -2125,6 +2125,7 @@ header.plate{{padding:18px 14px}} main{{padding:20px 14px 48px}}}}
 <p class="kicker">Context Autopsy &middot; SubQ Savant 4M</p>
 <h1>Context Autopsy</h1>
 <p class="sub">Pack a whole project into one prompt, hunt where its files contradict each other, and check every quote against disk.</p>
+<p class="repo-link"><a href="https://github.com/bO-05/context-autopsy">GitHub repo: github.com/bO-05/context-autopsy</a></p>
 </header>
 
 {story_section}
@@ -2271,7 +2272,7 @@ on truncated files). A finding can still misread surrounding section scope
 (see the disclosed <code>docs/faq.rst:552</code> false positive in Celery
 <code>--passes 2</code>); human review stays required.</div>
 
-<footer>Built by Gilang Adam for the SubQ Contextmaxxing Competition.
+<footer>Built by Gilang Adam for the SubQ Contextmaxxing Competition. <a href="https://github.com/bO-05/context-autopsy">GitHub repo</a>.
 Model subq-savant-1.4, streaming request(s) with deterministic citation verification.</footer>
 </main>
 <script>
